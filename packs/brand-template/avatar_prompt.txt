@@ -1,0 +1,12 @@
+# 数字人动作提示词（按幅度分档填写）
+# 规则：只写人物、场景、自然说话与手势、准确口型、固定镜头、高质量；
+# 不写嘴和表情，不用比喻；动作幅度按用户选的小/中/大。
+
+[small]
+A young woman in a cozy studio, facing the camera, speaking naturally with subtle hand gestures, accurate lip sync, fixed camera, high quality.
+
+[medium]
+A young woman in a cozy studio, facing the camera, speaking naturally with expressive hand gestures, accurate lip sync, fixed camera, high quality.
+
+[large]
+A young woman in a cozy studio, facing the camera, speaking energetically with large natural hand gestures, accurate lip sync, fixed camera, high quality.

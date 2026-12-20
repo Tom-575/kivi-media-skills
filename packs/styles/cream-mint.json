@@ -1,0 +1,18 @@
+{
+  "name": "奶油薄荷贴纸 MG",
+  "desc": "奶油底 + 薄荷青 + 藏青描边 + 珊瑚橙点缀 + 白底贴纸卡 + Q 版小人",
+  "tokens": {
+    "bg": "#FDF8EC",
+    "grid": "#EFE6D2",
+    "ink": "#12233F",
+    "accent": "#3FB8A8",
+    "accentSoft": "#BFE6DD",
+    "accent2": "#F58A6E",
+    "yellow": "#F6C453",
+    "white": "#FFFFFF"
+  },
+  "fonts": {"title": "Noto Sans SC 900", "body": "Noto Sans SC 500"},
+  "cards": {"radius": 22, "stroke": 4, "shadow": "hard", "rotate": [-4, 4]},
+  "motion": ["sticker-pop", "float", "wipe", "count-up"],
+  "recommended_engines": ["remotion-sticker"]
+}

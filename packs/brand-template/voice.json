@@ -1,0 +1,7 @@
+{
+  "backend": "qwen3tts",
+  "mode": "clone",
+  "ref": "",
+  "seed": 29,
+  "desc": ""
+}

@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "updated_at": "2026-12-20T11:29:12",
+  "types": [
+    {
+      "id": "weekly-ai-roundup",
+      "name": "一周AI大事盘点",
+      "authors": [
+        {
+          "id": "ai-fengxiangbiao",
+          "name": "AI风向标",
+          "templates": [
+            {
+              "id": "weekly-ai-roundup/ai-fengxiangbiao",
+              "summary": "竖屏黑底科技感的一周 AI 大事速览，固定白色浏览器窗口框装素材，绿色大字标题常驻底部。",
+              "aspect": "9:16",
+              "duration_s": 793.9,
+              "tags": [
+                "竖屏",
+                "科技感",
+                "黑底点阵",
+                "浏览器窗口框",
+                "长盘点",
+                "陪伴式"
+              ],
+              "path": "templates\\weekly-ai-roundup\\ai-fengxiangbiao\\template.json"
+            }
+          ]
+        },
+        {
+          "id": "chanpinjun",
+          "name": "产品君",
+          "templates": [
+            {
+              "id": "weekly-ai-roundup/chanpinjun",
+              "summary": "横屏快节奏的一周 AI 新闻联播，全屏实拍素材配底部单行字幕，靠信息密度和语速推进。",
+              "aspect": "16:9",
+              "duration_s": 206.5,
+              "tags": [
+                "新闻播报",
+                "快节奏",
+                "横屏",
+                "信息流盘点",
+                "实拍截图",
+                "章节化"
+              ],
+              "path": "templates\\weekly-ai-roundup\\chanpinjun\\template.json"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

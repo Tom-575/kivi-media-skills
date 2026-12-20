@@ -1,0 +1,32 @@
+[package]
+name = "{{crate_name}}"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+fframes = { path = "{{fframes_path}}", features = ["compile-time-svgtree", "cli"] }
+
+[target.'cfg(not(windows))'.dependencies]
+fframes = { path = "{{fframes_path}}", features = ["h264", "libav-agree-gpl"] }
+
+[lib]
+name = "{{lib_name}}"
+path = "src/lib.rs"
+doctest = false
+
+[[bin]]
+name = "{{crate_name}}"
+path = "src/main.rs"
+
+[workspace]
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+incremental = true
+codegen-units = 16

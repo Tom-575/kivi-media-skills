@@ -1,0 +1,27 @@
+{
+  "pack": "cream-mint",
+  "tokens": {
+    "bg": "#FDF8EC",
+    "grid": "#EFE6D2",
+    "ink": "#12233F",
+    "accent": "#3FB8A8",
+    "accentSoft": "#BFE6DD",
+    "accent2": "#F58A6E",
+    "yellow": "#F6C453",
+    "white": "#FFFFFF"
+  },
+  "fonts": {
+    "title": "Noto Sans SC 900",
+    "body": "Noto Sans SC 500"
+  },
+  "layout": {
+    "safeBottom": 0.18,
+    "pip": "right-bottom",
+    "caption": "bottom-center",
+    "full": "center"
+  },
+  "watermark": {
+    "logo": "logo_on_light.png",
+    "text": "Kivi"
+  }
+}

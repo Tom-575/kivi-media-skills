@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "types": {
+    "title": {"desc": "标题卡：主标题 + 副标题", "required_content": ["text"]},
+    "triCards": {"desc": "三张并列素材/要点卡", "required_content": ["items"]},
+    "bigNumber": {"desc": "大字数字/结论", "required_content": ["value", "label"]},
+    "comparison": {"desc": "左右对比卡", "required_content": ["left", "right"]},
+    "checklist": {"desc": "清单/步骤勾选", "required_content": ["items"]},
+    "mockTyping": {"desc": "模拟输入框逐字输入", "required_content": ["lines"]},
+    "stickerBubble": {"desc": "贴纸小人 + 气泡", "required_content": ["text"]},
+    "timeline": {"desc": "时间线/流程步骤", "required_content": ["steps"]},
+    "diagram": {"desc": "图示/架构/关系图", "required_content": ["nodes"]},
+    "whiteboardDraw": {"desc": "白板逐笔绘制画面", "required_content": ["subject"]},
+    "bulletList": {"desc": "要点列表", "required_content": ["items"]},
+    "image": {"desc": "图片展示（需 assets）", "required_content": []},
+    "quote": {"desc": "引语/金句", "required_content": ["text"]},
+    "cta": {"desc": "行动号召/收尾", "required_content": ["text"]},
+    "presenter": {"desc": "人物口播全屏/小窗镜头", "required_content": []},
+    "custom": {"desc": "引擎自定义场景，细节放 native", "required_content": []}
+  }
+}

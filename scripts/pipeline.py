@@ -1,0 +1,271 @@
+"""单入口阶段编排器：把一条视频按阶段推进，每阶段落盘、可单独重跑。
+
+  python scripts/pipeline.py init   --title "标题" --copy copy.txt --brand kivi
+  python scripts/pipeline.py script --workdir <wd> [--approve "用户确认原话"]
+  python scripts/pipeline.py brand  --workdir <wd> [--brand <名字/路径>]
+  python scripts/pipeline.py voice  --workdir <wd> [--yes]
+  python scripts/pipeline.py avatar --workdir <wd> [--avatar none] [--yes]
+  python scripts/pipeline.py design --workdir <wd>
+  python scripts/pipeline.py pack   --workdir <wd> [--engine <id>] [--action plan|build|preview|render]
+  python scripts/pipeline.py qc     --workdir <wd>
+  python scripts/pipeline.py all    --workdir <wd>
+
+阶段脚本失败时退出码非零，机读结果（--json）里有 error 与 next。
+"""
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _cli  # noqa: E402
+from _util import media_seconds  # noqa: E402
+from core import project, registry  # noqa: E402
+
+SKILL_ROOT = Path(__file__).resolve().parents[1]
+STAGES = ["script", "brand", "voice", "avatar", "design", "pack", "qc"]
+
+
+def run_script(rel_path, args):
+    """运行本包内的脚本（相对 SKILL_ROOT），原样打印输出并返回 (退出码, 最后一行 JSON)。"""
+    script = SKILL_ROOT / rel_path
+    if not script.is_file():
+        _cli.fail(_cli.DEPS, "找不到脚本：%s" % script)
+    cmd = [sys.executable, str(script), *args, "--json"]
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    lines = r.stdout.rstrip("\n").split("\n")
+    res = {}
+    if lines and lines[-1].startswith("{"):
+        try:
+            res = json.loads(lines[-1])
+            lines = lines[:-1]
+        except ValueError:
+            pass
+    if "\n".join(lines).strip():
+        print("\n".join(lines), flush=True)
+    if r.stderr.strip():
+        print(r.stderr.rstrip(), file=sys.stderr, flush=True)
+    return r.returncode, res
+
+
+def resolve_wd(args):
+    wd = args.workdir or project.latest_workdir()
+    if not wd:
+        _cli.fail(_cli.USAGE, "需要 --workdir（还没有项目：先运行 python scripts/pipeline.py init）")
+    wd = Path(wd).expanduser().resolve()
+    if not wd.is_dir():
+        _cli.fail(_cli.USAGE, "项目目录不存在：%s" % wd)
+    return wd
+
+
+def stage_init(args):
+    wd, meta = project.init_workdir(
+        title=args.title or "", copy=args.copy, brand=args.brand, engine=args.engine,
+        aspect=args.aspect, duration=args.duration, workdir=args.workdir, avatar=args.avatar)
+    _cli.report(workdir=str(wd), meta=meta,
+                next="python scripts/pipeline.py script --workdir %s" % wd)
+    print("项目已建立：%s" % wd)
+
+
+def stage_script(args):
+    wd = resolve_wd(args)
+    if args.copy:
+        src = Path(args.copy).expanduser()
+        if not src.is_file():
+            _cli.fail(_cli.USAGE, "找不到文案文件：%s" % src)
+        dst = wd / "copy.txt"
+        if src.resolve() != dst.resolve():
+            shutil.copyfile(src, dst)
+    if not (wd / "copy.txt").is_file():
+        _cli.fail(_cli.NEED_USER, "缺少 copy.txt：先按 skills/kivi-script 写稿")
+    code, res = run_script("scripts/script/check_copy.py", ["--workdir", str(wd)])
+    if code != 0:
+        _cli.report(check=res, next=res.get("next"))
+        _cli.fail(code, res.get("error") or "文案体检未通过")
+    if not args.approve:
+        _cli.report(chars=res.get("chars"), est_seconds=res.get("est_seconds"), gate="copy",
+                    next="把文案与预计时长交给用户审稿；通过后运行：python scripts/pipeline.py script --workdir %s --approve \"用户原话\"" % wd)
+        _cli.fail(_cli.NEED_USER, "等待用户审稿确认（文案 %s 字，约 %s 秒）" % (res.get("chars"), res.get("est_seconds")))
+    project.lock_copy(wd, args.approve)
+    project.ensure_script_json(wd)
+    project.record_stage(wd, "script", outputs=["copy.txt", "script.json", "copy.sha256"],
+                         input_hash=project.copy_sha(wd))
+    _cli.report(copy_locked=True, copy_sha256=project.copy_sha(wd),
+                next="python scripts/pipeline.py brand --workdir %s" % wd)
+    print("文案已锁定（%s）：%s" % (project.copy_sha(wd), wd))
+
+
+def stage_brand(args):
+    wd = resolve_wd(args)
+    meta = project.load_meta(wd)
+    if args.brand:
+        bd = project.resolve_brand(args.brand, wd)
+        if not bd or not Path(bd).is_dir():
+            _cli.fail(_cli.NEED_USER, "品牌包不存在：%s。按 skills/kivi-brand 初始化：python scripts/brand/check_brand.py --init --brand %s --name \"<系列名>\"" % (args.brand, args.brand))
+        meta["brand"] = args.brand
+        project.save_meta(wd, meta)
+    ref = meta.get("brand")
+    if not ref:
+        _cli.fail(_cli.NEED_USER, "项目还没有品牌包：按 skills/kivi-brand 建包，然后 python scripts/pipeline.py brand --workdir %s --brand <名字/路径>" % wd)
+    bd = project.resolve_brand(ref, wd)
+    if not bd or not Path(bd).is_dir():
+        _cli.fail(_cli.NEED_USER, "品牌包不存在：%s（先按 skills/kivi-brand 初始化）" % bd)
+    code, res = run_script("scripts/brand/check_brand.py", ["--brand", str(bd)])
+    if code != 0:
+        _cli.report(brand=res, next=res.get("next"))
+        _cli.fail(code, res.get("error") or "品牌包校验未通过")
+    project.record_stage(wd, "brand", outputs=[str(bd)])
+    _cli.report(brand_dir=str(bd), brand_hash=res.get("hash"), frozen=res.get("frozen"),
+                next="python scripts/pipeline.py voice --workdir %s" % wd)
+    print("品牌包就绪：%s" % bd)
+
+
+def _delegate(stage, wd, args, guide):
+    runner = SKILL_ROOT / "scripts" / stage / "run.py"
+    if not runner.is_file():
+        _cli.fail(_cli.DEPS, "%s 阶段后端尚未接入：按 %s 实现 scripts/%s/run.py" % (stage, guide, stage))
+    cmd = [sys.executable, str(runner), "--workdir", str(wd)] + (["--yes"] if args.yes else [])
+    r = subprocess.run(cmd)
+    if r.returncode != 0:
+        raise SystemExit(r.returncode)
+    project.record_stage(wd, stage)
+
+
+def stage_voice(args):
+    wd = resolve_wd(args)
+    if not project.copy_locked(wd):
+        _cli.fail(_cli.NEED_USER, "文案尚未锁定：先完成 script 审稿（pipeline.py script --workdir %s --approve \"用户原话\"）" % wd)
+    _delegate("voice", wd, args, "references/voice/guide.md")
+    _cli.report(next="python scripts/pipeline.py avatar --workdir %s" % wd)
+
+
+def stage_avatar(args):
+    wd = resolve_wd(args)
+    meta = project.load_meta(wd)
+    if args.avatar == "none":
+        meta["avatar"] = "none"
+        project.save_meta(wd, meta)
+    entry = registry.get_engine(meta.get("engine")) if meta.get("engine") else None
+    if meta.get("avatar") == "none" or (entry and not entry.get("needs_avatar")):
+        project.record_stage(wd, "avatar", status="skipped", note="引擎或配置不需要人物层")
+        _cli.report(skipped=True, next="python scripts/pipeline.py design --workdir %s" % wd)
+        print("跳过数字人阶段")
+        return
+    _delegate("avatar", wd, args, "references/avatar/guide.md")
+    _cli.report(next="python scripts/pipeline.py design --workdir %s" % wd)
+
+
+def stage_design(args):
+    wd = resolve_wd(args)
+    if not (wd / "design" / "storyboard.json").is_file():
+        _cli.fail(_cli.NEED_USER, "缺少 design/storyboard.json：按 references/design/guide.md 写分镜与 STYLE.md")
+    code, res = run_script("scripts/design/validate_storyboard.py", ["--workdir", str(wd)])
+    if code != 0:
+        _cli.report(validation=res, next=res.get("next"))
+        _cli.fail(code, res.get("error") or "分镜校验未通过")
+    if (wd / "design" / "style-template.json").is_file():
+        code, sres = run_script("scripts/style/style.py", ["verify", "--workdir", str(wd)])
+        if code != 0:
+            _cli.report(style_template=sres, next="按 skills/kivi-style/SKILL.md 补齐品牌注入与 STYLE.md")
+            _cli.fail(code, sres.get("error") or "风格模板品牌套用检查未通过")
+    outputs = ["design/storyboard.json", "design/STYLE.md"]
+    if (wd / "design" / "style-template.json").is_file():
+        outputs.append("design/style-template.json")
+    project.record_stage(wd, "design", outputs=outputs,
+                         input_hash=project.copy_sha(wd))
+    _cli.report(valid=True, scenes=res.get("scenes"),
+                next="出 3 张风格静帧 + 5 秒样段并停下等用户确认；通过后运行 python scripts/pipeline.py pack --workdir %s" % wd)
+    print("分镜校验通过：%s 个场景" % res.get("scenes"))
+
+
+def stage_pack(args):
+    wd = resolve_wd(args)
+    meta = project.load_meta(wd)
+    engine_id = args.engine or meta.get("engine") or registry.default_engine()
+    entry = registry.get_engine(engine_id)
+    if not entry:
+        _cli.fail(_cli.USAGE, "未知引擎：%s（python scripts/engines.py list）" % engine_id)
+    if args.engine and meta.get("engine") != engine_id:
+        meta["engine"] = engine_id
+        project.save_meta(wd, meta)
+    info = registry.check_engine(entry)
+    if not info["ok"]:
+        _cli.report(engine=info, next="python scripts/engines.py check %s" % engine_id)
+        _cli.fail(_cli.DEPS, "引擎 %s 不可用：上游=%s，缺依赖=%s" % (engine_id, info["upstream"], info["missing_bins"]))
+    action = args.action or "plan"
+    code, res = run_script(entry["adapter"], [action, "--workdir", str(wd)])
+    if code != 0:
+        _cli.report(engine=engine_id, action=action, adapter=res, next=res.get("next"))
+        _cli.fail(code, res.get("error") or "引擎 %s 的 %s 失败" % (engine_id, action))
+    if action == "render":
+        project.record_stage(wd, "pack", outputs=["package/out/main.mp4"])
+    nxt = ("python scripts/pipeline.py qc --workdir %s" % wd) if action == "render" else (
+        "python scripts/pipeline.py pack --workdir %s --engine %s --action build" % (wd, engine_id))
+    _cli.report(engine=engine_id, action=action, next=nxt)
+
+
+def stage_qc(args):
+    wd = resolve_wd(args)
+    main_mp4 = wd / "package" / "out" / "main.mp4"
+    if not main_mp4.is_file():
+        _cli.fail(_cli.ERROR, "找不到成片：%s（先完成 pack 阶段渲染）" % main_mp4)
+    final_dir = wd / "final"
+    final_dir.mkdir(exist_ok=True)
+    finals = sorted(final_dir.glob("*.mp4"))
+    if not finals:
+        dst = final_dir / ("%s-1080p.mp4" % wd.name)
+        shutil.copyfile(main_mp4, dst)
+        finals = [dst]
+    project.record_stage(wd, "qc", outputs=[str(p.relative_to(wd)) for p in finals])
+    _cli.report(final_files=[str(p) for p in finals], duration=media_seconds(str(finals[0])),
+                next="按 references/pipeline.md 交付汇报；可运行 python scripts/cleanup.py --workdir %s --yes 清理" % wd)
+    print("成片已就位：%s" % finals[0])
+
+
+HANDLERS = {
+    "script": stage_script,
+    "brand": stage_brand,
+    "voice": stage_voice,
+    "avatar": stage_avatar,
+    "design": stage_design,
+    "pack": stage_pack,
+    "qc": stage_qc,
+}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("stage", choices=["init"] + STAGES + ["all"])
+    ap.add_argument("--workdir")
+    ap.add_argument("--title", default="")
+    ap.add_argument("--copy")
+    ap.add_argument("--brand")
+    ap.add_argument("--engine")
+    ap.add_argument("--aspect", default="16:9")
+    ap.add_argument("--duration", type=float)
+    ap.add_argument("--approve")
+    ap.add_argument("--avatar")
+    ap.add_argument("--action", choices=["plan", "build", "preview", "render", "qc"], default="plan")
+    ap.add_argument("--yes", action="store_true")
+    a = ap.parse_args()
+    if a.stage == "init":
+        stage_init(a)
+        return
+    if a.stage == "all":
+        wd = resolve_wd(a)
+        a.workdir = str(wd)
+        for name in STAGES:
+            st = project.stage_status(wd)["stages"][name]["status"]
+            if st in ("done", "skipped"):
+                continue
+            print("\n==== 阶段：%s" % name)
+            HANDLERS[name](a)
+        _cli.report(workdir=str(wd), done=True, next="全部阶段完成；按 references/pipeline.md 交付")
+        return
+    HANDLERS[a.stage](a)
+
+
+if __name__ == "__main__":
+    _cli.run(main)

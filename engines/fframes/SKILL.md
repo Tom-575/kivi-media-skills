@@ -1,0 +1,80 @@
+---
+name: kivi-engine-fframes
+description: kivi-media 的 fframes 渲染引擎——用 Rust + SVG 树逐帧生成视频，渲染速度最快。用户要做长片、数据密集动画、图形/文字动效、追求渲染速度，或点名 fframes 时使用。
+---
+
+# 引擎：fframes（Rust SVG 渲染）
+
+fframes 是代码视频框架：每一帧是 Rust 函数返回的 SVG 树，编译成原生程序后用 ffmpeg 编码。渲染速度远快于逐帧截图方案，适合长片、数据密集动画与需要反复迭代的片子。
+
+## 定位
+
+- **类型**：render 引擎（不需要人物层，可叠加人物视频层）
+- **上游**：`repos/fframes-main`（由 `engines/registry.json` 解析；也可用 `KIVI_ENGINE_FFRAMES` 指定）
+- **适配器**：`engines/fframes/adapter.py`
+- **模板**：`engines/fframes/template/`（由 `cargo fframes new` 的 standalone 模板裁剪而来）
+- **依赖**：Rust 工具链（`cargo`）、ffmpeg（非 Windows 由 fframes-media 链接）
+
+## 与主流程的契约
+
+| 方向 | 文件 |
+|---|---|
+| 输入 | `design/storyboard.json`、`copy.txt`、`avatar/words_final.json` 或 `out/words.json`、`avatar/voice_final.wav` 或 `out/merged.wav`、品牌包素材 |
+| 工程 | `package/fframes/`（`Cargo.toml`、`build.rs`、`src/lib.rs`、`src/main.rs`、`media/`、`data/storyboard.json`） |
+| 输出 | `package/out/main.mp4` |
+
+## 适配器命令
+
+```bash
+python engines/fframes/adapter.py check   --workdir <wd>
+python engines/fframes/adapter.py plan    --workdir <wd>
+python engines/fframes/adapter.py build   --workdir <wd>   # 脚手架工程 + 放素材 + 放 storyboard
+python engines/fframes/adapter.py preview --workdir <wd>   # 抽帧（cargo run --release -- frame 1s,50%,end）
+python engines/fframes/adapter.py render  --workdir <wd>   # 渲染并复制到 package/out/main.mp4
+python engines/fframes/adapter.py qc      --workdir <wd>
+```
+
+## 工程结构
+
+```
+package/fframes/
+├── Cargo.toml          # fframes 路径依赖、release 增量编译配置
+├── build.rs            # 监听 media/ 变化
+├── src/
+│   ├── lib.rs          # 视频定义：Video impl、场景、render_frame
+│   └── main.rs         # 命令行入口（fframes::cli）
+├── media/              # 字体、图片、音频（include_media_dir! 嵌入二进制）
+└── data/storyboard.json  # 引擎无关分镜副本，供写场景时对照
+```
+
+## 写画面
+
+`src/lib.rs` 用 `fframes::svgr!` 写 SVG，用 `frame.animate(fframes::timeline!(...))` 做动画，时间绑定用 `at` / `on` 配合分镜里的 `atKey` 换算出的秒数（来自逐词时间）。
+
+- 多场景：实现 `Scene` trait，`Video::duration()` 返回 `Duration::Auto`。
+- 文字宽度：`frame.text_width(ctx, FontQuery{..}, text)` 量字，避免溢出。
+- 字体：放进 `media/`，`include_media_dir!` 后按 family 名使用。
+- 音频：`AudioMap::from([AudioTrack::new("voice.wav", Second(0.)..Eof)])`；字幕可开 `captions` feature 用 VTT。
+- 渲染前先 `inspect` 查缺字体、文字裁切、逐帧 panic。
+
+## 常用命令
+
+```bash
+cd package/fframes
+cargo run --release -- timeline            # 场景、时长、音轨
+cargo run --release -- frame 1s,50%,end    # 抽帧到 frames/
+cargo run --release -- strip 0..2s -n 8    # 拼图到 strip.png
+cargo run --release -- inspect             # 检查缺资源/裁切/panic
+cargo run --release -- render --draft      # 半分辨率快速样片
+cargo run --release -- render              # 全量渲染 → out.mp4
+```
+
+所有子命令加 `--json` 可取机读结果。
+
+## 限制与注意
+
+- 本机没有 `cargo` 时引擎状态为 MISS：先装 Rust 工具链（rustup），适配器会明确报缺。
+- Windows 上 fframes 链接预编译 FFmpeg；非 Windows 走 `h264` / `libav-agree-gpl` 特性。
+- 画面语言偏图形/数据/文字动效；贴纸 Q 版与人物口播包装优先用 `remotion-sticker`，白板逐笔讲解优先 `whiteboard-teacher`。
+- 人物层：把 `avatar/final_avatar.mp4` 放进 `media/` 作为视频层叠加，或在 `render` 后用 ffmpeg 合成。
+- 需要较新 Rust（edition 2024）与 release 编译；首次编译较慢，之后增量很快。

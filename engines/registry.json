@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "default": "remotion-sticker",
+  "engines": [
+    {
+      "id": "remotion-sticker",
+      "name": "贴纸 MG 包装（内置默认）",
+      "kind": "render",
+      "builtin": true,
+      "upstream": {"repo": "oldx-oneshot", "subpath": "assets/remotion-template"},
+      "provides": ["render.remotion", "packaging.sticker-mg", "presenter-layer", "captions", "timeline", "sfx"],
+      "needs_avatar": true,
+      "scene_types": ["title", "triCards", "bigNumber", "comparison", "checklist", "mockTyping", "stickerBubble", "timeline", "diagram", "presenter", "bulletList", "image", "quote", "cta", "custom"],
+      "requires": {"bins": ["node"]},
+      "adapter": "engines/remotion-sticker/adapter.py",
+      "reference": "references/engines/remotion-sticker.md"
+    },
+    {
+      "id": "whiteboard-teacher",
+      "name": "白板讲解视频",
+      "kind": "render",
+      "upstream": {"repo": "whiteboard-teacher-video"},
+      "provides": ["explainer.whiteboard", "render.chrome", "style.whiteboard"],
+      "needs_avatar": false,
+      "scene_types": ["title", "bigNumber", "comparison", "checklist", "diagram", "whiteboardDraw", "bulletList", "image", "quote", "cta", "timeline", "custom"],
+      "requires": {"bins": ["node"]},
+      "adapter": "engines/whiteboard-teacher/adapter.py",
+      "reference": "references/engines/whiteboard-teacher.md"
+    },
+    {
+      "id": "whiteboard-teacher-motion",
+      "name": "白板讲解 + 矢量/GIF 微动效",
+      "kind": "render",
+      "upstream": {"repo": "whiteboard-teacher-video-motion"},
+      "provides": ["explainer.whiteboard", "motion.vector-assets", "render.chrome"],
+      "needs_avatar": false,
+      "scene_types": ["title", "bigNumber", "comparison", "checklist", "diagram", "whiteboardDraw", "bulletList", "image", "quote", "cta", "timeline", "custom"],
+      "requires": {"bins": ["node"]},
+      "adapter": "engines/whiteboard-teacher-motion/adapter.py",
+      "reference": "references/engines/whiteboard-teacher.md"
+    },
+    {
+      "id": "motion-showreel",
+      "name": "代码动效短片（garden motion-showreel）",
+      "kind": "render",
+      "upstream": {"repo": "garden-skills", "subpath": "skills/motion-showreel"},
+      "provides": ["motion.showreel", "render.chrome", "audio.timeline", "style.library"],
+      "needs_avatar": false,
+      "scene_types": ["title", "bigNumber", "comparison", "checklist", "bulletList", "diagram", "timeline", "image", "quote", "cta", "custom"],
+      "requires": {"bins": ["node"]},
+      "adapter": "engines/motion-showreel/adapter.py",
+      "reference": "references/engines/motion-showreel.md"
+    },
+    {
+      "id": "fframes",
+      "name": "fframes（Rust SVG 渲染）",
+      "kind": "render",
+      "upstream": {"repo": "fframes-main"},
+      "provides": ["render.rust", "preview.editor", "svg.scenes"],
+      "needs_avatar": false,
+      "scene_types": ["title", "bigNumber", "comparison", "checklist", "bulletList", "diagram", "timeline", "image", "quote", "cta", "custom"],
+      "requires": {"bins": ["cargo"]},
+      "adapter": "engines/fframes/adapter.py",
+      "skill": "engines/fframes/SKILL.md",
+      "template": "engines/fframes/template",
+      "reference": "references/engines/fframes.md"
+    },
+    {
+      "id": "doudou-whiteboard",
+      "name": "Remotion 手绘白板组件库",
+      "kind": "component",
+      "upstream": {"repo": "doudou-remotion-whiteboard-skill"},
+      "provides": ["component.whiteboard", "motion.hand-drawn", "texture.paper"],
+      "needs_avatar": false,
+      "scene_types": null,
+      "requires": {"bins": ["node"]},
+      "adapter": "engines/doudou-whiteboard/adapter.py",
+      "reference": "references/engines/doudou-whiteboard.md"
+    },
+    {
+      "id": "sound-studio",
+      "name": "音频引擎（garden sound-studio）",
+      "kind": "audio",
+      "upstream": {"repo": "garden-skills", "subpath": "skills/sound-studio"},
+      "provides": ["audio.sfx", "audio.mix", "audio.master"],
+      "needs_avatar": false,
+      "scene_types": null,
+      "requires": {"bins": []},
+      "adapter": "engines/sound-studio/adapter.py",
+      "reference": "references/engines/sound-studio.md"
+    },
+    {
+      "id": "gpt-image-2",
+      "name": "图像生成（garden gpt-image-2）",
+      "kind": "asset",
+      "upstream": {"repo": "garden-skills", "subpath": "skills/gpt-image-2"},
+      "provides": ["asset.image"],
+      "needs_avatar": false,
+      "scene_types": null,
+      "requires": {"bins": ["node"]},
+      "adapter": "engines/gpt-image-2/adapter.py",
+      "reference": "references/engines/asset-helpers.md"
+    },
+    {
+      "id": "figure-studio",
+      "name": "图解生成（garden figure-studio）",
+      "kind": "asset",
+      "upstream": {"repo": "garden-skills", "subpath": "skills/figure-studio"},
+      "provides": ["asset.diagram"],
+      "needs_avatar": false,
+      "scene_types": null,
+      "requires": {"bins": ["node"]},
+      "adapter": "engines/figure-studio/adapter.py",
+      "reference": "references/engines/asset-helpers.md"
+    },
+    {
+      "id": "web-video-presentation",
+      "name": "网页演示交付（garden web-video-presentation）",
+      "kind": "delivery",
+      "upstream": {"repo": "garden-skills", "subpath": "skills/web-video-presentation"},
+      "provides": ["delivery.web-deck"],
+      "needs_avatar": false,
+      "scene_types": null,
+      "requires": {"bins": ["node"]},
+      "adapter": "engines/web-video-presentation/adapter.py",
+      "reference": "references/engines/web-video-presentation.md"
+    }
+  ]
+}
