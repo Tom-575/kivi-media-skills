@@ -6,6 +6,7 @@
 """
 import argparse
 import hashlib
+import json
 import os
 import shutil
 import sys
@@ -112,9 +113,28 @@ def main():
     ap.add_argument("--brand", required=True)
     ap.add_argument("--init", action="store_true")
     ap.add_argument("--freeze", action="store_true")
+    ap.add_argument("--audit", action="store_true", help="盘点工作区全部品牌包的资产缺口")
     ap.add_argument("--name", default="")
     ap.add_argument("--id", default="")
     a = ap.parse_args()
+
+    if a.audit:
+        brands_root = Path.home() / ".kivi-media" / "brands"
+        import os
+        override = os.environ.get("KIVI_WORKSPACE", "").strip()
+        if override:
+            brands_root = Path(override) / "brands"
+        rows = []
+        if brands_root.is_dir():
+            for d in sorted(p for p in brands_root.iterdir() if p.is_dir()):
+                info = check_brand(d)
+                rows.append({"brand": d.name, "missing": info["missing"],
+                             "errors": info["errors"], "warnings": info["warnings"],
+                             "frozen": info["frozen"]})
+        _cli.report(audit=rows, brands=len(rows),
+                    next="缺资产的包按 --init 模板补齐；单包详情用 --brand <目录>")
+        print(json.dumps(rows, ensure_ascii=False, indent=1) if rows else "（工作区还没有品牌包）")
+        return
 
     if a.init:
         bd = init_brand(a.brand, a.name, a.id)

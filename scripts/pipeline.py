@@ -9,6 +9,7 @@
   python scripts/pipeline.py pack   --workdir <wd> [--engine <id>] [--action plan|build|preview|render]
   python scripts/pipeline.py qc     --workdir <wd>
   python scripts/pipeline.py all    --workdir <wd>
+  python scripts/pipeline.py mode   --workdir <wd> --mode auto|manual
 
 阶段脚本失败时退出码非零，机读结果（--json）里有 error 与 next。
 """
@@ -64,6 +65,9 @@ def stage_init(args):
     wd, meta = project.init_workdir(
         title=args.title or "", copy=args.copy, brand=args.brand, engine=args.engine,
         aspect=args.aspect, duration=args.duration, workdir=args.workdir, avatar=args.avatar)
+    if args.mode:
+        meta["mode"] = args.mode
+        project.save_meta(wd, meta)
     _cli.report(workdir=str(wd), meta=meta,
                 next="python scripts/pipeline.py script --workdir %s" % wd)
     print("项目已建立：%s" % wd)
@@ -168,7 +172,7 @@ def stage_design(args):
     if (wd / "design" / "style-template.json").is_file():
         code, sres = run_script("scripts/style/style.py", ["verify", "--workdir", str(wd)])
         if code != 0:
-            _cli.report(style_template=sres, next="按 skills/kivi-style/SKILL.md 补齐品牌注入与 STYLE.md")
+            _cli.report(style_template=sres, next="按 skills/kivi-video-style-reuse/SKILL.md 补齐品牌注入与 STYLE.md")
             _cli.fail(code, sres.get("error") or "风格模板品牌套用检查未通过")
     outputs = ["design/storyboard.json", "design/STYLE.md"]
     if (wd / "design" / "style-template.json").is_file():
@@ -224,6 +228,17 @@ def stage_qc(args):
     print("成片已就位：%s" % finals[0])
 
 
+def stage_mode(args):
+    wd = resolve_wd(args)
+    if args.mode not in ("auto", "manual"):
+        _cli.fail(_cli.USAGE, "--mode 只能是 auto 或 manual")
+    meta = project.load_meta(wd)
+    meta["mode"] = args.mode
+    project.save_meta(wd, meta)
+    _cli.report(workdir=str(wd), mode=args.mode,
+                next="auto=Bot 自行决策只在必停闸门停；manual=先一次问齐 6 项再动手")
+
+
 HANDLERS = {
     "script": stage_script,
     "brand": stage_brand,
@@ -232,12 +247,13 @@ HANDLERS = {
     "design": stage_design,
     "pack": stage_pack,
     "qc": stage_qc,
+    "mode": stage_mode,
 }
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["init"] + STAGES + ["all"])
+    ap.add_argument("stage", choices=["init"] + STAGES + ["all", "mode"])
     ap.add_argument("--workdir")
     ap.add_argument("--title", default="")
     ap.add_argument("--copy")
@@ -247,6 +263,7 @@ def main():
     ap.add_argument("--duration", type=float)
     ap.add_argument("--approve")
     ap.add_argument("--avatar")
+    ap.add_argument("--mode", choices=["auto", "manual"])
     ap.add_argument("--action", choices=["plan", "build", "preview", "render", "qc"], default="plan")
     ap.add_argument("--yes", action="store_true")
     a = ap.parse_args()
