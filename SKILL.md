@@ -1,6 +1,6 @@
 ---
 name: kivi-media
-description: 把主题、文案或素材做成可发布的成片视频——口播、知识讲解、科普、产品宣传、故事。用户要给一条完整视频、只做其中某阶段（配音、数字人、包装、渲染）、换风格重做、接着做旧项目或批量做系列时使用；只写稿用 kivi-script，只建品牌资产包用 kivi-brand，只提炼或选风格模板用 kivi-style，只收素材用 kivi-material。
+description: 把主题、文案或素材做成可发布的成片视频——口播、知识讲解、科普、产品宣传、故事。用户要给一条完整视频、只做其中某阶段（配音、数字人、包装、渲染）、换风格重做、接着做旧项目或批量做系列时使用；只写稿用 kivi-script，只建品牌资产包用 kivi-brand，只做分镜与风格设计用 kivi-design，只提炼或选风格模板用 kivi-video-style-reuse，只做封面复刻用 kivi-cover-reuse，只收素材用 kivi-material。
 ---
 
 # Kivi Media：把内容做成成片
@@ -15,7 +15,7 @@ description: 把主题、文案或素材做成可发布的成片视频——口�
 | 1 brand | 系列品牌包（系列首次） | 人设图、Q 版、音色、视觉规范 | `brand/<系列>/` | `skills/kivi-brand/SKILL.md` |
 | 2 voice | 配音 + 逐词时间 | 音色（品牌包或样本） | `out/merged.wav`、`out/words.json` | `references/voice/guide.md` |
 | 3 avatar | 数字人视频（可跳过） | 口播图（品牌包） | `avatar/final_avatar.mp4`、`voice_final.wav`、`words_final.json` | `references/avatar/guide.md` |
-| 4 design | 分镜与风格设计 | 风格（一个词/参考片/模板/随机） | `design/storyboard.json`、`STYLE.md`、`design/style-template.json` | `skills/kivi-style/SKILL.md`、`references/design/guide.md` |
+| 4 design | 分镜与风格设计 | 风格（一个词/参考片/模板/随机） | `design/storyboard.json`、`STYLE.md`、`design/style-template.json` | `skills/kivi-design/SKILL.md`、`skills/kivi-video-style-reuse/SKILL.md`、`references/design/guide.md` |
 | 5 pack | 选引擎、翻译分镜、渲染 | — | `package/` 引擎工程、`package/out/main.mp4` | `references/packaging/guide.md` |
 | 6 qc | 质检与交付 | — | `final/`、`PRODUCTION_LOG.md` | `references/packaging/guide.md` |
 
@@ -26,7 +26,7 @@ description: 把主题、文案或素材做成可发布的成片视频——口�
 先判断范围，再动手：
 
 - **只有主题/文案/素材，要成片** → 从 script 走到 qc。
-- **有参考片或要套模板** → 先跑 `skills/kivi-style` 选模板或提炼新模板，再进 design。
+- **有参考片或要套模板** → 先跑 `skills/kivi-video-style-reuse` 选模板或提炼新模板，再进 design（`skills/kivi-design`）。
 - **只有主题或链接、缺素材** → 先跑 `skills/kivi-material` 级联抓原文与媒体，再进 script。
 - **只要其中一段**（只配音、只要人物视频、只做包装、只写稿、只建品牌包）→ 只做那一段，做完交付。
 - **以前做过** → `python scripts/status.py --workdir <目录>` 看 `stage` 和 `next`，从断点接着做。
@@ -65,7 +65,8 @@ python scripts/engines.py list
 
 - **文案锁定**：`script` 审稿通过后 `copy.sha256` 锁定；配音、字幕、画面台词一律照原文，发现可疑处在交付时提，不擅自改。
 - **不改原声、不改图片**：音频只由配音阶段生成，不调速不手工改；图片只等比裁剪。
-- **本地优先**：默认本地 TTS / 数字人 / 图片模型，零云端费用；云端后端只在用户明确选择时启用。
+- **零费用默认**：TTS 默认免费线上 edge-tts；数字人/生图/视频后端默认留空、自己配置（可配本地 Qwen3-TTS、LongCat、ComfyUI）；云端付费后端只在用户明确选择时启用。
+- **开箱即用**：除引擎外默认装好（`python scripts/setup_env.py --install`）；引擎按需下载（`python scripts/engines.py install <id>`），默认装 remotion-sticker。
 - **花钱先预览**：会花钱或耗时的操作默认只预览，加 `--yes` 才执行；预计费用/时长先告诉用户。
 - **断点续跑**：每阶段以产物 + 输入哈希判断是否跳过；先 `status.py`，不从头来。
 - **风格可套模板，画面不照抄**：模板只给结构、节奏、版式语言；品牌元素与具体画面每条重做，禁止复用原片素材、文案、角色与标识。
@@ -80,8 +81,11 @@ python scripts/engines.py list
 
 - 项目目录契约、阶段交接、改了什么重做什么 → `references/pipeline.md`
 - 范围、场景与引擎选择 → `references/routing.md`
-- 风格模板提炼与选用 → `skills/kivi-style/SKILL.md`；模板库 → `templates/`
-- 素材采集与归档 → `skills/kivi-material/SKILL.md`；产物 → `assets/research/`
+- 分镜与风格设计 → `skills/kivi-design/SKILL.md`；STYLE.md 模板与示例 → `skills/kivi-design/references/`
+- 风格模板提炼与选用 → `skills/kivi-video-style-reuse/SKILL.md`；模板库 → `templates/`
+- 封面复刻 → `skills/kivi-cover-reuse/SKILL.md`；默认动画模板 → `skills/kivi-design/references/default-motion-kit.md`、`packs/default-motion-kit.json`
+- 素材采集与归档 → `skills/kivi-material/SKILL.md`；产物 → `assets/research/`；项目内 Agent-Reach → `scripts/agent_reach.py`（`vendor/agent-reach/`）
 - 闸门与审批 → `references/gates.md`
 - 各引擎能力与安装 → `references/engines/`
+- 后端配置（TTS / 数字人 / 生图 / 视频）→ `python scripts/config.py show`；说明见 `README.md`
 - 脚本 → `scripts/`；引擎适配器 → `engines/`；场景词表与模板 → `packs/`

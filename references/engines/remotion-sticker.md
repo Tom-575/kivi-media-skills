@@ -4,7 +4,7 @@
 
 - **类型**：render（内置）
 - **需要人物层**：是
-- **上游**：`oldx-oneshot/assets/remotion-template`
+- **上游**：`engines/remotion-sticker/upstream/assets/remotion-template`（`python scripts/setup_env.py --install` 默认下载）
 - **提供**：`render.remotion`、`packaging.sticker-mg`、`presenter-layer`、`captions`、`timeline`、`sfx`
 - **支持场景类型**：title、triCards、bigNumber、comparison、checklist、mockTyping、stickerBubble、timeline、diagram、presenter、bulletList、image、quote、cta、custom
 - **依赖**：Node.js、ffmpeg、Remotion 运行时（共用）

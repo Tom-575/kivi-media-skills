@@ -3,7 +3,7 @@
 不是独立出片引擎，是 Remotion 的手绘白板组件库：真实运笔跟随（铅笔/真人手）、手绘几何与箭头、素描排线与十字排线、手写文本逐字显现、纸雕与蓝图/黑板材质。
 
 - **类型**：component
-- **上游**：`repos/doudou-remotion-whiteboard-skill`
+- **上游**：`engines/doudou-whiteboard/upstream`（`python scripts/engines.py install doudou-whiteboard --source <本地仓库目录>`）
 - **提供**：`component.whiteboard`、`motion.hand-drawn`、`texture.paper`
 - **用法**：作为 `remotion-sticker` 引擎的组件层，或在 Remotion 工程里直接 import 组件。
 

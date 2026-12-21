@@ -31,7 +31,7 @@ def main():
     except ValueError as e:
         _cli.fail(_cli.ERROR, "storyboard.json 不是合法 JSON：%s" % e)
     copy_path = (wd / "copy.txt") if wd else None
-    errors, warnings = sb.validate(data, engine_id=engine_id, copy_path=copy_path)
+    errors, warnings = sb.validate(data, engine_id=engine_id, copy_path=copy_path, workdir=wd)
     _cli.report(storyboard=str(path), engine=engine_id, scenes=len(data.get("scenes", [])),
                 valid=not errors, errors=errors, warnings=warnings,
                 next="分镜通过后出 3 张静帧 + 5 秒样段，停下等用户确认；再运行 pipeline.py pack")

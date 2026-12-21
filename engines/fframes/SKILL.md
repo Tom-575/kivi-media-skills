@@ -10,7 +10,8 @@ fframes 是代码视频框架：每一帧是 Rust 函数返回的 SVG 树，编�
 ## 定位
 
 - **类型**：render 引擎（不需要人物层，可叠加人物视频层）
-- **上游**：`repos/fframes-main`（由 `engines/registry.json` 解析；也可用 `KIVI_ENGINE_FFRAMES` 指定）
+- **官方 skill**：`engines/fframes/upstream/skills/fframes-video/SKILL.md`（fframes 仓库自带，含 api/design/audio/captions/3d 参考；`npx skills add https://fframes.studio` 装的就是它）
+- **上游**：`engines/fframes/upstream`（`python scripts/engines.py install fframes` 下载；crate 在 `upstream/fframes`，也可用 `KIVI_ENGINE_FFRAMES` 指定）
 - **适配器**：`engines/fframes/adapter.py`
 - **模板**：`engines/fframes/template/`（由 `cargo fframes new` 的 standalone 模板裁剪而来）
 - **依赖**：Rust 工具链（`cargo`）、ffmpeg（非 Windows 由 fframes-media 链接）

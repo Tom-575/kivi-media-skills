@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "presets": {
+    "douyin-vertical": {
+      "aspect": "9:16",
+      "resolution": "1080x1920",
+      "safe_bottom": 0.18,
+      "safe_right": 0.14,
+      "safe_top": 0.08,
+      "subtitle_max_lines": 1,
+      "subtitle_max_chars": 18,
+      "cover_title_max_chars": 12,
+      "forbidden": ["持续扫描条", "持续遮罩", "大面积卡块", "纯文字封面"]
+    },
+    "generic-horizontal": {
+      "aspect": "16:9",
+      "resolution": "1920x1080",
+      "safe_bottom": 0.08,
+      "safe_right": 0.05,
+      "safe_top": 0.06,
+      "subtitle_max_lines": 1,
+      "subtitle_max_chars": 24,
+      "cover_title_max_chars": 18,
+      "forbidden": ["持续扫描条", "持续遮罩", "大面积卡块", "纯文字封面"]
+    }
+  }
+}

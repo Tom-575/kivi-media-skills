@@ -42,6 +42,7 @@ def main():
     ap.add_argument("--script")
     ap.add_argument("--rate", type=float, default=4.8)
     ap.add_argument("--max-sentence", type=int, default=40)
+    ap.add_argument("--target-seconds", type=float, default=0)
     a = ap.parse_args()
 
     wd = Path(a.workdir).expanduser().resolve() if a.workdir else None
@@ -72,6 +73,13 @@ def main():
         issues.append("文案含占位符：%s" % "、".join(res["placeholders"]))
     if res["long_count"]:
         warnings.append("有 %d 句超过 %d 字，建议拆短" % (res["long_count"], a.max_sentence))
+    if a.target_seconds and res["est_seconds"]:
+        lo, hi = a.target_seconds * 0.85, a.target_seconds * 1.08
+        if res["est_seconds"] > hi:
+            issues.append("预计 %.1f 秒超过目标 %.1f 秒上限（建议压到约 %d 字以内）" % (
+                res["est_seconds"], a.target_seconds, int(hi * a.rate)))
+        elif res["est_seconds"] < lo:
+            warnings.append("预计 %.1f 秒低于目标 %.1f 秒下限，可补信息" % (res["est_seconds"], a.target_seconds))
 
     script_path = Path(a.script).expanduser() if a.script else (wd / "script.json" if wd else None)
     script_info = {"present": False}

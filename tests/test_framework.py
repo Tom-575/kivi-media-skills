@@ -79,6 +79,43 @@ class FrameworkTest(unittest.TestCase):
         }
         (wd / "design").mkdir(exist_ok=True)
         (wd / "design" / "storyboard.json").write_text(json.dumps(sb, ensure_ascii=False), encoding="utf-8")
+        style_md = """# STYLE.md · 测试
+
+## 1. 风格
+- 风格标识：测试风格
+- 风格禁忌：无
+
+## 2. 规格与品牌
+- 品牌：Kivi（kivi）· 主题 `cream-mint`
+- 配色与字体：读 theme.json
+- 规格：16:9 · 1920×1080 · 30fps
+
+## 3. 版式分区与常驻框架
+- 分区：全屏；字幕带 底部 16%；品牌位 左上；安全区 safeBottom 0.16
+- 人物站位：无
+- 字幕：位置 y=920 · 字号 36px · 每行 ≤ 16 字 · 单行 · 白字黑描边
+- 品牌位：
+  - logo：开场 · 左上 · 高 48px · 边距 24px
+  - 水印：右下 · 44px · 透明度 0.5
+  - 片尾落版：品牌卡
+- 常驻元素：无
+
+## 4. 全局运动语法
+- 画法：贴纸卡片
+- 上屏文字：每屏 ≤ 12 字
+- 素材动态：静图推拉
+- 素材生成：真实截图
+- 转场：硬切
+- 文字与数字动效：弹入 · 触发 口播句 · 起止 缩小→正常
+- 节奏：镜头随章节切换；每章 1 场
+
+## 5. 分章画面
+- **开场**（00）｜起句「大家好」
+  - 画面：标题卡 → 主视觉
+  - 动效：同全局
+  - 素材：无
+"""
+        (wd / "design" / "STYLE.md").write_text(style_md, encoding="utf-8")
         code, data, out = run_cli("scripts/pipeline.py", "design", "--workdir", str(wd), env=self.env)
         self.assertEqual(code, 0, out)
 
@@ -89,11 +126,27 @@ class FrameworkTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         ids = {e["id"] for e in data["engines"]}
         self.assertIn("whiteboard-teacher", ids)
-        self.assertIn("motion-showreel", ids)
+        self.assertIn("garden-skills", ids)
 
         code, data, out = run_cli("scripts/status.py", "--workdir", str(wd), env=self.env)
         self.assertEqual(code, 0, out)
         self.assertEqual(data["stage"], "voice")
+
+    def test_defaults_and_engine_install(self):
+        code, data, out = run_cli("scripts/config.py", "show", env=self.env)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(data["config"]["tts"]["backend"], "edge")
+        self.assertEqual(data["config"]["image"]["backend"], "")
+        self.assertEqual(data["config"]["video"]["backend"], "")
+
+        code, data, out = run_cli("scripts/config.py", "set", "tts.backend", "qwen3tts", env=self.env)
+        self.assertEqual(code, 0, out)
+        code, data, out = run_cli("scripts/config.py", "get", "tts.backend", env=self.env)
+        self.assertEqual(data["value"], "qwen3tts")
+
+        code, data, out = run_cli("scripts/engines.py", "install", "web-video-presentation", env=self.env)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(data["installed"][0]["status"], "builtin")
 
     def test_storyboard_lint(self):
         sb = {"version": 1, "meta": {"title": "x", "aspect": "16:9", "fps": 30},

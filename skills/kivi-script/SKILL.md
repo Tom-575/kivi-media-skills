@@ -22,3 +22,7 @@ description: 内容层写稿导航——把主题、链接或零散素材变成�
 - 自检清单 → `references/checklist.md`
 - 各题材结构模板 → `references/templates.md`
 - 写进项目目录、锁定与下游交接 → `references/guide.md` 末节
+## 时长与字数预算（硬规则）
+
+- 写稿前先按 `meta.duration_target` 定字数预算：中文口播按约 5.5–6.2 字/秒（含停顿，品牌音色以实测为准），30s 约 165–185 字，90s 约 500–550 字。
+- `check_copy.py --target-seconds <目标>` 预计超时 >8% 直接阻断，必须先压稿再进配音；`voice` 阶段会再用实际音频时长复核 ±8%。

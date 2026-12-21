@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _cli  # noqa: E402
 from _util import media_seconds  # noqa: E402
-from core import project, registry  # noqa: E402
+from core import project, registry, run_manifest  # noqa: E402
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 STAGES = ["script", "brand", "voice", "avatar", "design", "pack", "qc"]
@@ -84,7 +84,12 @@ def stage_script(args):
             shutil.copyfile(src, dst)
     if not (wd / "copy.txt").is_file():
         _cli.fail(_cli.NEED_USER, "缺少 copy.txt：先按 skills/kivi-script 写稿")
-    code, res = run_script("scripts/script/check_copy.py", ["--workdir", str(wd)])
+    meta = project.load_meta(wd)
+    target = meta.get("duration_target") or 0
+    copy_args = ["--workdir", str(wd)]
+    if target:
+        copy_args += ["--target-seconds", str(target)]
+    code, res = run_script("scripts/script/check_copy.py", copy_args)
     if code != 0:
         _cli.report(check=res, next=res.get("next"))
         _cli.fail(code, res.get("error") or "文案体检未通过")
@@ -110,9 +115,12 @@ def stage_brand(args):
             _cli.fail(_cli.NEED_USER, "品牌包不存在：%s。按 skills/kivi-brand 初始化：python scripts/brand/check_brand.py --init --brand %s --name \"<系列名>\"" % (args.brand, args.brand))
         meta["brand"] = args.brand
         project.save_meta(wd, meta)
-    ref = meta.get("brand")
+    ref = meta.get("brand") or project.default_brand()
     if not ref:
         _cli.fail(_cli.NEED_USER, "项目还没有品牌包：按 skills/kivi-brand 建包，然后 python scripts/pipeline.py brand --workdir %s --brand <名字/路径>" % wd)
+    if meta.get("brand") != ref:
+        meta["brand"] = ref
+        project.save_meta(wd, meta)
     bd = project.resolve_brand(ref, wd)
     if not bd or not Path(bd).is_dir():
         _cli.fail(_cli.NEED_USER, "品牌包不存在：%s（先按 skills/kivi-brand 初始化）" % bd)
@@ -142,6 +150,22 @@ def stage_voice(args):
     if not project.copy_locked(wd):
         _cli.fail(_cli.NEED_USER, "文案尚未锁定：先完成 script 审稿（pipeline.py script --workdir %s --approve \"用户原话\"）" % wd)
     _delegate("voice", wd, args, "references/voice/guide.md")
+    meta = project.load_meta(wd)
+    target = meta.get("duration_target") or 0
+    audio = next((p for p in (wd / "out" / "merged.wav", wd / "out" / "voice.wav") if p.is_file()), None)
+    if audio is None:
+        cands = sorted((wd / "out").glob("*.wav"))
+        audio = cands[0] if cands else None
+    if audio:
+        a_args = ["--audio", str(audio)]
+        if target:
+            a_args += ["--target-seconds", str(target)]
+        code, ares = run_script("scripts/design/audio_gate.py", a_args)
+        (wd / "qc").mkdir(exist_ok=True)
+        (wd / "qc" / "audio_voice_report.json").write_text(json.dumps(ares, ensure_ascii=False, indent=1), encoding="utf-8")
+        if code != 0:
+            _cli.report(audio=ares, next="按音频门禁压缩文案或重配音后重跑 voice")
+            _cli.fail(code, ares.get("error") or "音频门禁未通过")
     _cli.report(next="python scripts/pipeline.py avatar --workdir %s" % wd)
 
 
@@ -161,24 +185,73 @@ def stage_avatar(args):
     _cli.report(next="python scripts/pipeline.py design --workdir %s" % wd)
 
 
+def _design_gen(wd):
+    state = project.load_state(wd)
+    return ((state.get("stages") or {}).get("design") or {}).get("design_gen") or ""
+
+
+def _design_stale(wd):
+    gen = _design_gen(wd)
+    sbp = wd / "design" / "storyboard.json"
+    if gen and Path(gen).is_file() and sbp.is_file():
+        return Path(gen).stat().st_mtime > sbp.stat().st_mtime
+    return False
+
+
 def stage_design(args):
     wd = resolve_wd(args)
+    gen = ""
+    if getattr(args, "generate", None):
+        gp = Path(args.generate).expanduser()
+        if not gp.is_absolute():
+            gp = (Path.cwd() / gp).resolve()
+        if not gp.is_file():
+            _cli.fail(_cli.USAGE, "找不到设计生成器：%s" % gp)
+        r = subprocess.run([sys.executable, str(gp)], cwd=str(SKILL_ROOT))
+        if r.returncode != 0:
+            _cli.fail(_cli.ERROR, "设计生成器执行失败：%s" % gp)
+        gen = str(gp)
+    elif _design_stale(wd):
+        _cli.fail(_cli.NEED_USER, "设计脚本比 storyboard 新，先重跑：python scripts/pipeline.py design --workdir %s --generate %s" % (wd, _design_gen(wd)))
     if not (wd / "design" / "storyboard.json").is_file():
-        _cli.fail(_cli.NEED_USER, "缺少 design/storyboard.json：按 references/design/guide.md 写分镜与 STYLE.md")
+        _cli.fail(_cli.NEED_USER, "缺少 design/storyboard.json：按 skills/kivi-design/SKILL.md 写分镜与 STYLE.md")
     code, res = run_script("scripts/design/validate_storyboard.py", ["--workdir", str(wd)])
     if code != 0:
         _cli.report(validation=res, next=res.get("next"))
         _cli.fail(code, res.get("error") or "分镜校验未通过")
+    code, sres = run_script("scripts/design/validate_style.py", ["--workdir", str(wd)])
+    if code != 0:
+        _cli.report(style_validation=sres, next="按 skills/kivi-design/SKILL.md 补齐 design/STYLE.md 五节")
+        _cli.fail(code, sres.get("error") or "STYLE.md 校验未通过")
     if (wd / "design" / "style-template.json").is_file():
         code, sres = run_script("scripts/style/style.py", ["verify", "--workdir", str(wd)])
         if code != 0:
             _cli.report(style_template=sres, next="按 skills/kivi-video-style-reuse/SKILL.md 补齐品牌注入与 STYLE.md")
             _cli.fail(code, sres.get("error") or "风格模板品牌套用检查未通过")
+    # 封面校验：模板要求封面或已有 cover.json 时必须通过
+    cover_required = False
+    if (wd / "design" / "style-template.json").is_file():
+        try:
+            st = json.loads((wd / "design" / "style-template.json").read_text(encoding="utf-8"))
+            cover_required = bool((st.get("cover") or {}).get("required"))
+        except Exception:
+            pass
+    if (wd / "design" / "cover.json").is_file() or cover_required:
+        code, cres = run_script("scripts/design/validate_cover.py", ["--workdir", str(wd)])
+        if code != 0:
+            _cli.report(cover_validation=cres, next="按 skills/kivi-cover-reuse/SKILL.md 补 design/cover.json")
+            _cli.fail(code, cres.get("error") or "封面校验未通过")
     outputs = ["design/storyboard.json", "design/STYLE.md"]
     if (wd / "design" / "style-template.json").is_file():
         outputs.append("design/style-template.json")
+    if (wd / "design" / "cover.json").is_file():
+        outputs.append("design/cover.json")
     project.record_stage(wd, "design", outputs=outputs,
                          input_hash=project.copy_sha(wd))
+    if gen:
+        state = project.load_state(wd)
+        state.setdefault("stages", {}).setdefault("design", {})["design_gen"] = gen
+        project.save_state(wd, state)
     _cli.report(valid=True, scenes=res.get("scenes"),
                 next="出 3 张风格静帧 + 5 秒样段并停下等用户确认；通过后运行 python scripts/pipeline.py pack --workdir %s" % wd)
     print("分镜校验通过：%s 个场景" % res.get("scenes"))
@@ -187,6 +260,21 @@ def stage_design(args):
 def stage_pack(args):
     wd = resolve_wd(args)
     meta = project.load_meta(wd)
+    if _design_stale(wd):
+        _cli.fail(_cli.NEED_USER, "设计脚本比 storyboard 新，先重跑：python scripts/pipeline.py design --workdir %s --generate %s" % (wd, _design_gen(wd)))
+    ref = meta.get("brand") or project.default_brand()
+    if ref:
+        bd = project.resolve_brand(ref, wd)
+        if bd and Path(bd).is_dir():
+            code, bres = run_script("scripts/brand/check_brand.py", ["--brand", str(bd)])
+            if code != 0:
+                _cli.report(brand_preflight=bres, next="按 skills/kivi-brand 补齐品牌资产后重跑")
+                _cli.fail(code, bres.get("error") or "品牌包预检未通过")
+    if (wd / "design" / "cover.json").is_file():
+        code, cres = run_script("scripts/design/validate_cover.py", ["--workdir", str(wd)])
+        if code != 0:
+            _cli.report(cover_validation=cres, next="按 skills/kivi-cover-reuse 修正封面后重跑")
+            _cli.fail(code, cres.get("error") or "封面校验未通过")
     engine_id = args.engine or meta.get("engine") or registry.default_engine()
     entry = registry.get_engine(engine_id)
     if not entry:
@@ -222,8 +310,26 @@ def stage_qc(args):
         dst = final_dir / ("%s-1080p.mp4" % wd.name)
         shutil.copyfile(main_mp4, dst)
         finals = [dst]
-    project.record_stage(wd, "qc", outputs=[str(p.relative_to(wd)) for p in finals])
+    (wd / "qc").mkdir(exist_ok=True)
+    code, motion = run_script("scripts/design/motion_gate.py", ["--video", str(finals[0])])
+    (wd / "qc" / "motion_report.json").write_text(json.dumps(motion, ensure_ascii=False, indent=1), encoding="utf-8")
+    if code != 0:
+        _cli.report(motion=motion, next=motion.get("next"))
+        _cli.fail(code, motion.get("error") or "运动门禁未通过：成片动画不足")
+    meta = project.load_meta(wd)
+    target = meta.get("duration_target") or 0
+    a_args = ["--video", str(finals[0])]
+    if target:
+        a_args += ["--target-seconds", str(target)]
+    code, audio = run_script("scripts/design/audio_gate.py", a_args)
+    (wd / "qc" / "audio_report.json").write_text(json.dumps(audio, ensure_ascii=False, indent=1), encoding="utf-8")
+    if code != 0:
+        _cli.report(audio=audio, next=audio.get("next"))
+        _cli.fail(code, audio.get("error") or "音频门禁未通过")
+    manifest = run_manifest.write_manifest(wd)
+    project.record_stage(wd, "qc", outputs=[str(p.relative_to(wd)) for p in finals] + ["run_manifest.json"])
     _cli.report(final_files=[str(p) for p in finals], duration=media_seconds(str(finals[0])),
+                motion=motion, audio=audio, manifest=str(wd / "run_manifest.json"),
                 next="按 references/pipeline.md 交付汇报；可运行 python scripts/cleanup.py --workdir %s --yes 清理" % wd)
     print("成片已就位：%s" % finals[0])
 
@@ -265,6 +371,7 @@ def main():
     ap.add_argument("--avatar")
     ap.add_argument("--mode", choices=["auto", "manual"])
     ap.add_argument("--action", choices=["plan", "build", "preview", "render", "qc"], default="plan")
+    ap.add_argument("--generate", help="设计生成器脚本路径（design 阶段先执行再校验）")
     ap.add_argument("--yes", action="store_true")
     a = ap.parse_args()
     if a.stage == "init":

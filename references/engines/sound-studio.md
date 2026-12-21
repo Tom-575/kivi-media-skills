@@ -3,7 +3,7 @@
 garden-skills 的音频工具：离线合成音效/提示音/短配乐/环境声，搜索免费音效并记录授权，按 JSON 混音与闪避，按平台规格做响度母带与验收回执。
 
 - **类型**：audio（跨引擎工具，不单独出片）
-- **上游**：`repos/garden-skills/skills/sound-studio`
+- **上游**：`engines/garden-skills/upstream/skills/sound-studio`（随 `garden-skills` 工具集一起安装）
 - **提供**：`audio.sfx`、`audio.mix`、`audio.master`
 
 ## 用在哪
@@ -15,7 +15,8 @@ garden-skills 的音频工具：离线合成音效/提示音/短配乐/环境声
 ## 适配器
 
 ```bash
-python engines/sound-studio/adapter.py check --workdir <wd>
+python engines/garden-skills/adapter.py check
+python engines/garden-skills/adapter.py tools
 ```
 
-实际制作按上游 `skills/sound-studio/SKILL.md` 执行。
+实际制作按上游 `engines/garden-skills/upstream/skills/sound-studio/SKILL.md` 执行。

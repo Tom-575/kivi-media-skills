@@ -56,10 +56,22 @@ def normalize_text(text):
     return _PUNCT_RE.sub("", text or "").lower()
 
 
-def media_seconds(path):
-    """用 ffmpeg 读容器时长（秒）；没有 ffmpeg 或读不到返回 None。"""
+def find_ffmpeg():
+    """PATH 里的 ffmpeg，否则退回 imageio-ffmpeg 自带的二进制。"""
     import shutil
     exe = shutil.which("ffmpeg")
+    if exe:
+        return exe
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return None
+
+
+def media_seconds(path):
+    """用 ffmpeg 读容器时长（秒）；没有 ffmpeg 或读不到返回 None。"""
+    exe = find_ffmpeg()
     if not exe or not os.path.isfile(path):
         return None
     try:

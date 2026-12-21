@@ -5,7 +5,8 @@
 ## 输入与产物
 
 - 输入：`copy.txt`、`script.json`、品牌包 `theme.json` / `style.md`、音频与逐词时间（`avatar/words_final.json` 或 `out/words.json`）
-- 产物：`design/STYLE.md`、`design/storyboard.json`、`design/stills/`（风格静帧与 5 秒样段）
+- 产物：`design/STYLE.md`、`design/storyboard.json`、`design/cover.json`（如需封面）、`design/stills/`（风格静帧与 5 秒样段）
+- 执行 skill：`../../skills/kivi-design/SKILL.md`；STYLE.md 模板与示例 → `../../skills/kivi-design/references/style-template.md`、`../../skills/kivi-design/references/example-koubo-tutorial.md`
 
 ## 设计前先想清楚
 
@@ -24,11 +25,11 @@ python scripts/style/style.py show <template-id>
 python scripts/style/style.py apply <template-id> --workdir <wd> --brand <系列>
 ```
 
-`apply` 写出 `design/style-template.json`，带模板八项拆解、复现要点、禁止照抄项和品牌套用清单。设计时把 `replicate` 逐条落到场景，把 `brand_injection` 落到片头 logo、常驻水印、片尾落版、口播与配色；`STYLE.md` 必须写明这些品牌位。完成分镜后跑 `python scripts/style/style.py verify --workdir <wd>`。模板只借风格结构，原片素材、文案、角色和标识一律不复用。
+`apply` 写出 `design/style-template.json`，含模板全部字段（风格指纹、`visual_grammar`、`text_rules`、`generation_policy`、`subtitle_limits`、`replicate`、`variable`、`do_not_copy`）与品牌 tokens / fonts / layout。设计时按 `../../skills/kivi-video-style-reuse/SKILL.md` 的交接契约把字段落到 STYLE.md；完成分镜后跑 `python scripts/style/style.py verify --workdir <wd>`。模板只借风格结构，原片素材、文案、角色和标识一律不复用。
 
 ## storyboard.json
 
-结构见 `references/pipeline.md` 与 `packs/scene-types.json`。要点：
+结构见 `../../references/pipeline.md` 与 `../../packs/scene-types.json`。要点：
 
 - `chapters`：章节用口播原话 `startKey` 锚定，时间由逐词时间换算。
 - `scenes`：每场有 `id`、`chapter`、`type`、`atKey`（念到哪句/哪个词出现）、`content`、可选 `assets` / `motion` / `native`。
@@ -42,14 +43,14 @@ python scripts/style/style.py apply <template-id> --workdir <wd> --brand <系列
 python scripts/pipeline.py design --workdir <wd>
 ```
 
-- 校验：JSON 结构、章节引用、场景类型、`atKey` 是否能在 `copy.txt` 中找到、引擎是否支持该类型。
+- 校验：JSON 结构、章节引用、场景类型、`atKey` 是否能在 `copy.txt` 中找到、引擎是否支持该类型；STYLE.md 五节齐全、无占位符、分章画面含画面/动效/素材三行（`../../scripts/design/validate_style.py`）。
 - **风格样张关口**：先出 3 张代表性静帧 + 5 秒样段（或引擎要求的分镜确认），停下等用户点头，再全量渲染。
 
 ## 两种模式
 
 - **design-first**（`remotion-sticker`）：分镜可粗可细，视觉概念每条重新设计，组件库只做执行加速。
-- **engine-native**（`whiteboard-teacher` / `motion-showreel` / `fframes`）：沿用引擎自己的分镜方法写细，适配器把 storyboard 翻成引擎工程；设计闸门和五层拆解仍然保留。
+- **engine-native**（`whiteboard-teacher` / `garden-skills` 的 `motion-showreel` / `fframes`）：沿用引擎自己的分镜方法写细，适配器把 storyboard 翻成引擎工程；设计闸门和五层拆解仍然保留。
 
 ## 完成标准
 
-`storyboard.json` 通过 `validate_storyboard` 无 error，`STYLE.md` 写明风格、配色、字体、人物站位与分章画面，静帧/样段已获用户确认。
+`storyboard.json` 通过 `validate_storyboard` 无 error，`STYLE.md` 按 `../../skills/kivi-design/references/style-template.md` 五节填满且 `validate_style.py` 无 error，静帧/样段已获用户确认。

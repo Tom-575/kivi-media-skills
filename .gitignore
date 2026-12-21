@@ -2,3 +2,9 @@ __pycache__/
 *.pyc
 .tmp/
 node_modules/
+engines/*/upstream/
+repos/
+test-artifacts/
+
+# project-local agent-reach runtime (contains login state)
+vendor/agent-reach/

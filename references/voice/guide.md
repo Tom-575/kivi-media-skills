@@ -11,19 +11,32 @@
 
 | 后端 | 说明 | 默认 |
 |---|---|---|
-| `qwen3tts` | 本地 Qwen3-TTS Base，克隆参考原声，固定种子（默认 29） | ✅ |
-| `voxcpm2` | 本地 VoxCPM2，音色设计或克隆 | 可选 |
+| `edge` | 免费线上 edge-tts，自带词级时间，无需密钥 | ✅ 默认 |
+| `qwen3tts` | 本地 Qwen3-TTS（Base 克隆 / CustomVoice / VoiceDesign），路径读 `config tts.qwen3tts.*` | 配置后可用 |
 | `bailian` | 云端百炼声音复刻 + TTS（要密钥，按量计费） | 仅用户明确选择 |
 
-云端后端保留为可选项；本地后端零云端费用。后端实现放在 `scripts/voice/`，由 `scripts/voice/run.py` 统一入口接入 `pipeline.py voice`。
+后端选择顺序：`--backend` → 项目 `meta.voice_backend` → 品牌包 `voice.json.backend` → `config tts.backend` → `edge`。
+
+项目未指定品牌包时，`config brand.default` 作为默认品牌（新项目 `init` 自动写入 `meta.brand`，音色与视觉资产一起默认生效）。
+
+本地 Qwen3-TTS 配置示例：
+
+```bash
+python scripts/config.py set tts.backend qwen3tts
+python scripts/config.py set tts.qwen3tts.python E:/path/to/qwen3tts/venv/Scripts/python.exe
+python scripts/config.py set tts.qwen3tts.models_dir E:/path/to/qwen3tts/pretrained_models
+python scripts/config.py set tts.qwen3tts.model Base   # Base | CustomVoice | VoiceDesign
+```
+
+`qwen3tts` 克隆模式需要品牌包 `voice.json` 的 `ref` 指向参考音频；逐词时间按句时长估算（没有本地 ASR 时）。后端实现放在 `scripts/voice/`，由 `scripts/voice/run.py` 统一入口接入 `pipeline.py voice`。
 
 ## 步骤
 
 1. **检查前置**：`copy.sha256` 存在且匹配；品牌包 `voice.json` 可用；后端与依赖就绪。
 2. **拆句**：按标点拆成句，不改字、不合并原意；长句按整句处拆，控制在单句可读范围。
 3. **合成**：逐句生成，按“文本 + 音色 + 指令”缓存；失败或空音频自动重试。
-4. **对齐**：本地 ASR 取词级时间戳 + 能量检测停顿，生成 `out/words.json`（`words` / `pauses` / `segments` / `total_seconds`）。
-5. **核对**：逐句 ASR 文本与原文比对，报出低置信度/错读；全部通过后记录音频指纹。
+4. **对齐**：edge 用词边界时间戳；本地后端没有 ASR 时按句时长估算词级时间，生成 `out/words.json`（`words` / `pauses` / `segments` / `total_seconds`）。
+5. **核对**：逐句文本与原文比对，报出低置信度/错读；全部通过后记录音频指纹。
 
 ## 规矩
 

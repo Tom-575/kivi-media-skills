@@ -4,7 +4,7 @@
 
 - **类型**：render
 - **需要人物层**：否
-- **上游**：`repos/whiteboard-teacher-video`
+- **上游**：`engines/whiteboard-teacher/upstream`（`python scripts/engines.py install whiteboard-teacher`）
 - **提供**：`explainer.whiteboard`、`render.chrome`、`style.whiteboard`（白板/黑板/书卷/暖色插画/科技深色）
 - **支持场景类型**：title、bulletList、diagram、whiteboardDraw、bigNumber、comparison、checklist、image、quote、cta、custom
 - **依赖**：Node ≥22、Chrome/Edge、ffmpeg、Python

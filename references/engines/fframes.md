@@ -4,11 +4,12 @@
 
 - **类型**：render
 - **需要人物层**：否（可叠视频层）
-- **上游**：`repos/fframes-main`
+- **上游**：`engines/fframes/upstream`（`python scripts/engines.py install fframes` 下载；crate 在 `upstream/fframes`）
 - **提供**：`render.rust`、`preview.editor`、`svg.scenes`
 - **支持场景类型**：title、bigNumber、comparison、bulletList、diagram、timeline、image、quote、cta、custom
 - **依赖**：Rust 工具链（`cargo`）；非 Windows 由 fframes-media 链接 ffmpeg
 - **引擎说明**：`engines/fframes/SKILL.md`
+- **官方 skill**：`engines/fframes/upstream/skills/fframes-video/SKILL.md`（+ `references/` 五篇；上游 `npx skills add https://fframes.studio` 的源）
 - **工程模板**：`engines/fframes/template/`
 
 ## 适配器

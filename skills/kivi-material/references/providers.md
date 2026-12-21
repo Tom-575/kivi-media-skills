@@ -7,10 +7,11 @@
 | provider | 输入 | 产出 |
 | --- | --- | --- |
 | `aihot` | 日报链接、事件链接 `/story/<id>`、条目链接 `/items/<id>`、热点页、关键词 | 种子列表，含 `original_url`、`aihot_url`、事件 `reports` 与 `related` |
+| `agent_reach` | 关键词（默认查询抖音/微博/小红书/B站/X/Reddit/YouTube/Web） | 种子列表；结果里的图片/视频直链放 `media_urls`，由采集层直接下载 |
 | `seeds` | `--seeds <file.json>` | 直接读取外部 provider 写出的种子文件 |
 | `direct` | 任意 `http(s)` 链接 | 单条种子，直接抓这个页面 |
 
-`aihot` 的接口约定来自 `repos/khazix-skills/aihot/SKILL.md` 与 `https://aihot.news/openapi-v1.json`。它只负责发现，不负责下载原文媒体。
+`aihot` 的接口约定来自内置的 `skills/aihot/SKILL.md` 与 `https://aihot.news/openapi-v1.json`。它只负责发现，不负责下载原文媒体。
 
 ## 种子 JSON 格式
 
@@ -58,7 +59,7 @@ def seeds(source, limit=0):
 ## 外部 provider 的接入方式
 
 - **last30days**：用它的多平台检索拿近 30 天讨论，把每条讨论的原文链接映射为 `original_url`，社交平台链接会走截图兜底。
-- **agent-reach**：用它的抓取能力取回页面或结果列表，映射成种子；如果它已经能直接下载素材，也可以只把关键链接放进 `original_url` 与 `extra_links`。
+- **agent-reach（已内置 `agent_reach` provider）**：用项目内 `scripts/agent_reach.py` 搜索社交平台与网页，把结果映射成种子；图片/视频直链放 `media_urls`，采集层直接下载并抽视频帧。可用 `AGENT_REACH_CHANNELS=douyin,weibo,xiaohongshu,bilibili,twitter,reddit,youtube,web` 覆盖默认渠道。
 - **deep-research / 行业研究插件**：产出研究报告后，把报告里引用的原文链接整理成种子文件，再用 `--provider seeds` 采集。
 
 ## 权限与边界

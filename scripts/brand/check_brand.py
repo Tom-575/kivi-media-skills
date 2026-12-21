@@ -82,14 +82,41 @@ def check_brand(brand_dir):
             for k in keys:
                 if not data.get(k):
                     errors.append("%s 缺字段 %s" % (rel, k))
+            if rel == "voice.json":
+                ref = data.get("ref") or data.get("reference") or data.get("ref_audio") or ""
+                mode = str(data.get("mode") or "").lower()
+                backend = str(data.get("backend") or "").lower()
+                if (mode == "clone" or "clone" in backend or "qwen3tts" in backend) and not ref:
+                    errors.append("voice.json 是克隆/本地音色但缺 ref 音频路径")
+                if ref:
+                    rp = Path(ref)
+                    if not rp.is_absolute():
+                        rp = brand_dir / rp
+                    if not rp.is_file():
+                        errors.append("voice.json 的 ref 音频不存在：%s" % ref)
+                    elif rp.stat().st_size < 1024:
+                        errors.append("voice.json 的 ref 音频过小：%s" % ref)
+            if rel == "theme.json":
+                wm = (data.get("watermark") or {}).get("logo") or ""
+                if wm:
+                    wp = Path(wm)
+                    if not wp.is_absolute():
+                        wp = brand_dir / wp
+                    if not wp.is_file():
+                        errors.append("theme.json watermark.logo 不存在：%s" % wm)
+    for rel in ("logo_on_light.png", "logo_on_dark.png"):
+        if not (brand_dir / rel).is_file():
+            errors.append("缺少品牌 Logo：%s" % rel)
     chibi = brand_dir / "chibi"
     n_chibi = len(list(chibi.glob("*.png"))) if chibi.is_dir() else 0
     if n_chibi == 0:
         warnings.append("chibi/ 里还没有 Q 版贴纸 PNG")
-    for rel, msg in (("bgm.wav", "没有固定 BGM"), ("logo_on_light.png", "没有浅底 Logo"),
-                     ("avatar_prompt.txt", "没有数字人动作提示词")):
+    for rel, msg in (("bgm.wav", "没有固定 BGM"), ("avatar_prompt.txt", "没有数字人动作提示词")):
         if not (brand_dir / rel).is_file():
             warnings.append(msg)
+    fonts = ((read_json(brand_dir / "theme.json", {}) or {}).get("fonts") or {})
+    if not fonts:
+        errors.append("theme.json 缺 fonts")
     if (brand_dir / "presenter.png").is_file():
         try:
             from PIL import Image

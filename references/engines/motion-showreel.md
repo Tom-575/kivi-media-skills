@@ -4,7 +4,7 @@ garden-skills 的代码动效引擎：页面暴露确定性的 `render(t)`，逐
 
 - **类型**：render
 - **需要人物层**：否
-- **上游**：`repos/garden-skills/skills/motion-showreel`
+- **上游**：`engines/garden-skills/upstream/skills/motion-showreel`（随 `garden-skills` 工具集一起安装）
 - **提供**：`motion.showreel`、`render.chrome`、`audio.timeline`、`style.library`
 - **支持场景类型**：title、bigNumber、comparison、bulletList、diagram、image、quote、cta、timeline、custom
 - **依赖**：Node、Chrome、ffmpeg
@@ -12,13 +12,12 @@ garden-skills 的代码动效引擎：页面暴露确定性的 `render(t)`，逐
 ## 适配器
 
 ```bash
-python engines/motion-showreel/adapter.py check  --workdir <wd>
-python engines/motion-showreel/adapter.py plan   --workdir <wd>
-python engines/motion-showreel/adapter.py build  --workdir <wd>
-python engines/motion-showreel/adapter.py preview --workdir <wd>
-python engines/motion-showreel/adapter.py render --workdir <wd>
-python engines/motion-showreel/adapter.py qc     --workdir <wd>
+python engines/garden-skills/adapter.py check
+python engines/garden-skills/adapter.py tools            # 列出工具集里的全部工具
+python engines/garden-skills/adapter.py plan --workdir <wd>
 ```
+
+实际制作按 `engines/garden-skills/upstream/skills/motion-showreel/SKILL.md` 执行（首次运行其 `scripts/setup.sh` 装 Playwright/Chromium）。
 
 ## 接入要点
 

@@ -29,6 +29,22 @@ INDEX = TEMPLATES / "index.json"
 STYLE_KEYS = ["narrative", "rhythm", "layout", "color", "typography", "motion", "sound", "assets"]
 BRAND_KEYS = ["logo", "watermark", "end_card", "host", "tokens"]
 CONF_LEVELS = ("high", "medium", "low")
+DIMS3 = ["narrative", "material_strategy", "motion_grammar", "editing_rhythm", "composition",
+         "typography_captions", "color_atmosphere", "sound_design", "brand_slots", "evidence"]
+S3_STR_FIELDS = {
+    "narrative": ["structure", "hook", "item_pattern", "ending", "presence"],
+    "material_strategy": ["moving_ratio", "static_to_motion", "material_to_voice", "crop_mode"],
+    "motion_grammar": ["camera", "text_motion", "graphic_motion", "transitions", "sync", "density", "signature_move"],
+    "editing_rhythm": ["item_length", "voice_pace"],
+    "composition": ["skeleton", "fixed_vs_variable"],
+    "typography_captions": ["subtitle_style", "title_style", "keyword_highlight", "font_feel"],
+    "visual_grammar": ["style_kind", "motif"],
+    "text_rules": ["max_chars_per_screen", "number_check", "note"],
+    "generation_policy": ["limits"],
+    "color_atmosphere": ["roles", "mood", "texture"],
+    "sound_design": ["voice", "bgm", "sfx_triggers", "silence"],
+}
+SUBTITLE_LIMIT_KEYS = ["lines", "max_chars_per_line", "relative_height"]
 SHEET_COLS = 4
 SHEET_ROWS = 4
 
@@ -82,8 +98,8 @@ def validate_template(t):
     errs = []
     tid = t.get("id", "")
     schema = t.get("schema")
-    if schema not in (1, 2):
-        errs.append("schema 必须是 1 或 2")
+    if schema not in (1, 2, 3):
+        errs.append("schema 必须是 1、2 或 3")
     if not tid or "/" not in tid:
         errs.append("id 必须是 <type-id>/<author-id>")
     typ = t.get("type") or {}
@@ -98,7 +114,7 @@ def validate_template(t):
         if not str(t.get(k, "")).strip():
             errs.append("缺 %s" % k)
     list_keys = ["tags", "fit_scenarios", "replicate", "do_not_copy"]
-    if schema == 2:
+    if schema in (2, 3):
         list_keys.append("variable")
     for k in list_keys:
         if not _non_empty_list(t.get(k)):
@@ -106,14 +122,117 @@ def validate_template(t):
     if len(t.get("do_not_copy") or []) < 3:
         errs.append("do_not_copy 至少 3 条")
 
+    analysis = t.get("analysis") or {}
+    if not _non_empty_list(analysis.get("basis")):
+        errs.append("缺 analysis.basis（分析依据）")
+
+    if schema == 3:
+        for k in DIMS3:
+            if (analysis.get("confidence_by_dim") or {}).get(k) not in CONF_LEVELS:
+                errs.append("analysis.confidence_by_dim.%s 必须是 high / medium / low" % k)
+        if not isinstance(analysis.get("gaps"), list):
+            errs.append("analysis.gaps 必须是数组（没有缺口写空数组）")
+        for sec, fields in S3_STR_FIELDS.items():
+            obj = t.get(sec) or {}
+            for f in fields:
+                if not _non_empty_str(obj.get(f)):
+                    errs.append("缺 %s.%s" % (sec, f))
+        tc = t.get("typography_captions") or {}
+        limits = tc.get("subtitle_limits") or {}
+        if not isinstance(limits, dict):
+            errs.append("typography_captions.subtitle_limits 必须是对象")
+        else:
+            for f in SUBTITLE_LIMIT_KEYS:
+                if not _non_empty_str(limits.get(f)):
+                    errs.append("缺 typography_captions.subtitle_limits.%s" % f)
+        vg = t.get("visual_grammar") or {}
+        if not _non_empty_list(vg.get("forbidden")):
+            errs.append("visual_grammar.forbidden 必须是非空数组（无禁忌写 [\"无\"]）")
+        gp = t.get("generation_policy") or {}
+        if not _non_empty_list(gp.get("allowed")):
+            errs.append("generation_policy.allowed 必须是非空数组（不生成素材写 [\"不生成素材\"]）")
+        mb = t.get("material_brief") or {}
+        if not isinstance(mb, dict) or not _non_empty_list(mb.get("sources")):
+            errs.append("material_brief.sources 必须是非空数组（素材来源优先级）")
+        else:
+            for kind in ("image", "video", "screenshot", "text", "article", "website"):
+                obj = mb.get(kind)
+                if not isinstance(obj, dict) or not _non_empty_str(obj.get("standard")):
+                    errs.append("缺 material_brief.%s.standard（不需要写「无」）" % kind)
+        ms = t.get("material_strategy") or {}
+        if not _non_empty_list(ms.get("types")):
+            errs.append("material_strategy.types 必须是非空数组")
+        er = t.get("editing_rhythm") or {}
+        if not isinstance(er.get("measured"), dict) or not er.get("measured"):
+            errs.append("缺 editing_rhythm.measured（实测节奏数字）")
+        comp = t.get("composition") or {}
+        if not _non_empty_list(comp.get("hierarchy")):
+            errs.append("composition.hierarchy 必须是非空数组")
+        zones = comp.get("zones")
+        if not _non_empty_list(zones):
+            errs.append("composition.zones 必须是非空数组")
+        else:
+            for i, z in enumerate(zones):
+                if not isinstance(z, dict) or not all(_non_empty_str(z.get(f)) for f in ("role", "content", "relative_area", "behavior")):
+                    errs.append("composition.zones[%d] 缺 role/content/relative_area/behavior" % i)
+        bs = t.get("brand_slots") or {}
+        if not _non_empty_str(bs.get("defaults")):
+            errs.append("缺 brand_slots.defaults")
+        if not isinstance(bs.get("overrides"), list):
+            errs.append("brand_slots.overrides 必须是数组")
+        for i, x in enumerate(t.get("replicate") or []):
+            if not _non_empty_str(x):
+                errs.append("replicate[%d] 为空" % i)
+        src = t.get("source") or {}
+        for k in ("url", "duration_s", "aspect", "resolution"):
+            if k not in src:
+                errs.append("缺 source.%s" % k)
+        # v3 扩展字段：封面、叙事动画、特效与禁止项一致性
+        cover = t.get("cover")
+        if cover is not None:
+            if not isinstance(cover, dict):
+                errs.append("cover 必须是对象")
+            else:
+                if not isinstance(cover.get("required"), bool):
+                    errs.append("cover.required 必须是 true/false")
+                if cover.get("required"):
+                    for f in ("description", "visual", "composition", "motion", "fallback"):
+                        if not _non_empty_str(cover.get(f)):
+                            errs.append("缺 cover.%s（封面必须有图片/视频主视觉与 0-1s 动效）" % f)
+        na = t.get("narrative_animation")
+        if na is not None:
+            if not isinstance(na, dict):
+                errs.append("narrative_animation 必须是对象")
+            else:
+                for f in ("role", "layer_stack", "timing", "text_beats"):
+                    if not na.get(f):
+                        errs.append("缺 narrative_animation.%s" % f)
+                beats = na.get("text_beats")
+                if isinstance(beats, list):
+                    if len(beats) < 2:
+                        errs.append("narrative_animation.text_beats 至少 2 个节拍")
+                    for i, b in enumerate(beats):
+                        if not isinstance(b, dict) or not _non_empty_str(b.get("name")) or not _non_empty_str(b.get("motion")):
+                            errs.append("narrative_animation.text_beats[%d] 缺 name/motion" % i)
+        effs = t.get("effects")
+        if effs is not None and not isinstance(effs, list):
+            errs.append("effects 必须是数组")
+        all_effects = []
+        if isinstance(effs, list):
+            all_effects += effs
+        if isinstance(na, dict) and isinstance(na.get("effects"), list):
+            all_effects += na.get("effects")
+        for i, e in enumerate(all_effects):
+            blob = " ".join(str(v) for v in (e.values() if isinstance(e, dict) else [e]))
+            if any(w in blob for w in ("持续扫描", "扫描条", "扫描线", "持续遮罩", "全程遮罩", "半屏阴影", "整屏渐变", "暗角", "纸张纹理", "扫描线")):
+                errs.append("effects[%d] 含禁止的持续装饰效果（扫描条/遮罩/暗角/纹理）：%s" % (i, blob[:80]))
+        return errs
+
     style = t.get("style") or {}
     for k in STYLE_KEYS:
         if not str(style.get(k, "")).strip():
             errs.append("缺 style.%s" % k)
 
-    analysis = t.get("analysis") or {}
-    if not _non_empty_list(analysis.get("basis")):
-        errs.append("缺 analysis.basis（分析依据）")
     if analysis.get("confidence") not in CONF_LEVELS:
         errs.append("analysis.confidence 必须是 high / medium / low")
 
@@ -199,9 +318,11 @@ def build_index():
             "aspect": (t.get("source") or {}).get("aspect"),
             "duration_s": (t.get("source") or {}).get("duration_s"),
             "tags": t.get("tags", []),
+            "motion": (t.get("motion_grammar") or {}).get("signature_move") or (t.get("style") or {}).get("motion", ""),
+            "schema": t.get("schema"),
             "path": str(Path(t["_path"]).relative_to(SKILL_ROOT)),
         })
-    out = {"schema": 2, "updated_at": now_iso(), "types": []}
+    out = {"schema": 3, "updated_at": now_iso(), "types": []}
     for tid in sorted(types):
         typ = types[tid]
         authors = []
@@ -232,11 +353,20 @@ def cmd_list(args):
             if args.author and aut["id"] != args.author:
                 continue
             print("  [作者] %s (%s)" % (aut["name"], aut["id"]))
+            groups = {}
             for t in aut.get("templates", []):
+                groups.setdefault(t["id"], []).append(t)
+            for tid, items in groups.items():
+                items.sort(key=lambda x: _version_num(x.get("version")), reverse=True)
+                latest = items[0]
                 rows += 1
-                print("    - %s@%s%s | %s | %ss | %s" % (
-                    t["id"], t.get("version", "v0"), "（最新）" if t.get("latest") else "",
-                    t["aspect"], t.get("duration_s"), t["summary"]))
+                vers = " / ".join(x.get("version", "v0") for x in items)
+                print("    - %s | 最新 %s | %s | %ss | %s" % (
+                    tid, latest.get("version"), latest.get("aspect"), latest.get("duration_s"), latest.get("summary")))
+                if len(items) > 1:
+                    print("      版本：%s（同一参考片的不同提炼版本，不是不同风格）" % vers)
+                if latest.get("motion"):
+                    print("      靠什么动：%s" % latest.get("motion"))
     if not rows:
         print("没有匹配的模板")
     _cli.report(count=rows)
@@ -255,6 +385,46 @@ def cmd_show(args):
     analysis = t.get("analysis") or {}
     print("\n一句话：%s" % t["summary"])
     print("\n一段话：%s" % t["description"])
+    if t.get("schema") == 3:
+        def show_obj(sec, title):
+            obj = t.get(sec) or {}
+            print("\n%s：" % title)
+            for k, v in obj.items():
+                if k == "zones":
+                    for z in v or []:
+                        print("  - %s｜%s｜%s｜%s" % (z.get("role"), z.get("relative_area"), z.get("content"), z.get("behavior")))
+                elif isinstance(v, list):
+                    print("  %s：%s" % (k, "；".join(str(x) for x in v)))
+                elif isinstance(v, dict):
+                    print("  %s：%s" % (k, json.dumps(v, ensure_ascii=False)))
+                else:
+                    print("  %s：%s" % (k, v))
+        for sec, title in (("narrative", "叙事结构"), ("material_strategy", "素材策略"), ("motion_grammar", "运动语法"),
+                           ("editing_rhythm", "节奏剪辑"), ("composition", "构图骨架"),
+                           ("typography_captions", "文字字幕"), ("visual_grammar", "画法与禁忌"),
+                           ("text_rules", "上屏文字规则"), ("generation_policy", "素材生成政策"),
+                           ("material_brief", "素材采集标准"),
+                           ("color_atmosphere", "色彩氛围"), ("sound_design", "声音设计"),
+                           ("brand_slots", "品牌位")):
+            show_obj(sec, title)
+        cbd = analysis.get("confidence_by_dim") or {}
+        print("\n分析依据：%s" % "、".join(analysis.get("basis") or []))
+        print("分项置信度：%s" % "，".join("%s=%s" % (k, cbd.get(k)) for k in DIMS3))
+        if analysis.get("gaps"):
+            print("证据缺口：")
+            for g in analysis["gaps"]:
+                print("  - %s" % g)
+        print("\n复现要点：")
+        for x in t.get("replicate") or []:
+            print("  - %s" % x)
+        print("\n可变项：")
+        for x in t.get("variable") or []:
+            print("  - %s" % x)
+        print("\n禁止照抄：")
+        for x in t.get("do_not_copy") or []:
+            print("  - %s" % x)
+        _cli.report(template=t["id"])
+        return
     print("\n分析依据：%s；置信度：%s" % ("、".join(analysis.get("basis") or []), analysis.get("confidence")))
     cbd = analysis.get("confidence_by_dim") or {}
     if cbd:
@@ -311,6 +481,10 @@ def resolve_brand(wd, brand_arg):
     for c in cands:
         if c.is_dir() and (c / "brand.json").is_file():
             return c.resolve()
+    from core import project
+    bd = project.resolve_brand(brand_arg or mb, wd)
+    if bd and Path(bd).is_dir() and (Path(bd) / "brand.json").is_file():
+        return Path(bd).resolve()
     return None
 
 
@@ -337,40 +511,90 @@ def cmd_apply(args):
         _cli.fail(_cli.NEED_USER, "品牌包缺 logo（logo_on_light.png / logo_on_dark.png）：%s" % brand_dir)
     theme = read_json(brand_dir / "theme.json", {}) or {}
     brand_json = read_json(brand_dir / "brand.json", {}) or {}
-    applied = {
-        "schema": 2,
-        "template_id": t["id"],
-        "template_version": t["_version"],
-        "type": t["type"],
-        "author": t["author"],
-        "summary": t["summary"],
-        "description": t["description"],
-        "style": t["style"],
-        "layout_spec": t.get("layout_spec", {}),
-        "rhythm_spec": t.get("rhythm_spec", {}),
-        "replicate": t["replicate"],
-        "variable": t.get("variable", []),
-        "brand_injection": t["brand_injection"],
-        "do_not_copy": t["do_not_copy"],
-        "analysis": t.get("analysis", {}),
-        "applied_at": now_iso(),
-        "brand": {
-            "dir": str(brand_dir),
-            "id": brand_json.get("id") or brand_dir.name,
-            "name": brand_json.get("name") or brand_dir.name,
-            "logo_files": logos,
-            "tokens": theme.get("tokens", {}),
-            "fonts": theme.get("fonts", {}),
-            "watermark": theme.get("watermark", {}),
-        },
-        "brand_checklist": [
+    if t.get("schema") == 3:
+        brand_checklist = [
             "片头出现 LazyCat / %s logo，使用 %s" % (brand_json.get("name") or "品牌", ", ".join(logos)),
-            "全片右下角常驻品牌水印，避开平台 UI 与字幕带",
+            "左上角常驻品牌水印，避开平台 UI 与字幕带",
             "片尾 2 秒品牌落版，含 LazyCat 标识与栏目名",
             "主色与强调色取自 theme.json：%s" % json.dumps(theme.get("tokens", {}), ensure_ascii=False),
             "禁止照抄项逐条核对：%s" % "；".join(t["do_not_copy"]),
-        ],
-    }
+        ]
+        applied = {
+            "schema": 3,
+            "template_id": t["id"],
+            "template_version": t["_version"],
+            "type": t["type"],
+            "author": t["author"],
+            "summary": t["summary"],
+            "description": t["description"],
+            "narrative": t.get("narrative", {}),
+            "material_strategy": t.get("material_strategy", {}),
+            "motion_grammar": t.get("motion_grammar", {}),
+            "narrative_animation": t.get("narrative_animation", {}),
+            "effects": t.get("effects", []),
+            "editing_rhythm": t.get("editing_rhythm", {}),
+            "composition": t.get("composition", {}),
+            "typography_captions": t.get("typography_captions", {}),
+            "visual_grammar": t.get("visual_grammar", {}),
+            "text_rules": t.get("text_rules", {}),
+            "generation_policy": t.get("generation_policy", {}),
+            "material_brief": t.get("material_brief", {}),
+            "color_atmosphere": t.get("color_atmosphere", {}),
+            "sound_design": t.get("sound_design", {}),
+            "brand_slots": t.get("brand_slots", {}),
+            "replicate": t["replicate"],
+            "variable": t.get("variable", []),
+            "do_not_copy": t["do_not_copy"],
+            "analysis": t.get("analysis", {}),
+            "applied_at": now_iso(),
+            "brand": {
+                "dir": str(brand_dir),
+                "id": brand_json.get("id") or brand_dir.name,
+                "name": brand_json.get("name") or brand_dir.name,
+                "logo_files": logos,
+                "tokens": theme.get("tokens", {}),
+                "fonts": theme.get("fonts", {}),
+                "layout": theme.get("layout", {}),
+                "watermark": theme.get("watermark", {}),
+            },
+            "brand_checklist": brand_checklist,
+        }
+    else:
+        applied = {
+            "schema": 2,
+            "template_id": t["id"],
+            "template_version": t["_version"],
+            "type": t["type"],
+            "author": t["author"],
+            "summary": t["summary"],
+            "description": t["description"],
+            "style": t["style"],
+            "layout_spec": t.get("layout_spec", {}),
+            "rhythm_spec": t.get("rhythm_spec", {}),
+            "replicate": t["replicate"],
+            "variable": t.get("variable", []),
+            "brand_injection": t["brand_injection"],
+            "do_not_copy": t["do_not_copy"],
+            "analysis": t.get("analysis", {}),
+            "applied_at": now_iso(),
+            "brand": {
+                "dir": str(brand_dir),
+                "id": brand_json.get("id") or brand_dir.name,
+                "name": brand_json.get("name") or brand_dir.name,
+                "logo_files": logos,
+                "tokens": theme.get("tokens", {}),
+                "fonts": theme.get("fonts", {}),
+                "layout": theme.get("layout", {}),
+                "watermark": theme.get("watermark", {}),
+            },
+            "brand_checklist": [
+                "片头出现 LazyCat / %s logo，使用 %s" % (brand_json.get("name") or "品牌", ", ".join(logos)),
+                "全片右下角常驻品牌水印，避开平台 UI 与字幕带",
+                "片尾 2 秒品牌落版，含 LazyCat 标识与栏目名",
+                "主色与强调色取自 theme.json：%s" % json.dumps(theme.get("tokens", {}), ensure_ascii=False),
+                "禁止照抄项逐条核对：%s" % "；".join(t["do_not_copy"]),
+            ],
+        }
     out = wd / "design" / "style-template.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     write_json(out, applied)
@@ -406,6 +630,8 @@ def cmd_verify(args):
         errs.append("缺 brand_checklist")
     style_md = wd / "design" / "STYLE.md"
     if style_md.is_file():
+        from core import style_doc
+        errs.extend(style_doc.check_file(style_md))
         text = style_md.read_text(encoding="utf-8", errors="replace")
         if not any(k in text for k in ("logo", "LazyCat", "水印", "品牌")):
             errs.append("STYLE.md 未写品牌注入（logo / 水印 / 品牌落版）")
@@ -848,7 +1074,7 @@ def cmd_analyze(args):
     print("抽帧总览：%s" % sheet)
     if meta.get("cover_path"):
         print("封面：%s" % meta.get("cover_path"))
-    print("下一步：先读 opening_16s 与 timeline 表，核对 analysis.json 的 cuts/audio/frames 指标，再按 templates/_schema.md 写 schema 2 模板")
+    print("下一步：先读 opening_16s 与 timeline 表，并用连续片段/GIF 核验动效，再按 templates/_schema.md 写 schema 3 模板")
     _cli.report(author=meta.get("author"), duration_s=info["duration_s"], sheet=str(sheet),
                 analysis=str(out_dir / "analysis.json"), cuts=cuts["count"],
                 timeline_sheets=len(timeline_sheets))

@@ -5,7 +5,7 @@ import shutil
 from pathlib import Path
 
 from _util import now_iso, read_json, read_text, sha256_file, write_json
-from core import registry
+from core import config, registry
 
 STAGES = ["script", "brand", "voice", "avatar", "design", "pack", "qc"]
 
@@ -22,7 +22,12 @@ def brands_dir():
     return workspace_root() / "brands"
 
 
+def default_brand():
+    return (config.get("brand.default") or "").strip() or None
+
+
 def resolve_brand(ref, workdir=None):
+    ref = ref or default_brand()
     if not ref:
         return None
     p = Path(ref).expanduser()
@@ -54,6 +59,7 @@ def _unique_dir(base):
 
 def init_workdir(title="", copy=None, brand=None, engine=None, aspect="16:9",
                  duration=None, workdir=None, avatar=None):
+    brand = brand or default_brand()
     if workdir:
         wd = Path(workdir).expanduser().resolve()
     else:
@@ -181,7 +187,7 @@ def stage_status(wd):
     state = load_state(wd)
     engine_id = meta.get("engine")
     entry = registry.get_engine(engine_id) if engine_id else None
-    brand_dir = resolve_brand(meta.get("brand"), wd) if meta.get("brand") else None
+    brand_dir = resolve_brand(meta.get("brand"), wd)
 
     def f(*parts):
         return (wd.joinpath(*parts)).is_file()

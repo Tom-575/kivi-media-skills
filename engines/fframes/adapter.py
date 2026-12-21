@@ -26,7 +26,7 @@ class FramesAdapter(Adapter):
         wd, pdir = self._project_dir(args)
         ff = registry.resolve_upstream(self.entry)
         if not ff:
-            _cli.fail(_cli.DEPS, "找不到 fframes 上游仓库：设置 KIVI_ENGINE_FFRAMES 或放到 repos/fframes-main")
+            _cli.fail(_cli.DEPS, "找不到 fframes 上游仓库：python scripts/engines.py install fframes（或设置 KIVI_ENGINE_FFRAMES）")
         meta = project.load_meta(wd)
         title = (meta.get("title") or "Kivi").replace('"', '\\"')
         width, height = (1080, 1920) if meta.get("aspect") == "9:16" else (1920, 1080)

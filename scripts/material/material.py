@@ -1,11 +1,12 @@
 """素材层：把发现层给的线索级联抓成素材包。
 
-  python scripts/material/material.py collect <日报链接|事件链接|关键词|原文URL> --workdir <wd>
+  python scripts/material/material.py collect <日报链接|事件链接|关键词|原文URL> --workdir <wd> [--style <模板id|style-template.json>]
   python scripts/material/material.py collect --provider seeds --seeds seeds.json --workdir <wd>
   python scripts/material/material.py providers
   python scripts/material/material.py list --workdir <wd>
 
 发现层 provider 在 scripts/material/providers/，内置 aihot，可按同一契约增加 last30days、agent-reach 等。
+素材层读风格模板（workdir/design/style-template.json 或 --style）生成采集 brief，按 brief 过滤、去重、排序并记录覆盖缺口。
 """
 import argparse
 import gzip
@@ -32,11 +33,14 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif")
 VID_EXT = (".mp4", ".webm", ".mov")
 SKIP_WORDS = ("logo", "icon", "favicon", "sprite", "avatar", "emoji", "placeholder", "spinner", "blank.")
-SKIP_HOSTS = ("x.com", "twitter.com", "t.me", "facebook.com", "instagram.com", "linkedin.com")
+SKIP_HOSTS = ("x.com", "twitter.com", "t.me", "facebook.com", "instagram.com", "linkedin.com",
+              "weibo.com", "xiaohongshu.com", "douyin.com", "zhihu.com")
+TEMPLATES_DIR = SKILL_ROOT / "templates"
+DEFAULT_MIN_SIDE = 400
 CASCADE_HINTS = ("github.com", "youtube.com/watch", "youtu.be/", "bilibili.com/video", "arxiv.org/",
                  "docs.", "developer.", "platform.", "huggingface.co", "blog.google", "openai.com/index")
 MAX_PAGES_DEFAULT = 3
-MAX_IMAGES_PAGE = 10
+MAX_IMAGES_PAGE = 18
 MAX_VIDEOS_PAGE = 4
 HASHES = set()
 
@@ -93,17 +97,20 @@ def looks_media(u, exts):
 
 def extract_page(html, base):
     images, videos, links = [], [], []
-    for pat in (r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\'][^>]+content=["\']([^"\']+)',
+    for pat in (r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image|og:video:image|video:thumbnail_loc)["\'][^>]+content=["\']([^"\']+)',
                 r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\']'):
         images += re.findall(pat, html, re.I)
     for pat in (r'<meta[^>]+(?:property|name)=["\']og:video(?::url)?["\'][^>]+content=["\']([^"\']+)',
                 r'<video[^>]+src=["\']([^"\']+)', r'<source[^>]+src=["\']([^"\']+)'):
         videos += re.findall(pat, html, re.I)
     videos += re.findall(r'https?://[^"\'\s<>\\]+?\.(?:mp4|webm)(?:\?[^"\'\s<>\\]*)?', html, re.I)
-    for pat in (r'<img[^>]+(?:data-src|data-original|src)=["\']([^"\']+)', r'<img[^>]+srcset=["\']([^"\']+)'):
+    for pat in (r'<img[^>]+(?:data-src|data-original|data-lazy-src|src)=["\']([^"\']+)',):
         images += re.findall(pat, html, re.I)
-    for pat in (r'<source[^>]+srcset=["\']([^"\']+)',):
-        images += re.findall(pat, html, re.I)
+    for m in re.findall(r'(?:srcset)=["\']([^"\']+)', html, re.I):
+        parts = [x.strip().split() for x in m.split(',') if x.strip()]
+        parts.sort(key=lambda x: int(re.sub(r'\D', '', x[1])) if len(x) > 1 and re.sub(r'\D', '', x[1]) else 0)
+        if parts:
+            images.append(parts[-1][0])
     for href in re.findall(r'<a[^>]+href=["\']([^"\']+)', html, re.I):
         links.append(clean_url(href, base))
 
@@ -114,7 +121,7 @@ def extract_page(html, base):
             if not u or u in seen:
                 continue
             low = u.lower()
-            if not looks_media(low, exts) and "image" not in low and "cdn" not in low:
+            if not looks_media(low, exts) and not any(k in low for k in ("image", "cdn", "media", "upload", "photo", "assets")):
                 continue
             if any(w in low for w in SKIP_WORDS):
                 continue
@@ -138,7 +145,26 @@ def filename_for(url, kind):
     return name
 
 
-def save_asset(url, dest_dir, kind, referer="", max_bytes=15 * 1024 * 1024, deadline=25):
+def probe_image(raw):
+    """读图片尺寸与是否动图；解不开返回 None。"""
+    try:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(raw))
+        return {"width": im.width, "height": im.height, "format": im.format or "",
+                "animated": bool(getattr(im, "is_animated", False)) or (im.format == "GIF")}
+    except Exception:
+        return None
+
+
+def asset_key(name):
+    """去掉哈希前缀与尺寸后缀，用于同图不同分辨率的去重。"""
+    s = re.sub(r"^(?:[0-9a-f]{8}-)+", "", name.lower())
+    s = re.sub(r"[._-](?:width|height|format|q)[-_]?[0-9a-z]+", "", s)
+    return re.sub(r"\.[a-z0-9]+$", "", s)
+
+
+def save_asset(url, dest_dir, kind, referer="", max_bytes=15 * 1024 * 1024, deadline=25, min_side=0):
     try:
         raw, ctype, _ = fetch(url, timeout=20, max_bytes=max_bytes, referer=referer, deadline=deadline)
     except Exception:
@@ -150,11 +176,96 @@ def save_asset(url, dest_dir, kind, referer="", max_bytes=15 * 1024 * 1024, dead
     h = hashlib.sha256(raw).hexdigest()
     if h in HASHES:
         return None
+    info = {}
+    if kind == "image":
+        info = probe_image(raw)
+        if not info:
+            return None
+        if min_side and min(info["width"], info["height"]) < min_side:
+            return None
     HASHES.add(h)
     dest_dir.mkdir(parents=True, exist_ok=True)
     p = dest_dir / ("%s-%s" % (h[:8], filename_for(url, kind)))
     p.write_bytes(raw)
-    return {"path": str(p), "url": url, "sha256": h[:16], "bytes": len(raw)}
+    out = {"path": str(p), "url": url, "sha256": h[:16], "bytes": len(raw)}
+    out.update(info)
+    return out
+
+
+def latest_template(tid):
+    base, _, ver = tid.partition("@")
+    parts = base.split("/")
+    if len(parts) != 2:
+        return None
+    files = sorted((TEMPLATES_DIR / parts[0] / parts[1]).glob("v*.json"),
+                   key=lambda p: int(re.sub(r"\D", "", p.stem) or 0))
+    if ver:
+        files = [p for p in files if p.stem == ver]
+    return read_json(files[-1], {}) if files else None
+
+
+def moving_target(text):
+    t = text or ""
+    cn = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+    m = re.search(r"([一二三四五六七八九\d]+)\s*成", t)
+    if m:
+        n = cn.get(m.group(1)) or (int(m.group(1)) if m.group(1).isdigit() else 0)
+        if n:
+            return round(n / 10.0, 2)
+    m = re.search(r"(\d+)\s*%", t)
+    if m:
+        return round(int(m.group(1)) / 100.0, 2)
+    if any(k in t for k in ("多数", "以上", "为主")):
+        return 0.6
+    return 0.0
+
+
+def load_brief(wd, style_arg, min_side_arg):
+    """从风格模板（--style 或 workdir/design/style-template.json）生成采集 brief。"""
+    data = None
+    source = "none"
+    if style_arg:
+        p = Path(style_arg).expanduser()
+        if p.is_file():
+            data = read_json(p, {}) or {}
+            source = str(p)
+        else:
+            data = latest_template(style_arg)
+            if not data:
+                _cli.fail(_cli.USAGE, "找不到风格模板：%s（模板 id 或 style-template.json 路径）" % style_arg)
+            source = style_arg
+    else:
+        cand = wd / "design" / "style-template.json"
+        if cand.is_file():
+            data = read_json(cand, {}) or {}
+            source = str(cand)
+    meta = read_json(wd / "meta.json", {}) or {}
+    aspect = ((data or {}).get("source") or {}).get("aspect") or meta.get("aspect") or "16:9"
+    orientation = "portrait" if aspect in ("9:16", "3:4", "4:5") else "landscape"
+    ms = (data or {}).get("material_strategy") or {}
+    gp = (data or {}).get("generation_policy") or {}
+    mb = (data or {}).get("material_brief") or {}
+    min_side = min_side_arg if min_side_arg >= 0 else DEFAULT_MIN_SIDE
+    if min_side_arg < 0:
+        m = re.search(r"短边\s*(?:≥|>=|＞=|>)\s*(\d+)", ((mb.get("image") or {}).get("standard") or ""))
+        if m:
+            min_side = int(m.group(1))
+    brief = {
+        "style": (data or {}).get("template_id") or (data or {}).get("id") or "",
+        "style_source": source,
+        "aspect": aspect,
+        "orientation": orientation,
+        "min_short_side": min_side,
+        "moving_target": moving_target(ms.get("moving_ratio") or ""),
+        "moving_ratio_note": ms.get("moving_ratio") or "",
+        "material_types": ms.get("types") or [],
+        "static_to_motion": ms.get("static_to_motion") or "",
+        "crop_mode": ms.get("crop_mode") or "",
+        "generation_allowed": gp.get("allowed") or [],
+        "generation_limits": gp.get("limits") or "",
+        "material_brief": mb,
+    }
+    return brief
 
 
 def find_browser():
@@ -172,19 +283,58 @@ def find_browser():
     return ""
 
 
+def _chrome_profiles(url):
+    host = urllib.parse.urlparse(url).netloc.lower()
+    social = any(h in host for h in ("weibo.com", "xiaohongshu.com", "douyin.com", "x.com", "twitter.com",
+                                     "reddit.com", "instagram.com", "facebook.com", "zhihu.com"))
+    prof = os.environ.get("KIVI_CHROME_PROFILE", "").strip()
+    if not prof:
+        cand = SKILL_ROOT / "vendor" / "agent-reach" / "home" / ".agent-reach" / "browser" / "profile"
+        if cand.is_dir():
+            prof = str(cand)
+    out = []
+    if social and prof and Path(prof).is_dir():
+        out.append(prof)
+    out.append(None)
+    return out
+
+
+def _screenshot_once(exe, url, out_path, profile=None):
+    try:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        cmd = [exe, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-sandbox",
+               "--window-size=1440,900", "--virtual-time-budget=12000",
+               "--run-all-compositor-stages-before-draw",
+               "--screenshot=%s" % out_path, url]
+        if profile:
+            cmd.insert(1, "--user-data-dir=%s" % profile)
+        subprocess.run(cmd, capture_output=True, timeout=60)
+        if not (out_path.is_file() and out_path.stat().st_size > 2048):
+            return False
+        try:
+            from PIL import Image
+            im = Image.open(out_path).convert("L").resize((32, 32))
+            px = list(im.getdata())
+            mean = sum(px) / len(px)
+            var = sum((v - mean) ** 2 for v in px) / len(px)
+            if var < 6 or len(set(px)) < 6:
+                out_path.unlink(missing_ok=True)
+                return False
+        except Exception:
+            pass
+        return True
+    except Exception:
+        return False
+
+
 def screenshot(url, out_path):
     exe = find_browser()
     if not exe:
         return False
-    try:
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run([exe, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-sandbox",
-                        "--window-size=1440,900", "--virtual-time-budget=6000",
-                        "--screenshot=%s" % out_path, url],
-                       capture_output=True, timeout=45)
-        return out_path.is_file() and out_path.stat().st_size > 2048
-    except Exception:
-        return False
+    for prof in _chrome_profiles(url):
+        if _screenshot_once(exe, url, out_path, prof):
+            return True
+    return False
 
 
 def slug(text, fallback):
@@ -192,7 +342,91 @@ def slug(text, fallback):
     return s[:40] or fallback
 
 
-def collect_item(seed, out_root, args):
+def rank_asset(asset, brief):
+    w, h = asset.get("width") or 0, asset.get("height") or 0
+    score = float(w * h)
+    if brief.get("orientation") == "landscape" and w >= h:
+        score *= 1.25
+    if brief.get("orientation") == "portrait" and h > w:
+        score *= 1.25
+    if asset.get("animated"):
+        score *= 1.5
+    if asset.get("depth", 0) == 0:
+        score *= 1.2
+    return score
+
+
+def dedupe_assets(assets, brief):
+    """同名不同分辨率保留分最高的一张，其余文件删除。"""
+    best = {}
+    for a in assets:
+        k = asset_key(Path(a["path"]).name)
+        cur = best.get(k)
+        if cur is None or rank_asset(a, brief) > rank_asset(cur, brief):
+            if cur is not None:
+                Path(cur["path"]).unlink(missing_ok=True)
+            best[k] = a
+        else:
+            Path(a["path"]).unlink(missing_ok=True)
+    return list(best.values())
+
+
+def prune_assets(assets, brief, limit):
+    assets.sort(key=lambda a: rank_asset(a, brief), reverse=True)
+    for a in assets[limit:]:
+        Path(a["path"]).unlink(missing_ok=True)
+    return assets[:limit]
+
+
+def coverage_of(meta, brief):
+    images = meta.get("images") or []
+    videos = meta.get("videos") or []
+    shots = meta.get("screenshots") or []
+    animated = sum(1 for a in images if a.get("animated"))
+    moving = animated + len(videos)
+    total = len(images) + len(videos)
+    ratio = round(moving / total, 2) if total else 0.0
+    target = brief.get("moving_target") or 0.0
+    gaps = []
+    if not (images or videos or shots):
+        gaps.append("无可用素材：原文抓不到（登录墙/风控/无原文链接），需人工补截图或换来源")
+    elif total == 0:
+        gaps.append("只有整页截图，没有单图/视频：需从截图裁切或换来源补图")
+    video_std = (((brief.get("material_brief") or {}).get("video") or {}).get("standard") or "").strip()
+    if video_std and video_std not in ("无", "不要求") and moving == 0:
+        gaps.append("模板要求视频/动图但未采到动态素材：需补录屏或视频")
+    if target and total and ratio < target:
+        gaps.append("动态素材占比 %.0f%% 低于模板目标 %.0f%%：需补录屏/视频/动图，或给静图设计推拉动效" % (ratio * 100, target * 100))
+    return {"images": len(images), "videos": len(videos), "screenshots": len(shots),
+            "animated_images": animated, "moving_ratio": ratio, "moving_target": target,
+            "meets_moving_target": (not target) or ratio >= target, "gaps": gaps}
+
+
+def extract_video_frames(video_path, out_dir, stem, n=3):
+    """从下载的视频里抽 n 帧作为可用静图，解决视频无法直接进渲染器的问题。"""
+    try:
+        import imageio_ffmpeg
+        from PIL import Image
+        ff = imageio_ffmpeg.get_ffmpeg_exe()
+        r = subprocess.run([ff, "-i", str(video_path)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        m = re.search(r"Duration: (\d+):(\d+):(\d+(?:\.\d+)?)", r.stderr or "")
+        if not m:
+            return []
+        dur = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+        out = []
+        for i in range(n):
+            t = max(0.2, dur * (i + 1) / (n + 1))
+            dst = out_dir / ("%s-frame-%02d.jpg" % (stem, i + 1))
+            subprocess.run([ff, "-y", "-hide_banner", "-loglevel", "error", "-ss", "%.2f" % t, "-i", str(video_path), "-frames:v", "1", "-q:v", "3", str(dst)], capture_output=True)
+            if dst.is_file() and dst.stat().st_size > 1024:
+                im = Image.open(dst)
+                out.append({"path": str(dst), "width": im.width, "height": im.height, "format": "JPEG", "animated": False, "from_video": True})
+        return out
+    except Exception:
+        return []
+
+
+def collect_item(seed, out_root, args, brief):
     idx = seed.get("_idx", 0)
     item_id = slug(seed.get("id") or "", "item-%02d" % idx)
     if item_id.startswith("item-") and not seed.get("id"):
@@ -217,6 +451,9 @@ def collect_item(seed, out_root, args):
         "aihot_url": seed.get("aihot_url") or "",
         "story_public_id": seed.get("story_public_id") or "",
         "published_at": seed.get("published_at") or "",
+        "author": seed.get("author") or "",
+        "platform": seed.get("channel") or seed.get("provider") or "",
+        "license_note": "仅作创作参考与评论引用，保留来源链；不得移除原作者水印",
         "collected_at": now_iso(),
         "reports": seed.get("reports") or [],
         "pages": [],
@@ -224,12 +461,64 @@ def collect_item(seed, out_root, args):
         "videos": [],
         "screenshots": [],
     }
+    min_side = brief.get("min_short_side") or 0
+    collect_cap = max(args.max_assets * 2, args.max_assets)
     queue = []
     if meta["original_url"]:
         queue.append((meta["original_url"], 0))
+    elif meta["aihot_url"]:
+        queue.append((meta["aihot_url"], 0))
     for u in seed.get("extra_links") or []:
         queue.append((u, 1))
     seen_pages = set()
+    shot_tried = set()
+
+    def take_shot(url):
+        if not args.screenshots or not url or url in shot_tried or len(meta["screenshots"]) >= 2:
+            return False
+        shot_tried.add(url)
+        shot = shots_dir / ("page-%02d.png" % (len(meta["screenshots"]) + 1))
+        if screenshot(url, shot):
+            meta["screenshots"].append({"path": rel(shot), "url": url, "fallback": True})
+            return True
+        return False
+
+    # 社交媒体/Agent-Reach 结果里的图片、视频直链先直接下载，避免只依赖原文页面
+    media_urls = seed.get("media_urls") or []
+    if media_urls:
+        page = {"url": "agent_reach:media", "depth": 0, "status": "ok", "images": 0, "videos": 0}
+        ref = meta["original_url"]
+        for u in media_urls:
+            path_low = urllib.parse.urlparse(u).path.lower()
+            if path_low.endswith(VID_EXT):
+                if len(meta["videos"]) >= args.max_videos * 2:
+                    continue
+                a = save_asset(u, videos_dir, "video", referer=ref, max_bytes=40 * 1024 * 1024, deadline=35)
+                if a:
+                    a["path"] = rel(a["path"])
+                    a["from_page"] = "agent_reach:media"
+                    a["depth"] = 0
+                    meta["videos"].append(a)
+                    page["videos"] += 1
+                    if getattr(args, "video_frames", 0) > 0:
+                        stem = Path(a["path"]).stem
+                        for fr in extract_video_frames(Path(a["path"]), images_dir, stem, args.video_frames):
+                            fr["path"] = rel(fr["path"])
+                            fr["from_page"] = "agent_reach:media"
+                            fr["depth"] = 0
+                            meta["images"].append(fr)
+            else:
+                if len(meta["images"]) >= collect_cap:
+                    continue
+                a = save_asset(u, images_dir, "image", referer=ref, max_bytes=12 * 1024 * 1024, min_side=min_side)
+                if a:
+                    a["path"] = rel(a["path"])
+                    a["from_page"] = "agent_reach:media"
+                    a["depth"] = 0
+                    meta["images"].append(a)
+                    page["images"] += 1
+        meta["pages"].append(page)
+
     pages_done = 0
     max_pages = args.max_pages
     for url, depth in queue:
@@ -239,10 +528,8 @@ def collect_item(seed, out_root, args):
             continue
         host = urllib.parse.urlparse(url).netloc.lower()
         if any(h in host for h in SKIP_HOSTS):
-            if args.screenshots and depth == 0:
-                shot = shots_dir / "page-01.png"
-                if screenshot(url, shot):
-                    meta["screenshots"].append({"path": rel(shot), "url": url})
+            if depth == 0 and not take_shot(url) and meta["aihot_url"]:
+                take_shot(meta["aihot_url"])
             continue
         seen_pages.add(url)
         pages_done += 1
@@ -260,9 +547,9 @@ def collect_item(seed, out_root, args):
             continue
         ex = extract_page(html, final_url)
         for u in ex["images"]:
-            if len(meta["images"]) >= args.max_assets:
+            if len(meta["images"]) >= collect_cap:
                 break
-            a = save_asset(u, images_dir, "image", referer=final_url, max_bytes=12 * 1024 * 1024)
+            a = save_asset(u, images_dir, "image", referer=final_url, max_bytes=12 * 1024 * 1024, min_side=min_side)
             if a:
                 a["path"] = rel(a["path"])
                 a["from_page"] = final_url
@@ -270,7 +557,7 @@ def collect_item(seed, out_root, args):
                 meta["images"].append(a)
                 page["images"] += 1
         for u in ex["videos"]:
-            if len(meta["videos"]) >= args.max_videos:
+            if len(meta["videos"]) >= args.max_videos * 2:
                 break
             a = save_asset(u, videos_dir, "video", referer=final_url, max_bytes=40 * 1024 * 1024, deadline=35)
             if a:
@@ -279,16 +566,32 @@ def collect_item(seed, out_root, args):
                 a["depth"] = depth
                 meta["videos"].append(a)
                 page["videos"] += 1
+                if getattr(args, "video_frames", 0) > 0:
+                    stem = Path(a["path"]).stem
+                    for fr in extract_video_frames(Path(a["path"]), images_dir, stem, args.video_frames):
+                        fr["path"] = rel(fr["path"])
+                        fr["from_page"] = final_url
+                        fr["depth"] = depth
+                        meta["images"].append(fr)
         if depth < args.depth:
             follow = [u for u in ex["links"] if any(h in u.lower() for h in CASCADE_HINTS)]
             for u in follow[:2]:
                 if u not in seen_pages:
                     queue.append((u, depth + 1))
         meta["pages"].append(page)
-    if args.screenshots and meta["original_url"] and not meta["screenshots"]:
-        shot = shots_dir / "page-01.png"
-        if screenshot(meta["original_url"], shot):
-            meta["screenshots"].append({"path": rel(shot), "url": meta["original_url"]})
+
+    meta["images"] = prune_assets(dedupe_assets(meta["images"], brief), brief, args.max_assets)
+    meta["videos"] = prune_assets(dedupe_assets(meta["videos"], brief), brief, args.max_videos)
+
+    # 每条的截图兜底：至少补到 screenshot_min 张；原文截图空白/失败时退到 aihot 条目页
+    need_shots = max(1, getattr(args, "screenshot_min", 1)) if getattr(args, "screenshots", True) else 0
+    if len(meta["screenshots"]) < need_shots:
+        cands = [u for u in (meta["original_url"], meta["aihot_url"]) if u]
+        for url in cands:
+            if len(meta["screenshots"]) >= need_shots:
+                break
+            take_shot(url)
+    meta["coverage"] = coverage_of(meta, brief)
     write_json(item_dir / "meta.json", meta)
     return meta
 
@@ -308,7 +611,7 @@ def run_collect(args):
         batch = args.batch or Path(args.seeds).stem
     else:
         if not source:
-            _cli.fail(_cli.USAGE, "需要 source（日报链接 / 事件链接 / 关键词 / 原文 URL）或 --seeds")
+            _cli.fail(_cli.USAGE, "需要 source（来源链接 / 关键词 / 原文 URL）或 --seeds")
         if provider_name == "auto":
             if source.startswith("http") and "aihot.news" in source:
                 provider_name = "aihot"
@@ -320,7 +623,11 @@ def run_collect(args):
                 provider_name = "seeds"
                 batch = args.batch or Path(source).stem
             else:
-                provider_name = "aihot"
+                if "agent_reach" in providers.available() and (SKILL_ROOT / "scripts" / "agent_reach.py").is_file():
+                    provider_name = "agent_reach"
+                else:
+                    _cli.fail(_cli.USAGE, "关键词检索需要指定发现层：--provider <名>（可用：%s）或 --seeds <种子文件>；也可直接传原文 URL"
+                              % "、".join(providers.available()))
         if provider_name != "seeds":
             mod = providers.load(provider_name)
             try:
@@ -343,20 +650,73 @@ def run_collect(args):
         seeds = seeds[:args.max_items]
     out_root = wd / args.out / batch
     out_root.mkdir(parents=True, exist_ok=True)
+    brief = load_brief(wd, args.style, args.min_side)
     manifest_path = out_root / "manifest.json"
     manifest = read_json(manifest_path, {}) or {}
     manifest.update({"schema": 1, "batch": batch, "source": source or args.seeds, "provider": provider_name,
-                     "updated_at": now_iso(), "items": manifest.get("items") or []})
+                     "brief": brief, "updated_at": now_iso(), "items": manifest.get("items") or []})
     print("素材批次：%s（provider=%s，%d 条线索）" % (out_root, provider_name, len(seeds)))
+    print("采集 brief：风格=%s · 画幅=%s · 最小短边=%d · 动态目标=%s · 素材类型=%s" % (
+        brief["style"] or "无", brief["aspect"], brief["min_short_side"],
+        brief["moving_target"] or "无", "、".join(brief["material_types"]) or "不限"))
     for i, seed in enumerate(seeds):
         seed["_idx"] = i
         print("  [%d/%d] %s" % (i + 1, len(seeds), (seed.get("title") or seed.get("original_url") or "")[:60]))
-        meta = collect_item(seed, out_root, args)
+        meta = collect_item(seed, out_root, args, brief)
         manifest["items"] = [x for x in manifest["items"] if x.get("id") != meta["id"]] + [meta]
         write_json(manifest_path, manifest)
-        print("      页面 %d · 图 %d · 视频 %d · 截图 %d" % (len(meta["pages"]), len(meta["images"]), len(meta["videos"]), len(meta["screenshots"])))
-    print("完成：%s" % manifest_path)
-    _cli.report(batch=batch, provider=provider_name, items=len(seeds), manifest=str(manifest_path))
+        cov = meta["coverage"]
+        print("      页面 %d · 图 %d · 视频 %d · 截图 %d · 动态占比 %.0f%%" % (
+            len(meta["pages"]), cov["images"], cov["videos"], cov["screenshots"], cov["moving_ratio"] * 100))
+        for g in cov["gaps"]:
+            print("      [缺口] %s" % g)
+    # 缺口回填：完全没素材的条目用 Agent-Reach 按标题补搜（最多 3 条）
+    items = list(manifest["items"])
+    def _empty(it):
+        return not (it.get("images") or it.get("videos") or it.get("screenshots"))
+    if getattr(args, "backfill", True) and "agent_reach" in providers.available():
+        missing = [it for it in items if _empty(it)]
+        if missing:
+            mod = providers.load("agent_reach")
+            for it in missing[:3]:
+                q = (it.get("title") or "")[:40]
+                if not q:
+                    continue
+                try:
+                    bseeds = mod.seeds(q, 2)
+                except Exception as exc:
+                    print("      [回填失败] %s" % str(exc)[:120])
+                    continue
+                for j, bseed in enumerate(bseeds[:2]):
+                    bseed["id"] = "backfill-" + (it.get("id") or "item")[:18] + "-%d" % j
+                    bseed["backfill_for"] = it.get("id")
+                    meta = collect_item(bseed, out_root, args, brief)
+                    manifest["items"] = [x for x in manifest["items"] if x.get("id") != meta["id"]] + [meta]
+                    items.append(meta)
+                    print("      [回填] %s → 图%d 视频%d 截图%d" % (
+                        (bseed.get("title") or "")[:30], len(meta.get("images") or []),
+                        len(meta.get("videos") or []), len(meta.get("screenshots") or [])))
+            write_json(manifest_path, manifest)
+    # 覆盖门禁：空条目直接失败；严格模式要求有图/视频的条目过半
+    items = manifest["items"]
+    empty = [it.get("id") for it in items if _empty(it)]
+    no_visual = [it.get("id") for it in items if not (it.get("images") or it.get("videos"))]
+    coverage_report = {
+        "items": len(items), "empty_items": empty, "items_without_image_or_video": no_visual,
+        "with_visual_ratio": round(1 - len(no_visual) / max(1, len(items)), 3),
+        "strict": bool(getattr(args, "strict_coverage", False)),
+    }
+    manifest["coverage_report"] = coverage_report
+    write_json(manifest_path, manifest)
+    print("完成：%s（空条目 %d，无图/视频条目 %d/%d）" % (manifest_path, len(empty), len(no_visual), len(items)))
+    _cli.report(batch=batch, provider=provider_name, items=len(items), manifest=str(manifest_path),
+                brief=brief, coverage=coverage_report)
+    if empty:
+        _cli.fail(_cli.ERROR, "素材覆盖门禁未通过：%d 条完全没有素材（%s）；换来源或补截图后重跑" % (
+            len(empty), "、".join(empty[:5])))
+    if getattr(args, "strict_coverage", False) and coverage_report["with_visual_ratio"] < 0.5:
+        _cli.fail(_cli.ERROR, "素材覆盖门禁未通过：只有 %.0f%% 条目有图片/视频（要求 ≥50%%）；补来源或关闭 --strict-coverage" % (
+            coverage_report["with_visual_ratio"] * 100))
 
 
 def cmd_providers(_args):
@@ -374,9 +734,14 @@ def cmd_list(args):
         return
     for mp in found:
         m = read_json(mp, {}) or {}
-        print("\n[批次] %s · %s · %s 条" % (m.get("batch"), m.get("provider"), len(m.get("items") or [])))
+        br = m.get("brief") or {}
+        print("\n[批次] %s · %s · %s 条 · 风格=%s" % (m.get("batch"), m.get("provider"), len(m.get("items") or []), br.get("style") or "无"))
         for it in m.get("items") or []:
-            print("  - %s | 图%d 视频%d 截图%d | %s" % (it.get("id"), len(it.get("images") or []), len(it.get("videos") or []), len(it.get("screenshots") or []), (it.get("title") or "")[:44]))
+            cov = it.get("coverage") or {}
+            gaps = "；".join(cov.get("gaps") or [])
+            print("  - %s | 图%d 视频%d 截图%d | 动态%.0f%% | %s%s" % (
+                it.get("id"), len(it.get("images") or []), len(it.get("videos") or []), len(it.get("screenshots") or []),
+                (cov.get("moving_ratio") or 0) * 100, (it.get("title") or "")[:44], (" | 缺口: " + gaps) if gaps else ""))
     _cli.report(batches=len(found))
 
 
@@ -392,11 +757,17 @@ def build_parser():
     sp.add_argument("--out", default="assets/research")
     sp.add_argument("--max-items", type=int, default=0)
     sp.add_argument("--max-pages", type=int, default=MAX_PAGES_DEFAULT)
-    sp.add_argument("--max-assets", type=int, default=8)
-    sp.add_argument("--max-videos", type=int, default=2)
+    sp.add_argument("--max-assets", type=int, default=12)
+    sp.add_argument("--max-videos", type=int, default=4)
+    sp.add_argument("--style", default="", help="风格模板 id 或 style-template.json；不传时自动读 workdir/design/style-template.json")
+    sp.add_argument("--min-side", type=int, default=-1, help="图片短边下限，默认按 brief 取 400，0 为不限")
     sp.add_argument("--depth", type=int, default=1)
     sp.add_argument("--screenshots", action="store_true", default=True)
     sp.add_argument("--no-screenshots", dest="screenshots", action="store_false")
+    sp.add_argument("--screenshot-min", type=int, default=1)
+    sp.add_argument("--video-frames", type=int, default=3)
+    sp.add_argument("--strict-coverage", action="store_true", help="要求至少一半条目有图片/视频，否则失败")
+    sp.add_argument("--no-backfill", dest="backfill", action="store_false", default=True)
     sp.set_defaults(func=run_collect)
     sp = sub.add_parser("providers")
     sp.set_defaults(func=cmd_providers)

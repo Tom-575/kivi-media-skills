@@ -42,13 +42,16 @@
 
 ```json
 {
-  "backend": "qwen3tts",
+  "backend": "",
   "mode": "clone",
   "ref": "assets/voice/ref.wav",
   "seed": 29,
   "desc": ""
 }
 ```
+
+- `backend` 留空 = 跟随全局配置 `config tts.backend`（默认 `edge`，免费线上无需密钥）；品牌包要锁定后端时填 `edge` / `qwen3tts` / `bailian`。
+- `ref` 是克隆模式的参考音频；`qwen3tts` 克隆模式必填。
 
 ## 验收与冻结
 

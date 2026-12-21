@@ -19,7 +19,7 @@ from core import project  # noqa: E402
 
 # 后端清单：新增云端后端在此加一行（name/env/说明），skill 与文档引用本表。
 BACKENDS = {
-    "tts": {"env": "KIVI_TTS_API_KEY", "note": "配音阶段云端 TTS（本地后端不需要）"},
+    "tts": {"env": "KIVI_TTS_API_KEY", "note": "配音云端后端（默认 edge 免费线上与本地 qwen3tts 都不需要）"},
     "avatar": {"env": "KIVI_AVATAR_API_KEY", "note": "数字人视频生成（本地后端不需要）"},
     "image": {"env": "KIVI_IMAGE_API_KEY", "note": "图像生成 gpt-image-2 / ComfyUI 之外的云端后端"},
     "video": {"env": "KIVI_VIDEO_API_KEY", "note": "云端视频生成（文生视频类后端）"},
