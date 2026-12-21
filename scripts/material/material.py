@@ -31,15 +31,18 @@ SKILL_ROOT = Path(__file__).resolve().parents[2]
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif")
-VID_EXT = (".mp4", ".webm", ".mov")
+VID_EXT = (".mp4", ".webm", ".mov", ".m4v", ".m3u8")
 SKIP_WORDS = ("logo", "icon", "favicon", "sprite", "avatar", "emoji", "placeholder", "spinner", "blank.")
-SKIP_HOSTS = ("x.com", "twitter.com", "t.me", "facebook.com", "instagram.com", "linkedin.com",
+SKIP_HOSTS = ("t.me", "facebook.com", "instagram.com", "linkedin.com",
               "weibo.com", "xiaohongshu.com", "douyin.com", "zhihu.com")
 TEMPLATES_DIR = SKILL_ROOT / "templates"
 DEFAULT_MIN_SIDE = 400
-CASCADE_HINTS = ("github.com", "youtube.com/watch", "youtu.be/", "bilibili.com/video", "arxiv.org/",
-                 "docs.", "developer.", "platform.", "huggingface.co", "blog.google", "openai.com/index")
-MAX_PAGES_DEFAULT = 3
+CASCADE_HINTS = ("github.com", "youtube.com/watch", "youtu.be/", "youtube.com/embed", "player.vimeo.com",
+                 "bilibili.com/video", "arxiv.org/", "docs.", "developer.", "platform.", "huggingface.co",
+                 "blog.google", "openai.com/index", "/demo", "/video", "/watch", "/features", "x.com/", "twitter.com/")
+VIDEO_HOSTS = ("youtube.com", "youtu.be", "vimeo.com", "x.com", "twitter.com", "bilibili.com",
+               "tiktok.com", "instagram.com", "facebook.com", "twitch.tv")
+MAX_PAGES_DEFAULT = 5
 MAX_IMAGES_PAGE = 18
 MAX_VIDEOS_PAGE = 4
 HASHES = set()
@@ -96,14 +99,24 @@ def looks_media(u, exts):
 
 
 def extract_page(html, base):
-    images, videos, links = [], [], []
+    images, videos, links, embeds = [], [], [], []
     for pat in (r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image|og:video:image|video:thumbnail_loc)["\'][^>]+content=["\']([^"\']+)',
                 r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\']'):
         images += re.findall(pat, html, re.I)
-    for pat in (r'<meta[^>]+(?:property|name)=["\']og:video(?::url)?["\'][^>]+content=["\']([^"\']+)',
-                r'<video[^>]+src=["\']([^"\']+)', r'<source[^>]+src=["\']([^"\']+)'):
-        videos += re.findall(pat, html, re.I)
-    videos += re.findall(r'https?://[^"\'\s<>\\]+?\.(?:mp4|webm)(?:\?[^"\'\s<>\\]*)?', html, re.I)
+    # 先解 JS/JSON 里的转义斜杠，否则大量 .mp4/.m3u8 会被漏掉
+    unescaped = html.replace("\\/", "/").replace("\\u002F", "/").replace("\\u0026", "&")
+    for pat in (r'<meta[^>]+(?:property|name)=["\'](?:og:video(?::url)?|twitter:player:stream|video:url)["\'][^>]+content=["\']([^"\']+)',
+                r'<video[^>]+(?:src|data-src|data-video-src)=["\']([^"\']+)',
+                r'<source[^>]+(?:src|data-src)=["\']([^"\']+)',
+                r'"(?:contentUrl|video_url|videoUrl|playbackUrl|playback_url|hlsUrl|hls_url|dashUrl|mp4Url|file)"\s*:\s*"([^"]+)"'):
+        videos += re.findall(pat, unescaped, re.I)
+    videos += re.findall(r'https?://[^"\'\s<>\\]+?\.(?:mp4|webm|mov|m4v|m3u8)(?:\?[^"\'\s<>\\]*)?', unescaped, re.I)
+    # 嵌入播放器：交给 yt-dlp 解析（YouTube/Vimeo/X 等）
+    for pat in (r'<iframe[^>]+src=["\']([^"\']+)', r'https?://(?:www\.)?(?:youtube\.com/embed/|player\.vimeo\.com/video/|x\.com/|twitter\.com/)[^"\'\s<>]+'):
+        for u in re.findall(pat, unescaped, re.I):
+            u = clean_url(u, base)
+            if any(h in u.lower() for h in ("youtube.com/embed", "youtu.be", "youtube.com/watch", "vimeo.com", "x.com/", "twitter.com/")):
+                embeds.append(u)
     for pat in (r'<img[^>]+(?:data-src|data-original|data-lazy-src|src)=["\']([^"\']+)',):
         images += re.findall(pat, html, re.I)
     for m in re.findall(r'(?:srcset)=["\']([^"\']+)', html, re.I):
@@ -121,7 +134,7 @@ def extract_page(html, base):
             if not u or u in seen:
                 continue
             low = u.lower()
-            if not looks_media(low, exts) and not any(k in low for k in ("image", "cdn", "media", "upload", "photo", "assets")):
+            if not looks_media(low, exts) and not any(k in low for k in ("image", "cdn", "media", "upload", "photo", "assets", "video", "stream", "hls")):
                 continue
             if any(w in low for w in SKIP_WORDS):
                 continue
@@ -133,6 +146,7 @@ def extract_page(html, base):
 
     return {"images": norm(images, IMG_EXT, MAX_IMAGES_PAGE),
             "videos": norm(videos, VID_EXT, MAX_VIDEOS_PAGE),
+            "embeds": list(dict.fromkeys(embeds))[:MAX_VIDEOS_PAGE],
             "links": list(dict.fromkeys(l for l in links if l.startswith("http")))}
 
 
@@ -426,6 +440,94 @@ def extract_video_frames(video_path, out_dir, stem, n=3):
         return []
 
 
+def _ffmpeg_exe():
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return shutil.which("ffmpeg") or "ffmpeg"
+
+
+def _video_info(path):
+    """用 ffmpeg 输出解析视频宽高与时长，失败返回空。"""
+    try:
+        r = subprocess.run([_ffmpeg_exe(), "-hide_banner", "-i", str(path)], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        txt = (r.stderr or "") + (r.stdout or "")
+        m = re.search(r",\s*(\d{2,5})x(\d{2,5})[,\s]", txt)
+        d = re.search(r"Duration:\s*(\d+):(\d+):([\d.]+)", txt)
+        out = {}
+        if m:
+            out["width"], out["height"] = int(m.group(1)), int(m.group(2))
+        if d:
+            out["duration_s"] = round(int(d.group(1)) * 3600 + int(d.group(2)) * 60 + float(d.group(3)), 2)
+        return out
+    except Exception:
+        return {}
+
+
+def save_video_with_ytdlp(url, dest_dir, stem="video", max_mb=80, query=False):
+    """用 yt-dlp 下载 YouTube/Vimeo/X/Twitter/B站/直链/HLS 等视频；失败返回 None。"""
+    try:
+        import yt_dlp
+    except Exception:
+        return None
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    opts = {
+        "outtmpl": str(dest_dir / (stem + ".%(ext)s")),
+        "format": "best[ext=mp4]/best[height<=1080]/best",
+        "quiet": True, "no_warnings": True, "noplaylist": True,
+        "socket_timeout": 25, "retries": 1, "max_filesize": max_mb * 1024 * 1024,
+        "merge_output_format": "mp4", "restrictfilenames": True, "windowsfilenames": True,
+    }
+    if query:
+        opts.update({"default_search": "ytsearch", "max_downloads": 1, "playlistend": 1})
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(url, download=True)
+        if isinstance(info, dict) and info.get("entries"):
+            info = info["entries"][0]
+        files = sorted(dest_dir.glob(stem + ".*"), key=lambda p: p.stat().st_mtime, reverse=True)
+        if not files:
+            return None
+        p = files[0]
+        if p.stat().st_size < 2048:
+            p.unlink(missing_ok=True)
+            return None
+        out = {"path": str(p), "url": url, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()[:16],
+               "bytes": p.stat().st_size, "animated": True, "format": p.suffix.lstrip(".").upper()}
+        out.update(_video_info(p))
+        if isinstance(info, dict):
+            out["title"] = info.get("title") or ""
+            out["webpage_url"] = info.get("webpage_url") or url
+        return out
+    except Exception:
+        for p in dest_dir.glob(stem + ".*"):
+            try:
+                p.unlink()
+            except Exception:
+                pass
+        return None
+
+
+def add_video(meta, page, a, rel, args, images_dir, source_url, depth):
+    if not a:
+        return False
+    a["path"] = rel(a["path"])
+    a["from_page"] = source_url
+    a["depth"] = depth
+    meta["videos"].append(a)
+    page["videos"] += 1
+    if getattr(args, "video_frames", 0) > 0:
+        stem = Path(a["path"]).stem
+        for fr in extract_video_frames(Path(a["path"]), images_dir, stem, args.video_frames):
+            fr["path"] = rel(fr["path"])
+            fr["from_page"] = source_url
+            fr["depth"] = depth
+            meta["images"].append(fr)
+    return True
+
+
 def collect_item(seed, out_root, args, brief):
     idx = seed.get("_idx", 0)
     item_id = slug(seed.get("id") or "", "item-%02d" % idx)
@@ -534,6 +636,15 @@ def collect_item(seed, out_root, args, brief):
         seen_pages.add(url)
         pages_done += 1
         page = {"url": url, "depth": depth, "status": "ok", "images": 0, "videos": 0}
+        # 视频平台 / X / 直链视频：直接交给 yt-dlp，不依赖页面 HTML
+        if any(h in host for h in VIDEO_HOSTS) or looks_media(url.lower(), VID_EXT):
+            if len(meta["videos"]) < args.max_videos * 2:
+                stem = "yt-%02d" % (len(meta["videos"]) + 1)
+                a = save_video_with_ytdlp(url, videos_dir, stem)
+                if add_video(meta, page, a, rel, args, images_dir, url, depth):
+                    meta["pages"].append(page)
+                    if any(h in host for h in ("youtube.com", "youtu.be", "vimeo.com")):
+                        continue
         try:
             raw, ctype, final_url = fetch(url, timeout=25)
             if "html" not in (ctype or "").lower() and b"<html" not in raw[:2000].lower():
@@ -559,27 +670,40 @@ def collect_item(seed, out_root, args, brief):
         for u in ex["videos"]:
             if len(meta["videos"]) >= args.max_videos * 2:
                 break
-            a = save_asset(u, videos_dir, "video", referer=final_url, max_bytes=40 * 1024 * 1024, deadline=35)
+            a = None
+            if looks_media(u.lower(), (".m3u8", ".mpd")):
+                a = save_video_with_ytdlp(u, videos_dir, "hls-%02d" % (len(meta["videos"]) + 1))
+            else:
+                a = save_asset(u, videos_dir, "video", referer=final_url, max_bytes=60 * 1024 * 1024, deadline=45)
             if a:
-                a["path"] = rel(a["path"])
-                a["from_page"] = final_url
-                a["depth"] = depth
-                meta["videos"].append(a)
-                page["videos"] += 1
-                if getattr(args, "video_frames", 0) > 0:
-                    stem = Path(a["path"]).stem
-                    for fr in extract_video_frames(Path(a["path"]), images_dir, stem, args.video_frames):
-                        fr["path"] = rel(fr["path"])
-                        fr["from_page"] = final_url
-                        fr["depth"] = depth
-                        meta["images"].append(fr)
+                add_video(meta, page, a, rel, args, images_dir, final_url, depth)
+        # iframe / 嵌入播放器：YouTube、Vimeo、X 等交给 yt-dlp
+        for u in ex.get("embeds") or []:
+            if len(meta["videos"]) >= args.max_videos * 2:
+                break
+            a = save_video_with_ytdlp(u, videos_dir, "embed-%02d" % (len(meta["videos"]) + 1))
+            if a:
+                add_video(meta, page, a, rel, args, images_dir, final_url, depth)
         if depth < args.depth:
             follow = [u for u in ex["links"] if any(h in u.lower() for h in CASCADE_HINTS)]
-            for u in follow[:2]:
+            # 优先产品/演示/视频页
+            follow.sort(key=lambda u: 0 if any(k in u.lower() for k in ("demo", "video", "watch", "feature")) else 1)
+            for u in follow[:4]:
                 if u not in seen_pages:
                     queue.append((u, depth + 1))
         meta["pages"].append(page)
 
+    # 官网/页面都没抓到视频时，用 yt-dlp 搜索补视频（默认 2 条，可用 --video-search 0 关闭）
+    if not meta["videos"] and getattr(args, "video_search", 0) > 0:
+        q = getattr(args, "search_query", "") or ((meta.get("title") or seed.get("title") or "") + " demo video")
+        q = q.strip()
+        if q:
+            for i in range(args.video_search):
+                a = save_video_with_ytdlp("ytsearch%d:%s" % (i + 1, q), videos_dir, "search-%02d" % (i + 1), query=True)
+                if a:
+                    page = {"url": "ytsearch:%s" % q, "depth": 0, "status": "ok", "images": 0, "videos": 0}
+                    add_video(meta, page, a, rel, args, images_dir, "ytsearch:%s" % q, 0)
+                    meta["pages"].append(page)
     meta["images"] = prune_assets(dedupe_assets(meta["images"], brief), brief, args.max_assets)
     meta["videos"] = prune_assets(dedupe_assets(meta["videos"], brief), brief, args.max_videos)
 
@@ -766,6 +890,8 @@ def build_parser():
     sp.add_argument("--no-screenshots", dest="screenshots", action="store_false")
     sp.add_argument("--screenshot-min", type=int, default=1)
     sp.add_argument("--video-frames", type=int, default=3)
+    sp.add_argument("--video-search", type=int, default=2, help="页面无视频时用 yt-dlp 搜索补视频条数；0 关闭")
+    sp.add_argument("--search-query", default="", help="补搜视频时使用的关键词，默认取条目标题 + demo video")
     sp.add_argument("--strict-coverage", action="store_true", help="要求至少一半条目有图片/视频，否则失败")
     sp.add_argument("--no-backfill", dest="backfill", action="store_false", default=True)
     sp.set_defaults(func=run_collect)
