@@ -29,6 +29,11 @@ python engines/<id>/adapter.py qc      --workdir <wd>     # 引擎侧质检
 ## 质检
 
 - **通用**：时长与音画对齐、黑帧/卡顿/静音扫描、字幕与文案一致、关键点抽帧审片、无越界/遮挡/异常空白。
+- **成片对照验收（必跑）**：
+  ```bash
+  python scripts/design/compare_render.py --workdir <wd> --reference <参考片分析目录或 shots.json>
+  ```
+  检查画幅、静止段占比（>35% 失败、>20% 提醒）、暗/黑画面段、中位运动量不足参考 40% 失败、节奏偏慢提醒；报告写 `design/render_compare.json`。不通过先回 design 补 `media` 运动与 `beats`，再渲染。
 - **引擎侧**：由适配器 `qc` 执行（如白板引擎的确定性校验、Remotion 的渲染前类型检查）。
 - **人物侧**：`avatar/anomalies.json` 的异常时间段在包装中遮盖，不重复生成。
 
@@ -40,4 +45,4 @@ python engines/<id>/adapter.py qc      --workdir <wd>     # 引擎侧质检
 
 ## 完成标准
 
-`final/` 有可播放成片，通用质检通过，抽帧审片通过，`PRODUCTION_LOG.md` 已写，清理已执行。
+`final/` 有可播放成片，通用质检通过，`compare_render.py` 无 error，抽帧审片通过，`PRODUCTION_LOG.md` 已写，清理已执行。

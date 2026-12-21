@@ -32,7 +32,12 @@ python scripts/style/style.py apply <template-id> --workdir <wd> --brand <系列
 结构见 `../../references/pipeline.md` 与 `../../packs/scene-types.json`。要点：
 
 - `chapters`：章节用口播原话 `startKey` 锚定，时间由逐词时间换算。
-- `scenes`：每场有 `id`、`chapter`、`type`、`atKey`（念到哪句/哪个词出现）、`content`、可选 `assets` / `motion` / `native`。
+- `scenes`：每场有 `id`、`chapter`、`type`、`atKey`（念到哪句/哪个词出现）、`content`、`media`、`beats`；`native` / `motion` 可选。
+- **version 3 强制契约**（新分镜一律写 `"version": 3`）：
+  - `media[]`：每场至少 1 个真实素材 `{ "type": "image|video|screenshot|frame|gif", "path": "assets/...", "role": "background|evidence|broll|insert", "motion": { "primitive": "kenburns", "params": {} } }`，文件必须存在；presenter 场可用数字人视频代替。禁纯色/纯文字画面。
+  - `beats[]`：每场至少 2 个运动节拍 `{ "atKey": "口播词", "target": "图层/元素", "layer": "media|main|follow|ground|overlay", "primitive": "packs/motion-kit.json 的 id", "params": {}, "ease": "out|out-back|spring|...", "duration": 0.4 }`。至少 1 个 `layer=media`（静图 kenburns/pan/punch-in）和 1 个 `layer=main|overlay|follow`（标题/数字/标签/标记）。
+  - 素材是底、文字图形是叠加层，禁止大底板盖住素材；禁止持续扫描条/遮罩/整屏渐变等常驻动画。
+  - 引擎能力：`validate_storyboard` 会读 `engines/<id>/capabilities.json`，不支持的 primitive（如 fframes 的 `sticker-pop`）报错并给 fallback。
 - `type` 用核心词表（title / triCards / bigNumber / comparison / checklist / mockTyping / stickerBubble / timeline / diagram / whiteboardDraw / bulletList / image / quote / cta / custom），引擎可扩展 `native`。
 - `style`：引用品牌包 `pack` 与 tokens；`layout` 写人物站位变化（如 full → pip → full）。
 - `captions`：字幕源与关键词高亮；`audio`：人声、BGM、音效。
@@ -43,7 +48,7 @@ python scripts/style/style.py apply <template-id> --workdir <wd> --brand <系列
 python scripts/pipeline.py design --workdir <wd>
 ```
 
-- 校验：JSON 结构、章节引用、场景类型、`atKey` 是否能在 `copy.txt` 中找到、引擎是否支持该类型；STYLE.md 五节齐全、无占位符、分章画面含画面/动效/素材三行（`../../scripts/design/validate_style.py`）。
+- 校验：JSON 结构、章节引用、场景类型、`atKey` 是否能在 `copy.txt` 中找到、引擎是否支持该类型；version 3 还校验 `media[]` 文件存在、`beats[]` 数量与 primitive 合法性、引擎能力表；STYLE.md 五节齐全、无占位符、分章画面含画面/动效/素材三行（`../../scripts/design/validate_style.py`）。
 - **风格样张关口**：先出 3 张代表性静帧 + 5 秒样段（或引擎要求的分镜确认），停下等用户点头，再全量渲染。
 
 ## 两种模式

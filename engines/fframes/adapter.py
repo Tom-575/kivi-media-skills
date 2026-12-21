@@ -1,4 +1,5 @@
 """fframes 引擎适配器：build 脚手架工程，preview 抽帧，render 渲染并复制成片，qc 检查。"""
+import json
 import shutil
 import subprocess
 import sys
@@ -64,10 +65,32 @@ class FramesAdapter(Adapter):
             target = pdir / out
             if not target.exists():
                 target.write_text(fill(tmpl), encoding="utf-8")
+        # 动效原语 helper：与 src/lib.rs 同目录，直接 mod motion; 使用
+        motion_src = TEMPLATE_DIR / "src" / "motion.rs"
+        motion_dst = pdir / "src" / "motion.rs"
+        if motion_src.is_file() and not motion_dst.exists():
+            shutil.copyfile(motion_src, motion_dst)
 
         sb = wd / "design" / "storyboard.json"
+        copied_media = []
         if sb.is_file():
             shutil.copyfile(sb, pdir / "data" / "storyboard.json")
+            try:
+                storyboard = json.loads(sb.read_text(encoding="utf-8"))
+                for sc in storyboard.get("scenes") or []:
+                    for m in sc.get("media") or []:
+                        raw = m.get("path") if isinstance(m, dict) else None
+                        if not raw:
+                            continue
+                        src_media = Path(raw) if Path(raw).is_absolute() else wd / raw
+                        if src_media.is_file():
+                            dst_media = pdir / "media" / src_media.name
+                            if not dst_media.exists():
+                                shutil.copyfile(src_media, dst_media)
+                            if src_media.name not in copied_media:
+                                copied_media.append(src_media.name)
+            except Exception:
+                pass
 
         copied = []
         brand_dir = project.resolve_brand(meta.get("brand"), wd) if meta.get("brand") else None
@@ -87,9 +110,10 @@ class FramesAdapter(Adapter):
                     shutil.copyfile(src, dst)
                 copied.append(name)
 
-        _cli.report(engine="fframes", project_dir=str(pdir), media=copied,
+        _cli.report(engine="fframes", project_dir=str(pdir), media=copied + copied_media,
+                    motion_helper=motion_dst.is_file(),
                     storyboard=(pdir / "data" / "storyboard.json").is_file(),
-                    next="按 engines/fframes/SKILL.md 写 package/fframes/src/lib.rs 场景；然后 cargo run --release -- inspect / frame / render")
+                    next="按 engines/fframes/SKILL.md 用 beats[].primitive 对应 src/motion.rs 写 package/fframes/src/lib.rs 场景；然后 cargo run --release -- inspect / frame / render")
         print("fframes 工程已就绪：%s" % pdir)
 
     def _cargo(self, pdir, extra):

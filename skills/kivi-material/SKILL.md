@@ -16,6 +16,12 @@ description: 素材层导航——把链接、事件、主题关键词或外部�
 - 读 `material_strategy` 与 `generation_policy`：画幅方向、动态素材目标占比、素材类型、静图如何动、真实素材优先与生成上限。
 - brief 写进 `manifest.json`，覆盖情况写进每条 `coverage`（含 `gaps`）。
 
+## 交接给 design/pack
+
+- `assets/research/manifest.json` 的每条素材记录 `id/path/type(图片|视频|截图|链接)/width/height/duration/page_url/captured_at`。
+- `storyboard.json`（version 3）的 `media[].path` 必须指向 `assets/research/` 下已落盘的真实文件；`validate_storyboard` 会检查文件存在。缺素材时回 `material.py collect` 补采，不允许 design/pack 拿纯文字/占位图凑数。
+- 动态素材（录屏/视频）优先整段或裁片段作为全屏底；静态图在 storyboard 中用 `beats` 的 `kenburns`/`pan`/`punch-in` 补运动。
+
 ## 流程
 
 1. **选发现层（任选其一）**

@@ -776,6 +776,93 @@ def detect_cuts(video, ffmpeg, threshold):
     }
 
 
+def analyze_shots(video, ffmpeg, cuts_times, dur, out_dir, portrait, long_side, width=160, sample_fps=15):
+    """逐镜头实测：时长、帧间运动量、静止占比、亮度。只测数字，不判断类型。"""
+    import numpy as np
+    bounds = [0.0] + [t for t in sorted(cuts_times) if 0.3 < t < dur - 0.2] + [dur]
+    bounds = sorted(set(round(b, 2) for b in bounds))
+    # 低分辨率灰度流算帧间差
+    h = max(2, int(round(width * (9.0 / 16.0) / 2.0)) * 2)
+    r = subprocess.run(
+        [ffmpeg, "-hide_banner", "-loglevel", "error", "-i", video, "-an",
+         "-vf", "fps=%d,scale=%d:-2,format=gray" % (sample_fps, width), "-f", "rawvideo", "-"],
+        capture_output=True)
+    raw = r.stdout or b""
+    diffs = None
+    lumas = None
+    if len(raw) >= width * h * 2:
+        frames = np.frombuffer(raw, dtype=np.uint8)[: (len(raw) // (width * h)) * width * h].reshape(-1, h, width).astype(np.float32)
+        lumas = frames.reshape(len(frames), -1).mean(axis=1) / 255.0
+        if len(frames) > 1:
+            diffs = np.abs(frames[1:] - frames[:-1]).mean(axis=(1, 2)) / 255.0
+    shots = []
+    for i in range(len(bounds) - 1):
+        a, b = bounds[i], bounds[i + 1]
+        if b - a < 0.05:
+            continue
+        item = {
+            "index": i + 1,
+            "start": round(a, 2),
+            "end": round(b, 2),
+            "duration_s": round(b - a, 2),
+            "transition_in": "cut" if i > 0 else "start",
+        }
+        if diffs is not None and len(diffs):
+            # diffs[k] 是第 k 帧到第 k+1 帧，时间约 (k+1)/sample_fps
+            ts = (np.arange(len(diffs)) + 1) / sample_fps
+            mask = (ts >= a) & (ts < b)
+            if mask.any():
+                seg = diffs[mask]
+                item["motion_amount"] = round(float(seg.mean()), 4)
+                item["static_ratio"] = round(float((seg < 0.002).mean()), 2)
+                if lumas is not None:
+                    lt = np.arange(len(lumas)) / float(sample_fps)
+                    lmask = (lt >= a) & (lt < b)
+                    if lmask.any():
+                        item["luma_mean"] = round(float(lumas[lmask].mean()), 2)
+        shots.append(item)
+    # 每个镜头抽中间帧做一张表，便于核对版式
+    sheet_path = ""
+    tmp_dir = out_dir / "_frames_shots"
+    if tmp_dir.is_dir():
+        shutil.rmtree(tmp_dir)
+    items = []
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    for i, s in enumerate(shots):
+        mid = min(max((s["start"] + s["end"]) / 2, 0.1), max(dur - 0.1, 0.1))
+        dst = tmp_dir / ("s%03d.jpg" % (i + 1))
+        subprocess.run([ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-ss", "%.2f" % mid, "-i", video,
+                        "-frames:v", "1", "-vf", _scale_filter(portrait, 240), "-q:v", "3", str(dst)], check=False)
+        if dst.is_file():
+            items.append((dst, "#%d %.1fs 动%.3f" % (s["index"], s["duration_s"], s.get("motion_amount", 0.0))))
+    if items:
+        sheets = []
+        per = SHEET_COLS * SHEET_ROWS
+        for k in range(0, len(items), per):
+            sp = out_dir / "shots" / ("shots_table_%02d.jpg" % (k // per + 1))
+            sp.parent.mkdir(parents=True, exist_ok=True)
+            if compose_sheet(items[k: k + per], sp):
+                sheets.append(str(sp))
+        sheet_path = sheets[0] if sheets else ""
+    shutil.rmtree(tmp_dir, ignore_errors=True)
+    data = {
+        "note": "切点、时长、帧间运动量、静止占比、亮度为实测；镜头类型/转场只给了检测点，需看 shots 表与连续片段确认",
+        "sample_fps": sample_fps,
+        "duration_s": round(dur, 2),
+        "cuts": [round(t, 2) for t in cuts_times],
+        "shots": shots,
+        "aggregate": {
+            "shots": len(shots),
+            "median_motion": round(float(np.median([s.get("motion_amount", 0) for s in shots])), 4) if shots else 0,
+            "median_frame_motion": round(float(np.median(diffs)), 4) if diffs is not None and len(diffs) else 0,
+            "still_shots": [s["index"] for s in shots if s.get("static_ratio", 0) >= 0.6],
+            "max_shot_s": max([s["duration_s"] for s in shots], default=0),
+        },
+    }
+    write_json(out_dir / "shots.json", data)
+    return data, sheet_path
+
+
 def _fmt_ts(sec):
     sec = int(round(sec))
     return "%02d:%02d" % (sec // 60, sec % 60)
@@ -1041,9 +1128,14 @@ def cmd_analyze(args):
         if d.is_dir():
             shutil.rmtree(d, ignore_errors=True)
 
+    # 7) 逐镜头实测（切点、时长、运动量、静止占比、镜头表）
+    shots_data, shots_sheet = analyze_shots(video, ffmpeg, cut_times, dur, out_dir, portrait, long_side)
+
     result = dict(meta)
     result.update(info)
     result["cuts"] = cuts
+    result["shots"] = shots_data["shots"]
+    result["motion_aggregate"] = shots_data["aggregate"]
     result["audio"] = audio
     result["frames"] = metrics
     result["artifacts"] = {
@@ -1054,6 +1146,8 @@ def cmd_analyze(args):
         "timeline_sheets": timeline_sheets,
         "opening_sheet": opening_sheet,
         "cuts_sheet": cuts_sheet,
+        "shots_sheet": shots_sheet,
+        "shots_json": str(out_dir / "shots.json"),
     }
     result["sampling"] = {"interval_s": round(interval, 2), "frames": len(uniform)}
     result["analyzed_at"] = now_iso()
@@ -1072,6 +1166,9 @@ def cmd_analyze(args):
     print("开头 16 秒表：%s" % (opening_sheet or "无"))
     print("切换代表帧：%s" % (cuts_sheet or "无"))
     print("抽帧总览：%s" % sheet)
+    agg = shots_data["aggregate"]
+    print("逐镜头实测：%d 镜 · 中位运动量 %.3f · 静止镜头 %s · 镜头表 %s" % (
+        agg["shots"], agg["median_motion"], (agg["still_shots"] or "无"), shots_sheet or "无"))
     if meta.get("cover_path"):
         print("封面：%s" % meta.get("cover_path"))
     print("下一步：先读 opening_16s 与 timeline 表，并用连续片段/GIF 核验动效，再按 templates/_schema.md 写 schema 3 模板")

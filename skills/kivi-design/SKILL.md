@@ -26,11 +26,14 @@ design 阶段的执行 skill：把“这条片子长什么样、每一章画面�
 
 1. **读输入**：确认风格来源、品牌包、画幅、有无人物层、章节划分；模板复用时先 `style.py apply` 生成 `design/style-template.json`。
 2. **写 STYLE.md**：按 `references/style-template.md` 五节填满（风格 / 规格与品牌 / 版式分区与常驻框架 / 全局运动语法 / 分章画面），写法参照 `references/example-koubo-tutorial.md`。
-3. **写 storyboard.json**：`chapters` 用口播原话 `startKey` 锚定；`scenes` 每场写 `id`、`chapter`、`type`、`atKey`、`content`；`style` 引品牌 `pack` 与 tokens；`captions`、`audio` 对齐品牌包。
-4. **自检**：`python scripts/design/validate_storyboard.py --workdir <wd>` 与 `python scripts/design/validate_style.py --workdir <wd>`；模板复用再跑 `python scripts/style/style.py verify --workdir <wd>`。
+3. **写 storyboard.json（version 3）**：`chapters` 用口播原话 `startKey` 锚定；`scenes` 每场写 `id`、`chapter`、`type`、`atKey`、`content`，并强制写：
+   - `media[]`：真实图片/视频/截图/视频帧（`type/path/role`，文件必须存在）；素材是底，文字图形只做叠加层；
+   - `beats[]`：至少 2 个运动节拍，`{atKey,target,layer,primitive,params,ease,duration}`，primitive 只能取 `../../packs/motion-kit.json`；至少 1 个 media 层素材运动 + 1 个 main/overlay 叙事动效。先查引擎能力表 `engines/<id>/capabilities.json`，不支持的 primitive 换掉或换引擎。
+   - `style` 引品牌 `pack` 与 tokens；`captions`、`audio` 对齐品牌包。
+4. **自检**：`python scripts/design/validate_storyboard.py --workdir <wd> --engine <引擎>` 与 `python scripts/design/validate_style.py --workdir <wd>`；模板复用再跑 `python scripts/style/style.py verify --workdir <wd>`。
 5. **闸门**：出 3 张风格静帧 + 5 秒样段，停下等用户确认，再进 pack。
 
-**完成标准**：两份校验无 error；STYLE.md 五节齐全且数值锚点写到渲染可施工；每场至少 2 个动画节拍且无持续扫描条/遮罩；如模板要求封面则 `validate_cover.py` 通过；静帧/样段获用户确认。
+**完成标准**：两份校验无 error；STYLE.md 五节齐全且数值锚点写到渲染可施工；每场有真实 `media[]` 与至少 2 个 `beats` 且无持续扫描条/遮罩/纯文字屏；如模板要求封面则 `validate_cover.py` 通过；静帧/样段获用户确认。
 
 ## 填写规则
 
@@ -40,7 +43,8 @@ design 阶段的执行 skill：把“这条片子长什么样、每一章画面�
 - 全局默认写第 4 节，单章特例写第 5 节，不重复。
 - 不写：题材/叙事视角/人设大段、逐场景完整表格、`brand_checklist` 全文、音色与 BGM 参数（除非与品牌默认不同）、贴纸清单与卡片圆角阴影等品牌规范。
 - 允许用脚本批量生成 STYLE.md，但生成器必须套用完整模板，不得只填关键词过校验。
-- **默认动画兜底**：风格模板没有 `narrative_animation` 或单章只写「硬切/缓推」时，套用 `references/default-motion-kit.md` 与 `packs/default-motion-kit.json`；每个场景至少 2 个动画节拍，只有字幕变化不算动画。
+- **默认动画兜底**：风格模板没有 `narrative_animation` 或单章只写「硬切/缓推」时，套用 `references/default-motion-kit.md`、`packs/default-motion-kit.json` 与 `packs/motion-kit.json`；每个场景至少 2 个 beats（`media` 层素材运动 + `main/overlay` 层叙事动效），只有字幕变化不算动画；素材是底，禁止用内容块/大字卡盖住素材。
+- **动效原语**：`beats[].primitive` 只能取 `packs/motion-kit.json` 的 id（kenburns/pan/punch-in/parallax/slam/pop/slide-in/rise/wipe-reveal/draw-path/count-up/highlight-box/stamp/shake/flash-cut/pulse/stagger-list/sticker-pop/type-on/marquee-ticker）；fframes 的 Rust 实现见 `engines/fframes/template/src/motion.rs`。
 - **动画触发**：动画必须由口播句/词、素材切换或叙事节点触发；禁止无触发、全片常驻的装饰动画，尤其是持续扫描条/扫描线、持续遮罩、半屏阴影、整屏渐变、暗角、无意义循环漂浮。常驻元素只允许品牌位、字幕、进度条/章节标识和窗口/分栏框架（框架不动，内部素材要动）。
 - **封面**：需要封面时按 `../kivi-cover-reuse/SKILL.md` 写 `design/cover.json`；主视觉必须是图片/截图/视频帧，禁止纯文字或纯色底封面。
 

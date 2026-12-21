@@ -35,6 +35,13 @@ python engines/fframes/adapter.py render  --workdir <wd>   # 渲染并复制到 
 python engines/fframes/adapter.py qc      --workdir <wd>
 ```
 
+## 动效原语与素材
+
+- 引擎能力表：`engines/fframes/capabilities.json`。`validate_storyboard` 会拦下 fframes 不支持的 primitive（如 `sticker-pop`，fallback 为预渲染透明片段或 remotion-sticker）。
+- 模板自带 `src/motion.rs`（`build` 会复制到工程）：纯函数实现 `packs/motion-kit.json` 的约定，配合 `frame.animate(&fframes::timeline!(at t0 => t1, animate 0.0_f32 => 1.0, Easing::Linear))` 取 0..1 进度后调用，如 `motion::kenburns(1.0, 1.12, p)`、`motion::slam(1.25, p)`、`motion::slide_in(60.0, p)`、`motion::count_up(0.0, 100.0, p)`。
+- `build` 会把 `storyboard.json` 里 `media[].path` 指向的素材复制到 `media/`；写场景时用 `include_media_dir!` 引用，全屏素材作底、文字图形叠加其上。
+- 素材运动参考：静图 `kenburns`/`pan`/`punch-in`（SVG transform 或 `<image>` 的 x/y/width/height）；视频用 `get_synced_video_frame`/`Clip` 播放并按需叠加；禁止常驻扫描条/漂移网格等装饰动画。
+
 ## 工程结构
 
 ```

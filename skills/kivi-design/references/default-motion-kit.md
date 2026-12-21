@@ -2,11 +2,12 @@
 
 当风格模板没有给出 `narrative_animation`，或某一章只写了「硬切/缓推」时，用这套默认动画兜底，保证每个场景至少 2 个叙事动画节拍，避免成片退化成 PPT 轮播。
 
-机器可读版本：`packs/default-motion-kit.json`。
+机器可读版本：`packs/default-motion-kit.json`；动效原语词表：`packs/motion-kit.json`（`beats[].primitive` 只能引用这里的 id，fframes 的 Rust 实现见 `engines/fframes/template/src/motion.rs`，能力表见 `engines/fframes/capabilities.json`）。
 
 ## 硬规则
 
-- **每场至少 2 个动画节拍**：入场 + 强调（或素材运动 + 标签/标记）。只有字幕变化不算动画。
+- **每场至少 2 个动画节拍**：`beats` 至少 1 个 `layer=media` 的素材运动（静图用 `kenburns`/`pan`/`punch-in`，视频保留原生或叠加）+ 至少 1 个 `layer=main|overlay|follow` 的叙事动效（标题/数字/标签/标记）。只有字幕变化不算动画。
+- **素材是底，文字是叠加**：全屏图片/视频/截图铺满（cover）作为底层，标题/数字/标签/箭头只叠加其上；禁止用大块内容底板或纯文字卡盖住素材；每场必须有 `media[]` 真实素材引用。
 - **动画必须有触发**：口播句/词、素材切换、叙事节点；禁止无触发、全片常驻的装饰动画。
 - **禁止**：
   - 持续存在的上下/左右扫描条、扫描线、激光线；

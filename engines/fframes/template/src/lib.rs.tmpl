@@ -8,6 +8,9 @@ use fframes::{
 };
 use std::sync::OnceLock;
 
+#[allow(dead_code)]
+mod motion;
+
 // media/ 里的每个文件都会嵌入二进制；字体按 family 名使用。
 include_media_dir!(pub struct KiviMedia, "media");
 

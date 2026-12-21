@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "engine": "fframes",
+  "media": {
+    "image": "native",
+    "video": "native",
+    "video_alpha": "需实测（透明片段优先预渲染为 WebM/MP4 后由 fframes 叠层）",
+    "gif": "转视频或抽帧使用"
+  },
+  "primitives": {
+    "kenburns": {"support": "native", "impl": "motion.rs kenburns（SVG transform scale + translate）"},
+    "pan": {"support": "native", "impl": "motion.rs pan（素材在裁切窗口内平移）"},
+    "punch-in": {"support": "native", "impl": "motion.rs punch_in（全画面缩放）"},
+    "parallax": {"support": "partial", "impl": "分层 <image> 各自位移；复杂景深需预合成"},
+    "slam": {"support": "native", "impl": "motion.rs slam（字号缩放 + 闪白帧）"},
+    "pop": {"support": "native", "impl": "motion.rs pop（scale 回弹）"},
+    "slide-in": {"support": "native", "impl": "motion.rs slide_in（translate）"},
+    "rise": {"support": "native", "impl": "motion.rs rise（translate + opacity）"},
+    "wipe-reveal": {"support": "native", "impl": "clipPath 宽度/高度动画"},
+    "draw-path": {"support": "native", "impl": "motion.rs draw_path（stroke-dashoffset）"},
+    "count-up": {"support": "native", "impl": "motion.rs count_up（数值插值）"},
+    "highlight-box": {"support": "native", "impl": "motion.rs highlight_box（矩形/下划线生长）"},
+    "stamp": {"support": "partial", "impl": "motion.rs stamp（scale 落下 + 抖动）；做旧纹理需预渲染"},
+    "shake": {"support": "native", "impl": "motion.rs shake（短促位移，单次）"},
+    "flash-cut": {"support": "native", "impl": "黑/白 rect 透明度 1-2 帧"},
+    "pulse": {"support": "native", "impl": "motion.rs pulse（单次 scale 回弹）"},
+    "stagger-list": {"support": "native", "impl": "逐项 offset 递归调用入场函数"},
+    "sticker-pop": {"support": "unsupported", "impl": "预渲染透明片段作为视频层，或换 remotion-sticker", "fallback": "remotion-sticker"},
+    "type-on": {"support": "native", "impl": "按字符数截取文本（frame.seconds() 驱动）"},
+    "marquee-ticker": {"support": "native", "impl": "单次 translate，禁止 looping"}
+  }
+}

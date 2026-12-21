@@ -33,7 +33,13 @@
 ## 写模板的规矩
 
 - **先取证**：跑 `style.py analyze`，看 `opening_16s`、`cuts_representative`、`timeline_XX` 与 `cover`；**动效必须看连续片段/GIF/视频**，只看抽帧判不了的标“待核验”并进 `gaps`。
-- **实测与推断分开**：数字抄 `analysis.json`；推断标“推断：”。
+- **实测与推断分开**：数字抄 `analysis.json` 与 `shots.json`；推断标“推断：”。
+- **动作契约（schema 3 可选增补，建议填）**：
+  - `motion_metrics`：`median_motion`、`still_ratio_max`、`cuts_per_min`（抄 `shots.json` 的 `aggregate`/`cuts`）；
+  - `media_policy`：`full_bleed`（是否全屏通栏）、`min_media_per_scene`、`static_to_motion`（静图必须叠加的素材运动原语）；
+  - `shot_types[]`：`{name, skeleton, media_fill, overlay_layers, typical_duration_s}`；
+  - `beat_sheet[]`：`{trigger, layer, primitive, target, ease, duration_s}`，`primitive` 只能取 `packs/motion-kit.json` 的 id。
+  这些字段由 `kivi-design` 直接复制成 `storyboard.json` 的 `media[]`/`beats[]`。
 - **只写改变观感的元素**：构图写骨架、层级、区域角色与相对占比；不写精确像素坐标、具体 hex、圆点数量、字体文件名。
 - **素材策略必填**：写清素材是会动的视频/动图/录屏，还是静图配叙事动画；静图如何动必须写。
 - **采集标准必填**：`material_brief` 从 `material_strategy` 与 `generation_policy` 落成可执行的采集口径，供 `kivi-material` 按风格收素材；`sources` 按优先级排，`image.standard` 写清画幅、短边下限与每条数量（如「16:9 横屏优先，短边 ≥ 720px，每条 2-4 张」），不需要的类别 `standard` 写「无」。

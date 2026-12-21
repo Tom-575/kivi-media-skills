@@ -31,16 +31,19 @@ description: 风格模板层导航——把参考片拆成可复用的风格指�
 ## 流程一：提炼新模板
 
 1. **取证**：`python scripts/style/style.py analyze <视频链接或本地视频> --out <目录>`。
+   - 先看 `opening_16s.jpg` 定钩子与第一眼，再看 `cuts_representative.jpg`、`timeline_XX.jpg` 与新增的 `shots/shots_table_XX.jpg`（每镜头代表帧 + 时长 + 运动量）。
+   - **逐镜头实测**：读 `shots.json`（`shots[]`：`start/end/duration_s/motion_amount/static_ratio/luma_mean`；`aggregate`：`median_motion` 按镜头均值取中位、`median_frame_motion` 按帧取中位（`compare_render.py` 对照用）、`still_shots/max_shot_s`）。把指标、静止镜头、镜头时长分布抄进模板 `analysis.basis` 与 `motion_grammar.density`；`motion_amount` 是 0~1 的帧间灰度差，静止镜头（`static_ratio>=0.6`）需在 `gaps` 或 `motion_grammar` 说明原因。
    - 先看 `opening_16s.jpg` 定钩子与第一眼，再看 `cuts_representative.jpg` 与 `timeline_XX.jpg` 看结构与素材变化，配 `cover.jpg`。
    - 用 `source.mp4`、连续片段或 GIF 确认素材是视频还是静图、镜头怎么动、文字与图形怎么出现；只看抽帧判不了的写进 `gaps`。
    - 试听 `audio.m4a` 确认人声、BGM 与音效触发点；没试听只写实测响度与静音。
    - 切点、镜头时长、响度等实测值抄 `analysis.json`。
-   - **完成标准**：十项元素各有实测或明确标「待核验」。
+   - **完成标准**：十项元素各有实测或明确标「待核验」；`shots.json` 指标已写进模板。
 2. **写模板**：按 `../../templates/_schema.md` 写 `../../templates/<type-id>/<author-id>/v<N>.json`；同作者同参考片重提炼另存更高版本，不覆盖旧版。
    - 十项元素、三组施工规则与 `material_brief` 逐项填；`replicate` 每条写清“怎么动”。
    - `material_brief` 写清图片/视频/截图/文字/文章/网站的规格数量、要什么、不要什么；`image.standard` 必须含画幅方向与短边下限（如「16:9 横屏优先，短边 ≥ 720px」），不需要的类别写 `standard: "无"`。
    - 写不出实测的字段标「推断：」并进 `gaps`。
    - 品牌位只写默认差异位；`do_not_copy` 至少 3 条。
+   - **动作契约（可选增补字段，建议有）**：`motion_metrics`（抄 `shots.json` 的 `median_motion`/`still_ratio_max`/`cuts_per_min`）、`media_policy`（全屏铺底/每镜素材数/静图转运动方式）、`shot_types[]`（每类镜头的版式骨架、素材填充规则、叠加层位置）、`beat_sheet[]`（触发锚点→原语 `packs/motion-kit.json` id→缓动→时长区间）。这些字段会被 `kivi-design` 直接消费成 `media[]`/`beats[]`。
    - **完成标准**：模板能直接填满 `kivi-design` 的 STYLE.md 五节（见下方交接契约），`python scripts/style/style.py validate` 无 error。
 3. **校验入库**：`python scripts/style/style.py validate && python scripts/style/style.py index`。
    - 把一句话概括、运动语法、素材策略、节奏与证据缺口交给用户确认。
