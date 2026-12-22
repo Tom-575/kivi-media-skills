@@ -23,5 +23,5 @@ python engines/web-video-presentation/adapter.py render  --workdir <wd>   # 录�
 
 - 场景按分镜顺序排时间轴；每场口播用 `content.narration` 合成语音，`content.caption` 作为画面字幕。
 - 画幅取分镜 `meta.aspect`（16:9 → 1280×720，9:16 → 720×1280）。
-- 版式取 `design/style-template.json` 的 `template_id` / `template_version`：`chanpinjun` 走全屏素材快讯版式，`ai-fengxiangbiao` 走窗口卡片版式；`v0` / `v1` 按各自模板差异渲染。
+- 版式取 `design/style-template.json` 的 `template_id` / `template_version`，按所选模板的 `visual_grammar` / `layout_system` 渲染；不要写死某个模板的版式。
 - 品牌资产取 `design/style-template.json` 的 `brand`：logo 进片头/窗口栏，水印常驻，片尾落版。

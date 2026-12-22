@@ -1,6 +1,6 @@
 ---
 name: kivi-media
-description: 把主题、文案或素材做成可发布的成片视频——口播、知识讲解、科普、产品宣传、故事。用户要给一条完整视频、只做其中某阶段（配音、数字人、包装、渲染）、换风格重做、接着做旧项目或批量做系列时使用；只写稿用 kivi-script，只建品牌资产包用 kivi-brand，只做分镜与风格设计用 kivi-design，只提炼或选风格模板用 kivi-video-style-reuse，只做封面复刻用 kivi-cover-reuse，只收素材用 kivi-material。
+description: 把主题、文案或素材做成可发布的成片视频——口播、知识讲解、科普、产品宣传、故事。用户要给一条完整视频、只做其中某阶段（配音、数字人、包装、渲染）、换风格重做、接着做旧项目或批量做系列时使用；只写稿用 kivi-script，只建品牌资产包用 kivi-brand，只做分镜与风格设计用 kivi-design，只提炼或选风格模板用 kivi-video-style-reuse，只做封面复刻用 kivi-cover-reuse，只做图片生成封面用 kivi-cover-gen，只收素材用 kivi-material。
 ---
 
 # Kivi Media：把内容做成成片
@@ -83,7 +83,7 @@ python scripts/engines.py list
 - 范围、场景与引擎选择 → `references/routing.md`
 - 分镜与风格设计 → `skills/kivi-design/SKILL.md`；STYLE.md 模板与示例 → `skills/kivi-design/references/`
 - 风格模板提炼与选用 → `skills/kivi-video-style-reuse/SKILL.md`；模板库 → `templates/`
-- 封面复刻 → `skills/kivi-cover-reuse/SKILL.md`；默认动画模板 → `skills/kivi-design/references/default-motion-kit.md`、`packs/default-motion-kit.json`
+- 封面复刻 → `skills/kivi-cover-reuse/SKILL.md`；图片生成封面 → `skills/kivi-cover-gen/SKILL.md`（模板库 `templates/covers/`）；动效原语词表 → `packs/motion-kit.json`
 - 素材采集与归档 → `skills/kivi-material/SKILL.md`；产物 → `assets/research/`；项目内 Agent-Reach → `scripts/agent_reach.py`（`vendor/agent-reach/`）
 - 闸门与审批 → `references/gates.md`
 - 各引擎能力与安装 → `references/engines/`

@@ -33,11 +33,11 @@
 
 | 引擎 | 类型 | 需要人物层 | 适合 | 默认 |
 |---|---|---|---|---|
-| `remotion-sticker` | render | 是 | 口播、教程、吐槽、产品介绍，自由度最高 | ✅ 默认安装 |
+| `garden-skills` | toolkit | 否 | 一个仓库装齐 garden 工具集：`motion-showreel`（动效短片，可作渲染引擎）、`sound-studio`（音频）、`gpt-image-2`（生图）、`figure-studio`（图解）等 | ✅ 默认引擎 |
+| `remotion-sticker` | render | 是 | 口播、教程、吐槽、产品介绍，自由度最高 | 默认安装 |
 | `doudou-whiteboard` | component | — | Remotion 手绘组件库，嵌入内置引擎或白板引擎 | — |
 | `whiteboard-teacher` | render | 否 | 知识讲解、科普、图解、项目介绍 | — |
 | `whiteboard-teacher-motion` | render | 否 | 白板 + SVG/GIF 微动效素材 | — |
-| `garden-skills` | toolkit | 否 | 一个仓库装齐 garden 工具集：`motion-showreel`（动效短片，可作渲染引擎）、`sound-studio`（音频）、`gpt-image-2`（生图）、`figure-studio`（图解）等 | 默认安装 |
 | `fframes` | render | 否（可叠视频层） | 长片、数据密集动画、追求渲染速度 | 已安装 |
 | `web-video-presentation` | delivery | — | 网页演示交付（非默认 MP4） | 内置 |
 
@@ -47,8 +47,7 @@
 2. 用户点名风格 → 按上表匹配；例如“手绘白板讲解”选 `whiteboard-teacher`，“动效宣传片”选 `garden-skills` 里的 `motion-showreel`。
 3. 内容不需要人物层（纯科普/图解/宣传）→ 优先不需要人物层的引擎，跳过 avatar。
 4. 有数字人、要贴纸 MG 包装 → `remotion-sticker`。
-5. 没有可用引擎 → 回退 `remotion-sticker`，或提示：
-   `python scripts/engines.py check <id>` 查看缺什么。
+5. 没有可用引擎 / 未指定引擎 → 默认 `garden-skills`（`motion-showreel` 代码动效，`registry.default`）；缺依赖时先 `python scripts/engines.py check garden-skills`，再回退 `remotion-sticker`。
 
 ## 安装与检查
 

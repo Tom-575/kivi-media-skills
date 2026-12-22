@@ -1,0 +1,231 @@
+{
+  "schema": 1,
+  "updated_at": "2026-12-21T21:35:34",
+  "templates": [
+    {
+      "id": "comparison-demo-host",
+      "version": "v1",
+      "latest": true,
+      "name": "真人讲解左右对比",
+      "summary": "真人讲解者居中，双手各托一件对比道具形成左右反差，左上角三行超粗描边标题配红色关键词，国风暗蓝舞台背景，适合测评、对比、效果展示。",
+      "status": "ready",
+      "aspects": {
+        "default": "16:9",
+        "supported": [
+          "16:9",
+          "9:16",
+          "3:4"
+        ]
+      },
+      "tags": [
+        "真人讲解",
+        "左右对比",
+        "道具展示",
+        "红色高亮",
+        "国风背景",
+        "测评"
+      ],
+      "path": "templates\\covers\\comparison-demo-host\\v1.json"
+    },
+    {
+      "id": "cute-mascot",
+      "version": "v1",
+      "latest": true,
+      "name": "萌系角色预告",
+      "summary": "粉彩渐变 + 圆润贴纸风，动漫角色配丝带与爱心装饰，适合萌系、二次元、虚拟主播、生活向内容。",
+      "status": "ready",
+      "aspects": {
+        "default": "16:9",
+        "supported": [
+          "16:9",
+          "9:16",
+          "3:4"
+        ]
+      },
+      "tags": [
+        "萌系",
+        "二次元",
+        "角色",
+        "贴纸风",
+        "粉彩",
+        "预告"
+      ],
+      "path": "templates\\covers\\cute-mascot\\v1.json"
+    },
+    {
+      "id": "grid-paper-sticker",
+      "version": "v1",
+      "latest": true,
+      "name": "手账方格纸贴纸",
+      "summary": "奶油底 + 深绿方格纸圆角面板 + 白色圆角便签与白色描边卡通贴纸插画，深蓝超粗标题配珊瑚红关键词与荧光黄高亮，适合 AI 科普、播客、知识讲解封面。",
+      "status": "ready",
+      "aspects": {
+        "default": "16:9",
+        "supported": [
+          "16:9",
+          "9:16",
+          "3:4"
+        ]
+      },
+      "tags": [
+        "手账",
+        "方格纸",
+        "贴纸风",
+        "卡通插画",
+        "科普",
+        "播客",
+        "奶油底"
+      ],
+      "path": "templates\\covers\\grid-paper-sticker\\v1.json"
+    },
+    {
+      "id": "knowledge-contrast",
+      "version": "v1",
+      "latest": true,
+      "name": "知识科普高对比",
+      "summary": "深蓝渐变底 + 亮黄高亮，超大粗体主标题配讲述者半身像，适合知识科普、教程、效率技巧类内容。",
+      "status": "ready",
+      "aspects": {
+        "default": "16:9",
+        "supported": [
+          "16:9",
+          "9:16",
+          "3:4"
+        ]
+      },
+      "tags": [
+        "高对比",
+        "知识科普",
+        "大字标题",
+        "人物半身",
+        "要点清单"
+      ],
+      "path": "templates\\covers\\knowledge-contrast\\v1.json"
+    },
+    {
+      "id": "product-launch",
+      "version": "v1",
+      "latest": true,
+      "name": "产品发布棚拍",
+      "summary": "棚拍光束与台面衬托居中产品主视觉，强诱因大字标题配徽章，适合新品发布、开箱评测、电商主图。",
+      "status": "ready",
+      "aspects": {
+        "default": "16:9",
+        "supported": [
+          "16:9",
+          "9:16",
+          "3:4"
+        ]
+      },
+      "tags": [
+        "产品",
+        "发布",
+        "开箱",
+        "棚拍",
+        "徽章",
+        "大字标题"
+      ],
+      "path": "templates\\covers\\product-launch\\v1.json"
+    },
+    {
+      "id": "shock-reaction-closeup",
+      "version": "v1",
+      "latest": true,
+      "name": "强情绪特写大字",
+      "summary": "真人近景特写配夸张震惊表情，左下角亮黄色超粗大字与白色漫画问号气泡，适合科技解说、爆款测评、悬念话题封面。",
+      "status": "ready",
+      "aspects": {
+        "default": "16:9",
+        "supported": [
+          "16:9",
+          "9:16",
+          "3:4"
+        ]
+      },
+      "tags": [
+        "强情绪",
+        "真人特写",
+        "大字标题",
+        "亮黄高亮",
+        "问号气泡",
+        "科技解说"
+      ],
+      "path": "templates\\covers\\shock-reaction-closeup\\v1.json"
+    },
+    {
+      "id": "stacked-bar-title",
+      "version": "v1",
+      "latest": true,
+      "name": "双色条标题人物",
+      "summary": "顶部上下两条圆角矩形色条（蓝底白字 + 白底蓝字），中下部真人半身抠像惊讶表情，深色背景，适合竖屏资讯、猎奇话题、快讯封面。",
+      "status": "ready",
+      "aspects": {
+        "default": "3:4",
+        "supported": [
+          "3:4",
+          "9:16",
+          "16:9"
+        ]
+      },
+      "tags": [
+        "双色条",
+        "圆角标题框",
+        "真人抠像",
+        "惊讶表情",
+        "竖屏",
+        "资讯快讯"
+      ],
+      "path": "templates\\covers\\stacked-bar-title\\v1.json"
+    },
+    {
+      "id": "tech-news-flash",
+      "version": "v1",
+      "latest": true,
+      "name": "科技快讯霓虹",
+      "summary": "深色科技底 + 霓虹青紫光效，产品/界面/芯片主视觉配大字标题与角标，适合 AI 资讯、新品快讯、数码评测。",
+      "status": "ready",
+      "aspects": {
+        "default": "16:9",
+        "supported": [
+          "16:9",
+          "9:16",
+          "3:4"
+        ]
+      },
+      "tags": [
+        "科技",
+        "快讯",
+        "霓虹",
+        "深色",
+        "角标",
+        "大字标题"
+      ],
+      "path": "templates\\covers\\tech-news-flash\\v1.json"
+    },
+    {
+      "id": "weekly-collage-roundup",
+      "version": "v1",
+      "latest": true,
+      "name": "资讯栏目人物拼贴",
+      "summary": "顶部白色超粗栏目巨字 + 蓝色短横条，中部多人物半身抠像错落拼贴，底部白色副标题与绿色高亮句，适合资讯盘点、周报、行业速览。",
+      "status": "ready",
+      "aspects": {
+        "default": "9:16",
+        "supported": [
+          "9:16",
+          "16:9",
+          "3:4"
+        ]
+      },
+      "tags": [
+        "资讯盘点",
+        "人物拼贴",
+        "顶部巨字",
+        "绿色高亮",
+        "周报",
+        "竖屏"
+      ],
+      "path": "templates\\covers\\weekly-collage-roundup\\v1.json"
+    }
+  ]
+}

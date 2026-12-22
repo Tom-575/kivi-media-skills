@@ -34,7 +34,7 @@ python scripts/style/style.py apply <template-id> --workdir <wd> --brand <系列
 - `chapters`：章节用口播原话 `startKey` 锚定，时间由逐词时间换算。
 - `scenes`：每场有 `id`、`chapter`、`type`、`atKey`（念到哪句/哪个词出现）、`content`、`media`、`beats`；`native` / `motion` 可选。
 - **version 3 强制契约**（新分镜一律写 `"version": 3`）：
-  - `media[]`：每场至少 1 个真实素材 `{ "type": "image|video|screenshot|frame|gif", "path": "assets/...", "role": "background|evidence|broll|insert", "motion": { "primitive": "kenburns", "params": {} } }`，文件必须存在；presenter 场可用数字人视频代替。禁纯色/纯文字画面。
+  - `media[]`：每场至少 1 个真实素材 `{ "type": "image|video|screenshot|frame|gif", "path": "assets/...", "role": "background|evidence|broll|insert|sticker|infographic|annotation", "kind": "asset_manifest 的 kind", "id": "叠加层 id", "rect": [x,y,w,h], "motion": { "primitive": "kenburns", "params": {} } }`，文件必须存在；presenter 场可用数字人视频代替。禁纯色/纯文字画面。模板有 `asset_manifest` 时，必填 `kind` 必须出现，贴纸必须有 `role=sticker` 层与对应弹出节拍。
   - `beats[]`：每场至少 2 个运动节拍 `{ "atKey": "口播词", "target": "图层/元素", "layer": "media|main|follow|ground|overlay", "primitive": "packs/motion-kit.json 的 id", "params": {}, "ease": "out|out-back|spring|...", "duration": 0.4 }`。至少 1 个 `layer=media`（静图 kenburns/pan/punch-in）和 1 个 `layer=main|overlay|follow`（标题/数字/标签/标记）。
   - 素材是底、文字图形是叠加层，禁止大底板盖住素材；禁止持续扫描条/遮罩/整屏渐变等常驻动画。
   - 引擎能力：`validate_storyboard` 会读 `engines/<id>/capabilities.json`，不支持的 primitive（如 fframes 的 `sticker-pop`）报错并给 fallback。

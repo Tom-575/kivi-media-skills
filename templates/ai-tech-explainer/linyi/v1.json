@@ -1,0 +1,621 @@
+{
+  "schema": 3,
+  "id": "ai-tech-explainer/linyi",
+  "type": {
+    "id": "ai-tech-explainer",
+    "name": "AI 科技深度讲解"
+  },
+  "author": {
+    "id": "linyi",
+    "name": "林亦LYi",
+    "platform": "bilibili",
+    "followers": ""
+  },
+  "source": {
+    "url": "https://www.bilibili.com/video/BV1Zp4q6KEWa/",
+    "title": "学不如抄？Anthropic 为啥这么怕蒸馏！",
+    "published": "2026-11-06",
+    "duration_s": 759.2,
+    "aspect": "16:9",
+    "resolution": "3840x2160（原片）· 分析取样 852x480",
+    "chapters": 0
+  },
+  "analysis": {
+    "basis": [
+      "style.py analyze 实测：759.2s · 852x480 · 30fps · 76 切点 · 6.1 次/分 · 中位镜头 4.53s · P90 22.70s",
+      "shots.json：73 镜 · 中位运动量 0.0212 · 帧间中位运动 0.0062 · 静止镜头 [38,47,62,63] · 最长镜头 60.9s · 最短 0.16s",
+      "音频实测：活跃占比 99% · 人声中位 -17.5dB · p95 -12.5dB · max -10.3dB · 静音段 3 处（742.5s/751.5s/757.5s，片尾）",
+      "目视审计（read_image 逐张看 34 帧，详见 VISUAL_AUDIT.md）：书桌口播 4/34 帧 · 绿色方格纸信息图 15/34 帧 · AI 生成短剧 8/34 帧（左上「AI 生成」角标）· 文件截图 4/34 帧 · UI 截图 3/34 帧",
+      "视频元数据：BV1Zp4q6KEWa · 林亦LYi · 2026-11-06 · 760s · 292.9万播放 · 100,764 赞 · 38,345 收藏 · 含AI生成内容",
+      "取证目录：test-artifacts/harvest/linyi-style-template",
+      "popost 本地拆解（source_6fps 代理，0 credits，证据 test-artifacts/harvest/linyi-style-template/analysis/popost）：170 镜事件 / 169 边界（cut×77、wipe×31、fade×16、shake×13、dissolve×12、slide×12、glitch×4、spin×2、blur×1、whip×1）/ 167 运动事件 / 相机 move×36、static×13；色板 #245e45(90%)、#f5f2ef(87%)、#a7b0c2(86%)"
+    ],
+    "confidence_by_dim": {
+      "narrative": "high",
+      "material_strategy": "high",
+      "motion_grammar": "medium",
+      "editing_rhythm": "high",
+      "composition": "high",
+      "typography_captions": "high",
+      "color_atmosphere": "high",
+      "sound_design": "medium",
+      "brand_slots": "high",
+      "evidence": "high"
+    },
+    "gaps": [
+      "动效细节基于抽帧与镜头表推断，未逐帧核验连续动画",
+      "人声音色、BGM 曲风、音效触发点未试听，仅记录实测响度与静音段",
+      "配色为目视判读，未取精确 hex 值",
+      "字幕每行字数按 480p 抽帧估算，未精确测量",
+      "无官方章节，段落划分按目视内容推断",
+      "popost 在 6fps 代理上切点比 30fps 分析更密（170 vs 73），节奏数字以 30fps analysis.json 为准；popost 的转场类型/相机/运动事件作为动效证据"
+    ]
+  },
+  "summary": "林亦LYi 的 AI 科技深度讲解：固定书桌口播 + 绿色方格纸贴纸风信息图 + 「AI 生成」情景短剧 + 官方文件截图证据；慢节奏（6.1 次/分切点、中位镜头 4.53 秒），大量白纸便签/贴纸插画/荧光笔标注，AI 拟人动漫画风。",
+  "description": "16:9 横屏全屏。三种主骨架：①墨绿墙木书架的书桌口播（麦克风/台灯/键盘，左下「休闲中 Chilling」灯牌）②绿色方格纸信息图（白纸便签 + 白描边贴纸插画 + 红笔/荧光笔）③左上角打「AI 生成」角标的情景短剧。另穿插官方文件截图（满屏白纸 + 黄高亮 + 红下划线 + 超大红/蓝数字）、动漫 chibi 拟人、UI 截图、深色时间线。慢节奏：76 切点 / 6.1 次/分，中位镜头 4.53s，P90 22.7s，最长 60.9s；音频活跃 99%，人声中位 -17.5dB。",
+  "tags": [
+    "横屏",
+    "AI科普",
+    "AI生成短剧",
+    "绿色方格纸",
+    "贴纸信息图",
+    "书桌口播",
+    "文件截图",
+    "慢节奏",
+    "长镜头",
+    "拟人动漫"
+  ],
+  "fit_scenarios": [
+    "AI 科技深度讲解",
+    "技术概念科普",
+    "行业新闻解读",
+    "模型/产品故事"
+  ],
+  "narrative": {
+    "structure": "冷开场 AI 短剧抛钩子 → 文件截图新闻由头 → 概念科普（生活化类比 + 书桌口播串场）→ 证据/引语 → 时间线 + AI 短剧收尾 → UI 截图",
+    "hook": "0-5 秒 AI 生成情景剧：三句台词把核心矛盾抛完（前因 → 机制 → 后果）；随即满屏官方文件截图 + 超大红字数字",
+    "item_pattern": "每段 = 书桌口播引出 → 绿色方格纸信息图（便签 + 贴纸插画 + 红笔/荧光笔）→ 生活化类比 → 书桌口播收束",
+    "ending": "深色时间线（来源标注）→ AI 生成短剧 + 面部大特写 → 平台 UI 截图收尾",
+    "presence": "主持人本人在书桌口播（约 12% 帧）：固定机位、桌面道具、左下状态灯牌；其余为信息图/AI 短剧/截图"
+  },
+  "material_strategy": {
+    "types": [
+      "绿色方格纸信息图（便签 + 贴纸插画 + 红笔/荧光笔）",
+      "AI 生成情景短剧（左上「AI 生成」角标）",
+      "官方文件/媒体报道截图（黄高亮 + 红下划线 + 超大红蓝数字）",
+      "动漫 chibi 拟人贴图",
+      "书桌口播（约 12% 帧）",
+      "产品 UI 截图",
+      "时间线图"
+    ],
+    "moving_ratio": "低运动：中位运动量 0.0212、帧间中位运动 0.0062；大量长镜头（中位 4.53s、P90 22.7s、最长 60.9s）以书桌口播与静态信息图为主",
+    "static_to_motion": "静态信息图靠「贴纸弹出 + 荧光笔划过 + 红笔下划线 + 大数字弹出」补动；书桌口播为固定机位；AI 短剧带镜头运动",
+    "material_to_voice": "一句口播配 1 张信息图或 1 段短剧；数字由文件截图 + 大字数字同步；概念句配生活化类比贴纸图",
+    "crop_mode": "全屏铺满，无固定窗口或分栏"
+  },
+  "motion_grammar": {
+    "camera": "固定机位书桌口播；信息图为平面贴纸风；AI 短剧带镜头运动",
+    "text_motion": "便签/贴纸 0.2-0.5s 弹出（白描边）；荧光笔划过高亮；红笔下划线；大数字弹出",
+    "graphic_motion": "贴纸插画出场；箭头连接；chibi 贴纸替换；纸张翻页式切换",
+    "transitions": "硬切为主；慢节奏（6.1 次/分）",
+    "sync": "口播关键词跟贴纸/高亮；数字跟文件截图；概念跟示意图",
+    "density": "低：6.1 次/分切点，中位镜头 4.53s，P90 22.70s，最长 60.9s",
+    "signature_move": "绿色方格纸上的贴纸信息图 + 荧光笔高亮 + 红笔下划线，把概念演成一张手账式幻灯片"
+  },
+  "editing_rhythm": {
+    "measured": {
+      "duration_s": 759.2,
+      "cuts_count": 76,
+      "cuts_per_min": 6.1,
+      "median_shot_s": 4.53,
+      "p90_shot_s": 22.7,
+      "audio_active_ratio": 0.99,
+      "audio_median_active_db": -17.5,
+      "audio_p95_db": -12.5,
+      "audio_max_db": -10.3,
+      "silence_segments": 3,
+      "shots": 73,
+      "median_motion": 0.0212,
+      "median_frame_motion": 0.0062,
+      "still_shots": 4,
+      "min_shot_s": 0.16,
+      "max_shot_s": 60.9
+    },
+    "item_length": "每段 20-60s 科普段 + 5-20s 证据段；全片 12:40",
+    "voice_pace": "男声口播，中速，活跃 99%"
+  },
+  "composition": {
+    "skeleton": "三种主骨架：书桌口播（固定机位）/ 绿色方格纸信息图（全屏）/ AI 生成情景短剧（全屏）；截图证据满屏",
+    "hierarchy": [
+      "第一视觉：全屏信息图/短剧/书桌口播主体",
+      "第二视觉：便签文字 + 贴纸插画 + 大字数字",
+      "第三视觉：荧光笔高亮/红笔下划线/箭头标注",
+      "第四视觉：底部单行字幕",
+      "第五视觉：右上角常驻水印"
+    ],
+    "zones": [
+      {
+        "role": "主素材区",
+        "content": "绿色方格纸信息图 / AI 生成短剧 / 书桌口播 / 文件截图",
+        "relative_area": "全画幅",
+        "behavior": "硬切替换，长停留"
+      },
+      {
+        "role": "字幕区",
+        "content": "底部居中白字黑描边单行字幕",
+        "relative_area": "底部约 6%-8% 高",
+        "behavior": "逐句替换，跟口播"
+      },
+      {
+        "role": "角标区",
+        "content": "左上「AI 生成」角标（AI 短剧时）；左上「资料来源」标注（截图时）",
+        "relative_area": "左上角小面积",
+        "behavior": "随素材出现"
+      },
+      {
+        "role": "水印区",
+        "content": "右上常驻品牌水印",
+        "relative_area": "右上角小面积",
+        "behavior": "常驻"
+      }
+    ],
+    "fixed_vs_variable": "固定：三种骨架、底部字幕位、右上水印、绿色方格纸底；可变：每段信息图内容、贴纸插画、AI 短剧场景、截图"
+  },
+  "typography_captions": {
+    "subtitle_style": "底部居中白色粗体单行字幕，黑描边，无底条，随句替换",
+    "subtitle_limits": {
+      "lines": "单行",
+      "max_chars_per_line": "约 12–20 字（目视估算）",
+      "relative_height": "底部约 6%–8% 高"
+    },
+    "title_style": "绿色方格纸上的白纸便签式标题（粗黑体）；大字数字超大红/蓝/橙",
+    "keyword_highlight": "荧光黄高亮 + 红笔下划线 + 大字数字",
+    "font_feel": "粗黑体 + 手写体混排，网感手账"
+  },
+  "visual_grammar": {
+    "style_kind": "绿色方格纸贴纸风信息图 + 书桌口播 + AI 生成情景短剧 + 截图证据",
+    "motif": "贯穿物：绿色方格纸底、白纸便签、白描边贴纸插画、红笔/荧光笔、chibi 拟人",
+    "forbidden": [
+      "不用固定窗口或分栏框架",
+      "不用大面积渐变或 3D 包装",
+      "不用长淡入淡出转场",
+      "不做无内容的静态字卡",
+      "动画不遮挡底部字幕",
+      "AI 生成画面必须打「AI 生成」角标",
+      "禁止持续存在的扫描条、纸纹、暗角等装饰动画",
+      "禁止大面积纯色/半透明卡片底板遮挡素材"
+    ]
+  },
+  "text_rules": {
+    "max_chars_per_screen": "底部字幕单行约 12–20 字（目视估算）；便签文字 ≤ 30 字",
+    "number_check": "上屏数字与专名必须能在文件原文或口播中核对",
+    "note": "文件截图必须带来源标注（资料来源）；AI 生成画面必须打「AI 生成」角标"
+  },
+  "generation_policy": {
+    "allowed": [
+      "官方文件/公告/论文截图",
+      "权威媒体报道截图",
+      "自制贴纸信息图（方格纸 + 贴纸插画）",
+      "AI 生成情景短剧（打「AI 生成」角标）",
+      "产品 UI 截图"
+    ],
+    "limits": "AI 生成短剧只用于情景演绎，不打「AI 生成」角标不发布；不替代真实文件截图；不生成原片主持人肖像"
+  },
+  "material_brief": {
+    "sources": [
+      "官方文件原文（公告、通报、报告）",
+      "权威媒体报道",
+      "自制贴纸信息图",
+      "AI 生成情景短剧",
+      "产品 UI 截图"
+    ],
+    "image": {
+      "standard": "16:9 横屏，短边 ≥ 720px；每段 1-3 张",
+      "content": "绿色方格纸信息图、贴纸插画、chibi 拟人",
+      "avoid": "原片贴纸/信息图/角色"
+    },
+    "video": {
+      "standard": "16:9 横屏，≥ 720p；全片 1-3 段",
+      "content": "AI 生成情景短剧",
+      "avoid": "原片短剧画面与名人肖像"
+    },
+    "screenshot": {
+      "standard": "16:9 横屏，≥ 720px；每段 1-2 张",
+      "content": "官方文件截图、媒体报道、UI 截图",
+      "avoid": "带水印、登录墙"
+    },
+    "text": {
+      "standard": "每段 120-220 字口播 + 2-4 个关键数字/专名，回原文核对",
+      "content": "官方原文摘录、数据",
+      "avoid": "照抄原片文案"
+    },
+    "article": {
+      "standard": "每段 1 篇官方原文优先",
+      "content": "公告、论文、报道",
+      "avoid": "标题党转载"
+    },
+    "website": {
+      "standard": "每段 1 个主来源 URL",
+      "content": "官方站、媒体页",
+      "avoid": "登录墙页面"
+    }
+  },
+  "color_atmosphere": {
+    "roles": "墨绿方格底 + 米白便签 + 黑字；荧光黄高亮 + 红笔下划线；超大红/蓝/橙数字；书桌场景墨绿墙 + 暖色台灯",
+    "mood": "科普 + 网感手账，暗调书桌",
+    "texture": "绿色方格纸纹理"
+  },
+  "sound_design": {
+    "voice": "男声口播，中速（推断：音色未试听）",
+    "bgm": "全程有背景音乐，音量低于人声（推断：轻快电子/播客感）",
+    "sfx_triggers": "贴纸弹出/高亮配 pop、转场 whoosh（推断）",
+    "silence": "仅片尾 3 处短停顿（实测 742.5s、751.5s、757.5s）"
+  },
+  "brand_slots": {
+    "defaults": "左上角 {{brand.logo}} + 右上角 {{brand.watermark}}；片尾 2 秒 {{brand.logo}} 落版",
+    "overrides": [
+      "右上水印改为 {{brand.watermark}}；书桌口播用 {{brand.presenter}}；chibi 贴纸用 {{brand.chibi}}"
+    ]
+  },
+  "replicate": [
+    "开场 0-5 秒用 AI 生成情景短剧抛钩子（左上打「AI 生成」角标），三句台词抛完悬念",
+    "随即满屏官方文件截图 + 黄色高亮 + 超大红字数字",
+    "用绿色方格纸贴纸风信息图讲概念：白纸便签 + 白描边贴纸插画 + 红笔/荧光笔",
+    "书桌口播串场（固定机位 + 桌面道具 + 左下状态灯牌）",
+    "概念用生活化类比",
+    "模型拟人化：chibi 贴纸角色",
+    "文件截图必须标注来源并高亮关键句",
+    "慢节奏：长镜头停留 10-60s，6.1 次/分切点",
+    "字幕：底部居中白字黑描边单行字幕，无底条",
+    "结尾：时间线图 → AI 生成短剧收尾 → UI 截图"
+  ],
+  "variable": [
+    "段落顺序与长度",
+    "信息图内容与贴纸插画",
+    "AI 生成短剧场景",
+    "截图证据",
+    "字幕文案",
+    "类比例子"
+  ],
+  "do_not_copy": [
+    "原片作者标识与平台水印",
+    "原片具体文案、数据与文件截图",
+    "原片 AI 生成短剧画面与人物形象（含名人肖像）",
+    "原片动漫 chibi 角色与拟人形象",
+    "原片片头片尾"
+  ],
+  "engine_hint": "garden-skills",
+  "motion_metrics": {
+    "median_motion": 0.0212,
+    "median_frame_motion": 0.0062,
+    "still_ratio_max": 0.055,
+    "still_shots": [
+      38,
+      47,
+      62,
+      63
+    ],
+    "cuts_per_min": 6.1,
+    "median_shot_s": 4.53,
+    "p90_shot_s": 22.7,
+    "popost_motion_mean": 3.543
+  },
+  "media_policy": {
+    "full_bleed": true,
+    "min_media_per_scene": 1,
+    "static_to_motion": "静态信息图必须叠加贴纸弹出 + 荧光笔高亮 + 红笔下划线之一；书桌口播为固定机位"
+  },
+  "shot_types": [
+    {
+      "name": "书桌口播",
+      "skeleton": "墨绿墙 + 书架 + 台灯 + 麦克风 + 键盘；左下状态灯牌",
+      "media_fill": "主持人画面",
+      "overlay_layers": [
+        "字幕",
+        "水印"
+      ],
+      "typical_duration_s": "10-60",
+      "asset_kind": "brand_presenter"
+    },
+    {
+      "name": "绿色方格纸信息图",
+      "skeleton": "方格绿底 + 白便签 + 白描边贴纸插画 + 红笔/荧光笔",
+      "media_fill": "贴纸信息图",
+      "overlay_layers": [
+        "便签弹出",
+        "高亮划线"
+      ],
+      "typical_duration_s": "10-40",
+      "asset_kind": "generated_infographic"
+    },
+    {
+      "name": "AI 生成情景短剧",
+      "skeleton": "全屏情景画面（左上「AI 生成」角标）",
+      "media_fill": "AI 生成画面",
+      "overlay_layers": [
+        "角标",
+        "字幕"
+      ],
+      "typical_duration_s": "3-30",
+      "asset_kind": "generated_video"
+    },
+    {
+      "name": "文件截图证据",
+      "skeleton": "满屏白纸文件 + 黄高亮 + 红下划线 + 超大红/蓝数字",
+      "media_fill": "文件截图",
+      "overlay_layers": [
+        "高亮条",
+        "大字数字"
+      ],
+      "typical_duration_s": "5-20",
+      "asset_kind": "collected_screenshot"
+    },
+    {
+      "name": "动漫拟人贴图",
+      "skeleton": "绿方格纸 + chibi 贴纸",
+      "media_fill": "chibi 贴纸",
+      "overlay_layers": [
+        "贴纸弹出"
+      ],
+      "typical_duration_s": "3-10",
+      "asset_kind": "generated_sticker"
+    },
+    {
+      "name": "时间线图",
+      "skeleton": "深色底 + 横向时间刻度 + 日期卡",
+      "media_fill": "时间线",
+      "overlay_layers": [
+        "日期弹出",
+        "高亮"
+      ],
+      "typical_duration_s": "5-15",
+      "asset_kind": "collected_image"
+    },
+    {
+      "name": "UI 截图",
+      "skeleton": "产品界面/登录页截图",
+      "media_fill": "UI 截图",
+      "overlay_layers": [
+        "光标",
+        "字幕"
+      ],
+      "typical_duration_s": "3-8",
+      "asset_kind": "collected_screenshot"
+    },
+    {
+      "name": "引语截图",
+      "skeleton": "文稿/新闻引述 + 黄高亮 + 红笔下划线",
+      "media_fill": "文稿截图",
+      "overlay_layers": [
+        "高亮",
+        "划线"
+      ],
+      "typical_duration_s": "5-15",
+      "asset_kind": "collected_screenshot"
+    }
+  ],
+  "beat_sheet": [
+    {
+      "trigger": "信息图入场",
+      "layer": "overlay",
+      "primitive": "pop",
+      "target": "便签/贴纸",
+      "ease": "out-back",
+      "duration_s": "0.2-0.5"
+    },
+    {
+      "trigger": "关键句出现",
+      "layer": "overlay",
+      "primitive": "highlight-box",
+      "target": "黄高亮条",
+      "ease": "out",
+      "duration_s": "0.3-0.5"
+    },
+    {
+      "trigger": "关键词出现",
+      "layer": "overlay",
+      "primitive": "draw-path",
+      "target": "红笔下划线",
+      "ease": "in-out",
+      "duration_s": "0.25-0.4"
+    },
+    {
+      "trigger": "大数字出现",
+      "layer": "overlay",
+      "primitive": "count-up",
+      "target": "超大字数字",
+      "ease": "out",
+      "duration_s": "0.5-0.8"
+    },
+    {
+      "trigger": "静图停留",
+      "layer": "media",
+      "primitive": "kenburns",
+      "target": "信息图/截图底图",
+      "ease": "linear",
+      "duration_s": "3-8"
+    }
+  ],
+  "narrative_animation": {
+    "role": "用贴纸信息图与文件截图把抽象事件讲成手账式幻灯片；每镜靠便签/贴纸弹出与高亮划线推进信息，不靠整屏转场",
+    "layer_stack": [
+      "全屏主素材（信息图/短剧/口播/截图）",
+      "白纸便签与贴纸插画",
+      "荧光笔高亮条",
+      "红笔下划线",
+      "底部单行字幕",
+      "角标与品牌水印"
+    ],
+    "timing": "跟口播句与关键词触发；贴纸/便签 0.2-0.5s 弹入，高亮 0.3-0.5s 划过，红线 0.25-0.4s 画出，大数字 0.5-0.8s 滚动",
+    "text_beats": [
+      {
+        "name": "便签弹入",
+        "trigger": "信息图入场",
+        "motion": "pop 0.2-0.5s out-back 轻微过冲，白描边贴纸同帧延迟 0.1s 弹出"
+      },
+      {
+        "name": "荧光笔高亮",
+        "trigger": "关键句出现",
+        "motion": "highlight-box 0.3-0.5s out 从左到右扫过，覆盖关键词"
+      },
+      {
+        "name": "红笔下划线",
+        "trigger": "关键词出现",
+        "motion": "draw-path 0.25-0.4s in-out 沿文字底部画出，末端上挑"
+      },
+      {
+        "name": "大数字滚动",
+        "trigger": "数字/专名出现",
+        "motion": "count-up 0.5-0.8s out 停在准确数值，随后轻微 pulse"
+      }
+    ],
+    "effects": [
+      "便签弹出",
+      "荧光笔高亮",
+      "红笔下划线",
+      "大数字滚动"
+    ]
+  },
+  "effects": [
+    {
+      "name": "便签弹出",
+      "when": "信息图入场 / 关键词出现",
+      "look": "白纸便签从 0.86 放大到 1，out-back 轻微过冲，带纸片投影",
+      "duration": "0.2-0.5s"
+    },
+    {
+      "name": "贴纸弹出",
+      "when": "类比/角色出现",
+      "look": "白描边贴纸从 0.7 弹到 1，带 2-4 度旋转回正",
+      "duration": "0.25-0.5s"
+    },
+    {
+      "name": "荧光笔高亮",
+      "when": "关键句出现",
+      "look": "半透明荧光黄条从左到右扫过文字",
+      "duration": "0.3-0.5s"
+    },
+    {
+      "name": "红笔下划线",
+      "when": "关键词出现",
+      "look": "红色手绘线沿文字底部画出",
+      "duration": "0.25-0.4s"
+    },
+    {
+      "name": "大数字滚动",
+      "when": "数字/专名出现",
+      "look": "超大红/蓝数字 count-up 停到准确值",
+      "duration": "0.5-0.8s"
+    }
+  ],
+  "asset_manifest": [
+    {
+      "id": "infographic-grid",
+      "kind": "generated_infographic",
+      "required": true,
+      "count": 1,
+      "spec": "16:9 横屏 1920x1080 绿色方格纸底 + 白纸便签/贴纸插画分层，文字由设计层 HTML/CSS 排版",
+      "use": "信息图场景底图与便签/贴纸层"
+    },
+    {
+      "id": "stickers",
+      "kind": "generated_sticker",
+      "required": true,
+      "count": 4,
+      "spec": "512x512 透明 PNG 白描边贴纸：复古电脑/汽车/店铺/打印机等示意物",
+      "use": "信息图叠加贴纸与弹出动画",
+      "items": [
+        {
+          "shape": "computer",
+          "label": "复古台式电脑，代表沙箱环境"
+        },
+        {
+          "shape": "shop",
+          "label": "婚礼拱门与花束，代表给自己办婚礼"
+        },
+        {
+          "shape": "printer",
+          "label": "打印机吐出诗稿纸张，代表写诗"
+        },
+        {
+          "shape": "chibi",
+          "label": "Q版小机器人助手，代表智能体"
+        }
+      ]
+    },
+    {
+      "id": "skit",
+      "kind": "generated_video",
+      "required": true,
+      "count": 1,
+      "spec": "16:9 横屏 ≥720p 3-5s 情景短剧，左上留出「AI 生成」角标位",
+      "use": "冷开场钩子"
+    },
+    {
+      "id": "presenter",
+      "kind": "brand_presenter",
+      "required": true,
+      "count": 1,
+      "spec": "品牌包口播图 16:9 裁切",
+      "use": "书桌口播串场"
+    },
+    {
+      "id": "evidence",
+      "kind": "collected_screenshot",
+      "required": true,
+      "count": 2,
+      "spec": "16:9 官方通报/权威报道截图，短边 ≥720px，带来源标注",
+      "use": "新闻由头与证据段"
+    },
+    {
+      "id": "cover",
+      "kind": "collected_image",
+      "required": false,
+      "count": 2,
+      "spec": "16:9 报道主图/产品图，短边 ≥720px",
+      "use": "补充画面与结尾"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "cut",
+      "count": 77,
+      "duration_s": 0.17
+    },
+    {
+      "type": "wipe",
+      "count": 31,
+      "duration_s": 0.96
+    },
+    {
+      "type": "dissolve",
+      "count": 13,
+      "duration_s": 1.0
+    },
+    {
+      "type": "slide",
+      "count": 12,
+      "duration_s": 0.78
+    },
+    {
+      "type": "flash",
+      "count": 17,
+      "duration_s": 0.88
+    },
+    {
+      "type": "fade",
+      "count": 16,
+      "duration_s": 1.05
+    },
+    {
+      "type": "whip",
+      "count": 1,
+      "duration_s": 0.83
+    },
+    {
+      "type": "zoom",
+      "count": 2,
+      "duration_s": 1.25
+    }
+  ]
+}

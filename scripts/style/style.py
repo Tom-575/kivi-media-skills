@@ -12,6 +12,7 @@
 import argparse
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
@@ -50,7 +51,7 @@ SHEET_ROWS = 4
 
 
 def template_files():
-    files = [p for p in TEMPLATES.glob("*/*/v*.json") if p.is_file()]
+    files = [p for p in TEMPLATES.glob("*/*/v*.json") if p.is_file() and p.relative_to(TEMPLATES).parts[0] != "covers"]
     return sorted(files)
 
 
@@ -94,7 +95,141 @@ def _non_empty_list(v):
     return isinstance(v, list) and len(v) > 0
 
 
-def validate_template(t):
+def _brand_literals():
+    """从品牌包动态收集品牌名/id，用于拦截模板里写死品牌字面量（不在代码里写死任何品牌名）。"""
+    root = Path(os.environ.get("KIVI_WORKSPACE") or (Path.home() / ".kivi-media")) / "brands"
+    names = set()
+    if root.is_dir():
+        for bj in root.glob("*/brand.json"):
+            d = read_json(bj, {}) or {}
+            for k in ("name", "id"):
+                v = (d.get(k) or "").strip()
+                if len(v) >= 2:
+                    names.add(v)
+    return sorted(names)
+
+
+def validate_asset_manifest(t):
+    """校验 asset_manifest：模板必须把签名素材（贴纸/信息图/短剧等）写成可执行清单。"""
+    errs = []
+    manifest = t.get("asset_manifest")
+    if manifest is None:
+        return errs
+    if not isinstance(manifest, list):
+        return ["asset_manifest 必须是数组"]
+    seen = set()
+    for i, item in enumerate(manifest):
+        if not isinstance(item, dict):
+            errs.append("asset_manifest[%d] 必须是对象" % i)
+            continue
+        aid = item.get("id")
+        if not _non_empty_str(aid):
+            errs.append("asset_manifest[%d] 缺 id" % i)
+        elif aid in seen:
+            errs.append("asset_manifest id 重复：%s" % aid)
+        seen.add(aid)
+        if not _non_empty_str(item.get("kind")):
+            errs.append("asset_manifest[%d] 缺 kind" % i)
+        if not _non_empty_str(item.get("spec")):
+            errs.append("asset_manifest[%d] 缺 spec（生成/采集规格）" % i)
+        if "required" in item and not isinstance(item.get("required"), bool):
+            errs.append("asset_manifest[%d].required 必须是 true/false" % i)
+    return errs
+
+
+ELEMENT_KINDS = ("text", "title", "caption", "image", "video", "sticker", "infographic", "shape", "logo",
+                 "watermark", "end_card", "presenter", "chart", "icon")
+CUE_TYPES = ("voice", "bgm", "sfx", "silence", "duck")
+TRANSITION_TYPES = ("cut", "fade", "dissolve", "slide", "wipe", "zoom", "push", "whip", "flash", "none")
+
+
+def validate_runtime_fields(t):
+    """校验模板可执行运行时字段（均可选，写了就必须可执行）：style_tokens / elements / transitions /
+    audio_cues / runtime。"""
+    errs = []
+    tokens = t.get("style_tokens")
+    if tokens is not None:
+        if not isinstance(tokens, dict) or not tokens:
+            errs.append("style_tokens 必须是非空对象（命名 token → 值，值可写 {{brand.tokens.*}} 变量）")
+        else:
+            for k, v in tokens.items():
+                if not isinstance(k, str) or not k.strip():
+                    errs.append("style_tokens 键必须是非空字符串")
+                if not isinstance(v, (str, int, float)):
+                    errs.append("style_tokens.%s 必须是字符串或数字（颜色/字号/比例/时长）" % k)
+    elements = t.get("elements")
+    if elements is not None:
+        if not isinstance(elements, list) or not elements:
+            errs.append("elements 必须是非空数组")
+        else:
+            seen = set()
+            for i, el in enumerate(elements):
+                if not isinstance(el, dict):
+                    errs.append("elements[%d] 必须是对象" % i)
+                    continue
+                eid = el.get("id")
+                if not _non_empty_str(eid):
+                    errs.append("elements[%d] 缺 id" % i)
+                elif eid in seen:
+                    errs.append("elements id 重复：%s" % eid)
+                seen.add(eid)
+                kind = el.get("kind")
+                if kind not in ELEMENT_KINDS:
+                    errs.append("elements[%d].kind 未知：%s（允许 %s）" % (i, kind, "/".join(ELEMENT_KINDS)))
+                if not any(_non_empty_str(el.get(k)) or isinstance(el.get(k), (dict, list)) for k in ("content", "text", "source", "motion")):
+                    errs.append("elements[%d] 缺 content/text/source/motion（元素必须说明放什么或怎么动）" % i)
+    transitions = t.get("transitions")
+    if transitions is not None:
+        if not isinstance(transitions, list) or not transitions:
+            errs.append("transitions 必须是非空数组")
+        else:
+            for i, tr in enumerate(transitions):
+                if isinstance(tr, str):
+                    if tr not in TRANSITION_TYPES:
+                        errs.append("transitions[%d] 未知类型：%s（允许 %s）" % (i, tr, "/".join(TRANSITION_TYPES)))
+                    continue
+                if not isinstance(tr, dict) or tr.get("type") not in TRANSITION_TYPES:
+                    errs.append("transitions[%d] 缺 type 或类型未知（允许 %s）" % (i, "/".join(TRANSITION_TYPES)))
+                dur = tr.get("duration_s") if isinstance(tr, dict) else None
+                if dur is not None and not (isinstance(dur, (int, float)) and 0 <= dur <= 2.0):
+                    errs.append("transitions[%d].duration_s 必须在 0~2.0 秒" % i)
+    cues = t.get("audio_cues")
+    if cues is not None:
+        if not isinstance(cues, list) or not cues:
+            errs.append("audio_cues 必须是非空数组")
+        else:
+            for i, c in enumerate(cues):
+                if not isinstance(c, dict):
+                    errs.append("audio_cues[%d] 必须是对象" % i)
+                    continue
+                if c.get("type") not in CUE_TYPES:
+                    errs.append("audio_cues[%d].type 未知：%s（允许 %s）" % (i, c.get("type"), "/".join(CUE_TYPES)))
+                if not (_non_empty_str(c.get("trigger")) or _non_empty_str(c.get("at"))):
+                    errs.append("audio_cues[%d] 缺 trigger 或 at（音频触发点）" % i)
+    runtime = t.get("runtime")
+    if runtime is not None:
+        if not isinstance(runtime, dict) or not runtime:
+            errs.append("runtime 必须是非空对象")
+        else:
+            for k in ("fps", "aspect", "duration_s", "engine", "scene_template", "variables"):
+                if k in runtime and runtime[k] in (None, "", [], {}):
+                    errs.append("runtime.%s 不能为空" % k)
+            fps = runtime.get("fps")
+            if fps is not None and not (isinstance(fps, (int, float)) and 12 <= fps <= 120):
+                errs.append("runtime.fps 必须在 12~120")
+            dur = runtime.get("duration_s")
+            if dur is not None and not (isinstance(dur, (int, float)) and 1 <= dur <= 1800):
+                errs.append("runtime.duration_s 必须在 1~1800 秒")
+            stpl = runtime.get("scene_template")
+            if stpl is not None:
+                if not _non_empty_str(stpl):
+                    errs.append("runtime.scene_template 必须是非空字符串")
+                elif not (SKILL_ROOT / stpl).exists():
+                    errs.append("runtime.scene_template 路径不存在：%s" % stpl)
+    return errs
+
+
+def validate_template(t, strict=False):
     errs = []
     tid = t.get("id", "")
     schema = t.get("schema")
@@ -217,15 +352,28 @@ def validate_template(t):
         effs = t.get("effects")
         if effs is not None and not isinstance(effs, list):
             errs.append("effects 必须是数组")
-        all_effects = []
-        if isinstance(effs, list):
-            all_effects += effs
-        if isinstance(na, dict) and isinstance(na.get("effects"), list):
-            all_effects += na.get("effects")
-        for i, e in enumerate(all_effects):
-            blob = " ".join(str(v) for v in (e.values() if isinstance(e, dict) else [e]))
-            if any(w in blob for w in ("持续扫描", "扫描条", "扫描线", "持续遮罩", "全程遮罩", "半屏阴影", "整屏渐变", "暗角", "纸张纹理", "扫描线")):
-                errs.append("effects[%d] 含禁止的持续装饰效果（扫描条/遮罩/暗角/纹理）：%s" % (i, blob[:80]))
+        errs.extend(validate_asset_manifest(t))
+        blob = json.dumps({k: v for k, v in t.items() if not str(k).startswith("_")}, ensure_ascii=False)
+        for bad in _brand_literals():
+            if bad in blob:
+                errs.append("模板含硬编码品牌名「%s」：改为变量占位 {{brand.name}} / {{brand.channel}} / {{brand.logo}} / {{brand.chibi}} / {{brand.tokens}}" % bad)
+        eh = t.get("engine_hint")
+        if eh is not None and not _non_empty_str(eh):
+            errs.append("engine_hint 必须是非空字符串（引擎 id，如 popost / garden-skills / fframes / remotion-sticker）")
+        st = t.get("scene_template")
+        if st is not None:
+            if not _non_empty_str(st):
+                errs.append("scene_template 必须是非空字符串（可复用场景骨架路径）")
+            elif not (SKILL_ROOT / st).exists():
+                errs.append("scene_template 路径不存在：%s" % st)
+        errs.extend(validate_runtime_fields(t))
+        if strict:
+            if not isinstance(na, dict) or not na:
+                errs.append("最新版模板缺 narrative_animation（签名动画必须写成可执行节拍，不能只留在自然语言里）")
+            if not isinstance(effs, list) or not effs:
+                errs.append("最新版模板缺 effects（贴纸弹出/高亮/划线等特效必须显式声明）")
+            if not _non_empty_str(eh):
+                errs.append("最新版模板缺 engine_hint（必须写明推荐渲染引擎，避免默认套成别的风格）")
         return errs
 
     style = t.get("style") or {}
@@ -283,9 +431,15 @@ def cmd_validate(_args):
     all_t = load_all()
     if not all_t:
         _cli.fail(_cli.ERROR, "模板库为空：%s" % TEMPLATES)
+    latest = {}
+    for t in all_t:
+        key = t.get("id") or t["_path"]
+        if key not in latest or _version_num(t["_version"]) > _version_num(latest[key]["_version"]):
+            latest[key] = t
+    latest_paths = {t["_path"] for t in latest.values()}
     failed = []
     for t in all_t:
-        errs = validate_template(t)
+        errs = validate_template(t, strict=(t["_path"] in latest_paths) and not t.get("draft"))
         if errs:
             failed.append((t.get("id") or t["_path"], errs))
     if failed:
@@ -405,7 +559,12 @@ def cmd_show(args):
                            ("text_rules", "上屏文字规则"), ("generation_policy", "素材生成政策"),
                            ("material_brief", "素材采集标准"),
                            ("color_atmosphere", "色彩氛围"), ("sound_design", "声音设计"),
-                           ("brand_slots", "品牌位")):
+                           ("brand_slots", "品牌位"), ("narrative_animation", "叙事动画"),
+                           ("effects", "特效"), ("asset_manifest", "素材资产清单"),
+                           ("style_tokens", "样式 token"), ("elements", "元素清单"),
+                           ("transitions", "转场"), ("audio_cues", "音频触发"),
+                           ("runtime", "运行时"), ("shot_types", "镜头骨架"),
+                           ("beat_sheet", "节拍表"), ("cover", "封面")):
             show_obj(sec, title)
         cbd = analysis.get("confidence_by_dim") or {}
         print("\n分析依据：%s" % "、".join(analysis.get("basis") or []))
@@ -512,10 +671,11 @@ def cmd_apply(args):
     theme = read_json(brand_dir / "theme.json", {}) or {}
     brand_json = read_json(brand_dir / "brand.json", {}) or {}
     if t.get("schema") == 3:
+        brand_name = brand_json.get("name") or brand_dir.name
         brand_checklist = [
-            "片头出现 LazyCat / %s logo，使用 %s" % (brand_json.get("name") or "品牌", ", ".join(logos)),
-            "左上角常驻品牌水印，避开平台 UI 与字幕带",
-            "片尾 2 秒品牌落版，含 LazyCat 标识与栏目名",
+            "片头出现 {{brand.name}}（%s）logo，使用 %s" % (brand_name, ", ".join(logos)),
+            "常驻品牌水印按 {{brand.watermark}} 注入，避开平台 UI 与字幕带",
+            "片尾 2 秒品牌落版，含 {{brand.logo}} 与 {{brand.channel}}",
             "主色与强调色取自 theme.json：%s" % json.dumps(theme.get("tokens", {}), ensure_ascii=False),
             "禁止照抄项逐条核对：%s" % "；".join(t["do_not_copy"]),
         ]
@@ -532,6 +692,14 @@ def cmd_apply(args):
             "motion_grammar": t.get("motion_grammar", {}),
             "narrative_animation": t.get("narrative_animation", {}),
             "effects": t.get("effects", []),
+            "engine_hint": t.get("engine_hint"),
+            "scene_template": t.get("scene_template"),
+            "cover": t.get("cover"),
+            "shot_types": t.get("shot_types", []),
+            "beat_sheet": t.get("beat_sheet", []),
+            "asset_manifest": t.get("asset_manifest", []),
+            "motion_metrics": t.get("motion_metrics", {}),
+            "media_policy": t.get("media_policy", {}),
             "editing_rhythm": t.get("editing_rhythm", {}),
             "composition": t.get("composition", {}),
             "typography_captions": t.get("typography_captions", {}),
@@ -542,6 +710,11 @@ def cmd_apply(args):
             "color_atmosphere": t.get("color_atmosphere", {}),
             "sound_design": t.get("sound_design", {}),
             "brand_slots": t.get("brand_slots", {}),
+            "style_tokens": t.get("style_tokens", {}),
+            "elements": t.get("elements", []),
+            "transitions": t.get("transitions", []),
+            "audio_cues": t.get("audio_cues", []),
+            "runtime": t.get("runtime", {}),
             "replicate": t["replicate"],
             "variable": t.get("variable", []),
             "do_not_copy": t["do_not_copy"],
@@ -551,14 +724,32 @@ def cmd_apply(args):
                 "dir": str(brand_dir),
                 "id": brand_json.get("id") or brand_dir.name,
                 "name": brand_json.get("name") or brand_dir.name,
+                "channel": brand_json.get("channel") or brand_json.get("name") or brand_dir.name,
                 "logo_files": logos,
                 "tokens": theme.get("tokens", {}),
                 "fonts": theme.get("fonts", {}),
                 "layout": theme.get("layout", {}),
                 "watermark": theme.get("watermark", {}),
+                "presenter": "presenter.png" if (brand_dir / "presenter.png").is_file() else "",
+                "chibi": sorted(p.name for p in (brand_dir / "chibi").glob("*.png")) if (brand_dir / "chibi").is_dir() else [],
+                "voice": read_json(brand_dir / "voice.json", {}) or {},
+                "variables": {
+                    "brand.name": brand_json.get("name") or brand_dir.name,
+                    "brand.channel": brand_json.get("channel") or brand_json.get("name") or brand_dir.name,
+                    "brand.logo": logos[0] if logos else "",
+                    "brand.logo_files": logos,
+                    "brand.watermark": theme.get("watermark", {}),
+                    "brand.tokens": theme.get("tokens", {}),
+                    "brand.fonts": theme.get("fonts", {}),
+                    "brand.presenter": "presenter.png" if (brand_dir / "presenter.png").is_file() else "",
+                    "brand.chibi": sorted(p.name for p in (brand_dir / "chibi").glob("*.png")) if (brand_dir / "chibi").is_dir() else [],
+                    "brand.voice": read_json(brand_dir / "voice.json", {}) or {},
+                },
             },
             "brand_checklist": brand_checklist,
         }
+        from core import variables
+        applied["variables"] = variables.build_context(wd, brand_dir)
     else:
         applied = {
             "schema": 2,
@@ -581,16 +772,32 @@ def cmd_apply(args):
                 "dir": str(brand_dir),
                 "id": brand_json.get("id") or brand_dir.name,
                 "name": brand_json.get("name") or brand_dir.name,
+                "channel": brand_json.get("channel") or brand_json.get("name") or brand_dir.name,
                 "logo_files": logos,
                 "tokens": theme.get("tokens", {}),
                 "fonts": theme.get("fonts", {}),
                 "layout": theme.get("layout", {}),
                 "watermark": theme.get("watermark", {}),
+                "presenter": "presenter.png" if (brand_dir / "presenter.png").is_file() else "",
+                "chibi": sorted(p.name for p in (brand_dir / "chibi").glob("*.png")) if (brand_dir / "chibi").is_dir() else [],
+                "voice": read_json(brand_dir / "voice.json", {}) or {},
+                "variables": {
+                    "brand.name": brand_json.get("name") or brand_dir.name,
+                    "brand.channel": brand_json.get("channel") or brand_json.get("name") or brand_dir.name,
+                    "brand.logo": logos[0] if logos else "",
+                    "brand.logo_files": logos,
+                    "brand.watermark": theme.get("watermark", {}),
+                    "brand.tokens": theme.get("tokens", {}),
+                    "brand.fonts": theme.get("fonts", {}),
+                    "brand.presenter": "presenter.png" if (brand_dir / "presenter.png").is_file() else "",
+                    "brand.chibi": sorted(p.name for p in (brand_dir / "chibi").glob("*.png")) if (brand_dir / "chibi").is_dir() else [],
+                    "brand.voice": read_json(brand_dir / "voice.json", {}) or {},
+                },
             },
             "brand_checklist": [
-                "片头出现 LazyCat / %s logo，使用 %s" % (brand_json.get("name") or "品牌", ", ".join(logos)),
-                "全片右下角常驻品牌水印，避开平台 UI 与字幕带",
-                "片尾 2 秒品牌落版，含 LazyCat 标识与栏目名",
+                "片头出现 {{brand.name}}（%s）logo，使用 %s" % (brand_json.get("name") or brand_dir.name, ", ".join(logos)),
+                "常驻品牌水印按 {{brand.watermark}} 注入，避开平台 UI 与字幕带",
+                "片尾 2 秒品牌落版，含 {{brand.logo}} 与 {{brand.channel}}",
                 "主色与强调色取自 theme.json：%s" % json.dumps(theme.get("tokens", {}), ensure_ascii=False),
                 "禁止照抄项逐条核对：%s" % "；".join(t["do_not_copy"]),
             ],
@@ -633,7 +840,7 @@ def cmd_verify(args):
         from core import style_doc
         errs.extend(style_doc.check_file(style_md))
         text = style_md.read_text(encoding="utf-8", errors="replace")
-        if not any(k in text for k in ("logo", "LazyCat", "水印", "品牌")):
+        if not any(k in text for k in ("logo", "水印", "品牌", "{{brand.")):
             errs.append("STYLE.md 未写品牌注入（logo / 水印 / 品牌落版）")
     if errs:
         for e in errs:
@@ -815,12 +1022,45 @@ def analyze_shots(video, ffmpeg, cuts_times, dur, out_dir, portrait, long_side, 
                 seg = diffs[mask]
                 item["motion_amount"] = round(float(seg.mean()), 4)
                 item["static_ratio"] = round(float((seg < 0.002).mean()), 2)
+                # 运动曲线：镜头内 5 等分采样，判断加速/减速/匀速
+                if len(seg) >= 5:
+                    bins = np.array_split(seg, 5)
+                    curve = [round(float(x.mean()), 4) for x in bins]
+                    peak = max(curve) or 1e-6
+                    item["motion_curve"] = [round(x / peak, 2) for x in curve]
+                    first, last = curve[0], curve[-1]
+                    if last > first * 1.25 + 0.0005:
+                        item["ease"] = "accelerating"
+                    elif first > last * 1.25 + 0.0005:
+                        item["ease"] = "decelerating"
+                    else:
+                        item["ease"] = "steady"
                 if lumas is not None:
                     lt = np.arange(len(lumas)) / float(sample_fps)
                     lmask = (lt >= a) & (lt < b)
                     if lmask.any():
                         item["luma_mean"] = round(float(lumas[lmask].mean()), 2)
         shots.append(item)
+    # 切点转场判别：切点前后 ±0.25s 内帧间差峰值宽度（窄=硬切，宽=叠化/渐变）
+    transitions = []
+    if diffs is not None and len(diffs):
+        ts = (np.arange(len(diffs)) + 1) / sample_fps
+        for ct in sorted(cuts_times):
+            mask = (ts >= ct - 0.25) & (ts <= ct + 0.25)
+            if not mask.any():
+                continue
+            seg = diffs[mask]
+            peak = float(seg.max())
+            if peak <= 0:
+                continue
+            width = int((seg > peak * 0.35).sum())
+            kind = "cut" if width <= 2 else ("dissolve" if width <= 6 else "fade")
+            transitions.append({"at": round(float(ct), 2), "type": kind,
+                                "peak_motion": round(peak, 4), "width_s": round(width / float(sample_fps), 2)})
+            for s in shots:
+                if abs(s["start"] - ct) <= 0.15:
+                    s["transition_in"] = kind
+                    s["transition_peak_motion"] = round(peak, 4)
     # 每个镜头抽中间帧做一张表，便于核对版式
     sheet_path = ""
     tmp_dir = out_dir / "_frames_shots"
@@ -850,6 +1090,7 @@ def analyze_shots(video, ffmpeg, cuts_times, dur, out_dir, portrait, long_side, 
         "sample_fps": sample_fps,
         "duration_s": round(dur, 2),
         "cuts": [round(t, 2) for t in cuts_times],
+        "transitions": transitions,
         "shots": shots,
         "aggregate": {
             "shots": len(shots),
@@ -861,6 +1102,75 @@ def analyze_shots(video, ffmpeg, cuts_times, dur, out_dir, portrait, long_side, 
     }
     write_json(out_dir / "shots.json", data)
     return data, sheet_path
+
+
+def extract_segments(video, ffmpeg, out_dir, dur, cut_times, shots_data, portrait, long_side, max_segments=8):
+    """连续段抽帧：开头/结尾/切点前后/运动峰值，产出帧序列 + sheet + 静音 clip，确保能看到动画连贯性。"""
+    seg_root = out_dir / "segments"
+    if seg_root.is_dir():
+        shutil.rmtree(seg_root)
+    seg_root.mkdir(parents=True)
+    plans = []
+
+    def add(start, end, reason, note=""):
+        s = max(0.0, min(float(start), max(dur - 0.2, 0.0)))
+        e = max(s + 0.4, min(float(end), dur))
+        plans.append({"start": round(s, 2), "end": round(e, 2), "reason": reason, "note": note})
+
+    add(0.0, min(3.2, dur), "opening", "开场钩子：看首屏入场与主动效")
+    add(max(0.0, dur - 3.2), dur, "ending", "结尾：看收束/落版动效")
+    if cut_times:
+        if len(cut_times) > 4:
+            idxs = sorted(set([0, len(cut_times) // 3, (2 * len(cut_times)) // 3, len(cut_times) - 1]))
+            picked = [cut_times[i] for i in idxs]
+        else:
+            picked = list(cut_times)
+        for t in picked:
+            add(t - 0.7, t + 1.8, "cut", "切点前后：看转场与入场")
+    shots = (shots_data or {}).get("shots") or []
+    ranked = sorted([s for s in shots if (s.get("duration_s") or 0) >= 1.0],
+                    key=lambda s: s.get("motion_amount", 0), reverse=True)
+    for s in ranked[:2]:
+        add(s["start"], s["start"] + 3.2, "motion_peak", "运动峰值镜头 #%s（运动量 %.3f）" % (
+            s.get("index"), s.get("motion_amount", 0)))
+    plans.sort(key=lambda p: p["start"])
+    kept = []
+    for p in plans:
+        if kept and p["start"] < kept[-1]["end"] - 0.5:
+            continue
+        kept.append(p)
+    kept = kept[:max_segments]
+    fps = 6
+    out = []
+    for i, p in enumerate(kept):
+        sid = "seg-%02d-%s" % (i + 1, p["reason"])
+        d = seg_root / sid
+        fdir = d / "frames"
+        fdir.mkdir(parents=True, exist_ok=True)
+        length = p["end"] - p["start"]
+        subprocess.run([ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                        "-ss", "%.2f" % p["start"], "-t", "%.2f" % length, "-i", video,
+                        "-vf", "fps=%d,%s" % (fps, _scale_filter(portrait, long_side)),
+                        "-q:v", "3", str(fdir / "f_%04d.jpg")], check=False)
+        files = sorted(fdir.glob("f_*.jpg"))
+        items = [(f, "t=%.2fs" % (p["start"] + k / fps)) for k, f in enumerate(files)]
+        sheet = d / "sheet.jpg"
+        if items:
+            compose_sheet(items, sheet, cols=4, rows=max(1, math.ceil(len(items) / 4)))
+        clip = d / "clip.mp4"
+        subprocess.run([ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                        "-ss", "%.2f" % p["start"], "-t", "%.2f" % length, "-i", video,
+                        "-an", "-vf", "fps=%d,%s" % (fps, _scale_filter(portrait, long_side)),
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "28", "-preset", "veryfast",
+                        str(clip)], check=False)
+        meta = dict(p, id=sid, fps=fps, frames=len(files),
+                    sheet=str(sheet) if sheet.is_file() else "",
+                    clip=str(clip) if clip.is_file() else "",
+                    frames_dir=str(fdir))
+        write_json(d / "meta.json", meta)
+        out.append(meta)
+    write_json(seg_root / "index.json", {"duration_s": round(dur, 2), "fps": fps, "segments": out})
+    return out
 
 
 def _fmt_ts(sec):
@@ -984,6 +1294,99 @@ def frame_metrics(path, t):
     }
 
 
+def aggregate_palette(metrics):
+    """把各抽样帧的主色按占比加权汇总成全片主色板 + 明暗气质。"""
+    weights = {}
+    lumas = []
+    for m in metrics or []:
+        if m.get("luma") is not None:
+            lumas.append(float(m["luma"]))
+        for hexv, share in m.get("colors") or []:
+            weights[hexv] = weights.get(hexv, 0.0) + float(share)
+    total = sum(weights.values()) or 1.0
+    top = sorted(weights.items(), key=lambda kv: kv[1], reverse=True)[:6]
+    mean_luma = round(sum(lumas) / len(lumas), 1) if lumas else 0.0
+    mood = "dark" if mean_luma < 70 else ("bright" if mean_luma > 175 else "mid")
+    return {"colors": [[h, round(100.0 * w / total, 1)] for h, w in top],
+            "mean_luma": mean_luma, "mood": mood}
+
+
+def analyze_text_layout(video, ffmpeg, dur, portrait, long_side, max_samples=12):
+    """用边缘投影估计上屏文字带（无 OCR 依赖）：返回文字块在各区域的命中率与典型位置。
+    只做版面估计，不识别文字内容；识别文字需 OCR，未装时在 ocr 字段标出。"""
+    import numpy as np
+    n = max(2, min(max_samples, int(dur) if dur >= 2 else 2))
+    w = 96
+    h = int(round(w * (16.0 / 9.0) if portrait else w * 9.0 / 16.0))
+    h = max(2, h // 2 * 2)
+    r = subprocess.run(
+        [ffmpeg, "-hide_banner", "-loglevel", "error", "-i", video, "-an",
+         "-vf", "fps=%.4f,scale=%d:%d,format=gray" % (min(n / max(dur, 1.0), 2.0), w, h), "-frames:v", str(n),
+         "-f", "rawvideo", "-"], capture_output=True)
+    raw = r.stdout or b""
+    fbytes = w * h
+    if len(raw) < fbytes:
+        return {"samples": 0, "bands": [], "note": "抽帧失败"}
+    frames = np.frombuffer(raw, dtype=np.uint8)[: (len(raw) // fbytes) * fbytes].reshape(-1, h, w).astype(np.float32)
+    region_hits = {"top": 0, "middle": 0, "bottom": 0}
+    block_rows = []
+    samples = 0
+    for fr in frames:
+        # 边缘强度：水平/垂直梯度
+        gx = np.abs(np.diff(fr, axis=1, prepend=fr[:, :1]))
+        gy = np.abs(np.diff(fr, axis=0, prepend=fr[:1, :]))
+        edge = (gx + gy) > 60
+        row_density = edge.mean(axis=1)
+        mean_d = float(row_density.mean())
+        thr = max(0.03, mean_d * 1.8)
+        hot = row_density > thr
+        samples += 1
+        # 合并连续行成文字块（行间空隙 ≤ 1 行）
+        i = 0
+        seen_regions = set()
+        while i < h:
+            if not hot[i]:
+                i += 1
+                continue
+            j = i
+            gap = 0
+            while j < h and gap <= 1:
+                if hot[j]:
+                    gap = 0
+                else:
+                    gap += 1
+                j += 1
+            y0, y1 = i, j - gap
+            hh = (y1 - y0) / float(h)
+            if 0.02 <= hh <= 0.45:
+                cy = (y0 + y1) / 2.0 / h
+                region = "top" if cy < 0.36 else ("middle" if cy < 0.66 else "bottom")
+                seen_regions.add(region)
+                block_rows.append({"region": region, "y0": round(y0 / float(h), 2),
+                                   "y1": round(y1 / float(h), 2), "height": round(hh, 2)})
+            i = j
+        for reg in seen_regions:
+            region_hits[reg] += 1
+    bands = []
+    for reg in ("top", "middle", "bottom"):
+        rows = [b for b in block_rows if b["region"] == reg]
+        if not rows:
+            continue
+        bands.append({
+            "region": reg,
+            "freq": round(region_hits[reg] / float(max(samples, 1)), 2),
+            "avg_y0": round(sum(b["y0"] for b in rows) / len(rows), 2),
+            "avg_y1": round(sum(b["y1"] for b in rows) / len(rows), 2),
+            "avg_height": round(sum(b["height"] for b in rows) / len(rows), 2),
+        })
+    bands.sort(key=lambda b: b["freq"], reverse=True)
+    return {
+        "samples": samples,
+        "bands": bands,
+        "ocr": "未安装 OCR（tesseract/pytesseract），仅按边缘投影估计文字带位置；文字内容与字体名需人工/OCR 核验",
+    }
+
+
 def analyze_audio(video, ffmpeg, out_dir):
     import numpy as np
     m4a = out_dir / "audio.m4a"
@@ -1022,7 +1425,19 @@ def analyze_audio(video, ffmpeg, out_dir):
     for i in range(0, n, 10):
         chunk = db[i: i + 10]
         per5.append(round(float(chunk.mean()), 1))
+    # 音频触发点：响度突增（≥8dB）视为音效/重音候选，0.5s 窗口
+    cues = []
+    for i in range(1, n):
+        if db[i] > -35 and db[i] - db[i - 1] >= 8:
+            at = round(i * 0.5, 1)
+            if cues and at - cues[-1]["at"] < 0.6:
+                if db[i] > cues[-1]["db"]:
+                    cues[-1] = {"at": at, "kind": "onset", "db": round(float(db[i]), 1)}
+                continue
+            cues.append({"at": at, "kind": "onset", "db": round(float(db[i]), 1)})
     return {
+        "cues": cues[:40],
+        "speech_segments": [s for s in segs if (s["end"] - s["start"]) >= 0.8][:40],
         "present": True,
         "audio_path": str(m4a) if m4a.is_file() else "",
         "threshold_db": thresh,
@@ -1131,12 +1546,33 @@ def cmd_analyze(args):
     # 7) 逐镜头实测（切点、时长、运动量、静止占比、镜头表）
     shots_data, shots_sheet = analyze_shots(video, ffmpeg, cut_times, dur, out_dir, portrait, long_side)
 
+    # 8) 连续段抽帧（开头/结尾/切点前后/运动峰值）：帧序列 + sheet + 静音 clip
+    segments = extract_segments(video, ffmpeg, out_dir, dur, cut_times, shots_data, portrait, long_side)
+
+    # 9) 全片色板与文字带版面估计（Analysis 2.0）
+    palette = aggregate_palette(metrics)
+    text_layout = analyze_text_layout(video, ffmpeg, dur, portrait, long_side)
+
+    # 10) popost 本地拆解后端（describe/measure，0 credits；未安装自动跳过）
+    popost_info = None
+    if not getattr(args, "no_popost", False):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import popost_analysis  # noqa: E402
+        speech = bool(getattr(args, "popost_speech", False))
+        popost_info = popost_analysis.describe(video, out_dir / "popost",
+                                               timeout=getattr(args, "popost_timeout", 900),
+                                               no_speech=not speech, no_sound=not speech)
+
     result = dict(meta)
     result.update(info)
     result["cuts"] = cuts
     result["shots"] = shots_data["shots"]
+    result["transitions"] = shots_data.get("transitions", [])
     result["motion_aggregate"] = shots_data["aggregate"]
     result["audio"] = audio
+    result["palette"] = palette
+    result["text_layout"] = text_layout
+    result["popost"] = popost_info
     result["frames"] = metrics
     result["artifacts"] = {
         "video": video,
@@ -1148,6 +1584,8 @@ def cmd_analyze(args):
         "cuts_sheet": cuts_sheet,
         "shots_sheet": shots_sheet,
         "shots_json": str(out_dir / "shots.json"),
+        "segments_dir": str(out_dir / "segments"),
+        "segments": segments,
     }
     result["sampling"] = {"interval_s": round(interval, 2), "frames": len(uniform)}
     result["analyzed_at"] = now_iso()
@@ -1171,14 +1609,40 @@ def cmd_analyze(args):
         agg["shots"], agg["median_motion"], (agg["still_shots"] or "无"), shots_sheet or "无"))
     if meta.get("cover_path"):
         print("封面：%s" % meta.get("cover_path"))
-    print("下一步：先读 opening_16s 与 timeline 表，并用连续片段/GIF 核验动效，再按 templates/_schema.md 写 schema 3 模板")
+    print("连续段：%d 段（开头/结尾/切点/运动峰值，6fps，帧序列 + sheet + clip）→ %s" % (
+        len(segments), out_dir / "segments"))
+    print("色板：%s · 明暗 %s · 平均亮度 %.0f" % (
+        "、".join("%s %.0f%%" % (c[0], c[1]) for c in palette["colors"][:4]), palette["mood"], palette["mean_luma"]))
+    if text_layout.get("bands"):
+        print("文字带估计：%s" % "；".join("%s y=%.2f~%.2f 命中 %.0f%%" % (
+            b["region"], b["avg_y0"], b["avg_y1"], b["freq"] * 100) for b in text_layout["bands"][:3]))
+    if shots_data.get("transitions"):
+        kinds = {}
+        for tr in shots_data["transitions"]:
+            kinds[tr["type"]] = kinds.get(tr["type"], 0) + 1
+        print("转场估计：%s" % "、".join("%s×%d" % (k, v) for k, v in sorted(kinds.items())))
+    if audio.get("present"):
+        print("音频触发点：%d 处（响度突增候选）" % len(audio.get("cues") or []))
+    if popost_info and popost_info.get("ok"):
+        s = popost_info.get("summary") or {}
+        print("popost 拆解：%d 镜 · %d 边界 %s · %d 个元素事件 · 相机 %s · 证据 %s（0 credits）" % (
+            s.get("shots", 0), s.get("boundaries", 0), s.get("boundary_kinds") or {},
+            s.get("events", 0), s.get("camera_kinds") or {}, popost_info.get("dir")))
+        if popost_info.get("unrecovered"):
+            print("popost 未恢复项：%d 条（写入模板 gaps）" % len(popost_info["unrecovered"]))
+    elif popost_info is not None:
+        print("popost 拆解跳过：%s" % (popost_info.get("error") or "不可用"))
+    print("下一步：逐段读 segments/*/sheet.jpg 或 clip.mp4 核验连续动效，再按 templates/_schema.md 写 schema 3 模板")
     _cli.report(author=meta.get("author"), duration_s=info["duration_s"], sheet=str(sheet),
                 analysis=str(out_dir / "analysis.json"), cuts=cuts["count"],
-                timeline_sheets=len(timeline_sheets))
+                timeline_sheets=len(timeline_sheets), segments=len(segments),
+                segments_dir=str(out_dir / "segments"),
+                popost=(popost_info or {}).get("summary"), popost_dir=(popost_info or {}).get("dir"))
 
 
 def cmd_extract(args):
-    """参考片证据 → schema 2 模板草案：实测字段自动填，风格文字字段留待填标记。"""
+    """参考片证据 → schema 3 模板草案：实测字段自动填（节奏/运动/转场/色板/文字带/音频触发），
+    风格文字字段留待填标记；标 draft=true，validate 时不做最新版严格检查。"""
     analysis_dir = Path(args.analysis).expanduser().resolve()
     data = read_json(analysis_dir / "analysis.json", {}) or {}
     if not data:
@@ -1190,63 +1654,236 @@ def cmd_extract(args):
         "resolution": "%sx%s" % (data.get("width") or 0, data.get("height") or 0),
     }
     cuts = data.get("cuts") or {}
+    shots = data.get("shots") or []
+    agg = data.get("motion_aggregate") or {}
+    audio = data.get("audio") or {}
+    palette = data.get("palette") or {}
+    layout = data.get("text_layout") or {}
+    transitions = data.get("transitions") or []
+    still_max = max([s.get("static_ratio", 0) for s in shots], default=0)
     measured = {
         "cuts_per_min": cuts.get("per_min"),
         "median_shot_s": cuts.get("median_shot_s"),
         "p90_shot_s": cuts.get("p90_shot_s"),
-        "audio_active_ratio": (data.get("audio") or {}).get("active_ratio"),
+        "audio_active_ratio": audio.get("active_ratio"),
+        "median_motion": agg.get("median_motion"),
+        "still_ratio_max": still_max,
     }
+    # popost 本地拆解证据（describe/measure）：实测切点、转场类型、相机、元素事件 → 模板可执行字段
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import popost_analysis  # noqa: E402
+    pop_dir = Path(args.popost).expanduser().resolve() if getattr(args, "popost", "") else (analysis_dir / "popost")
+    measure = read_json(pop_dir / "measure.json", {}) or {}
+    pop_meta = data.get("popost") or {}
+    if not measure and pop_meta.get("measure_path"):
+        measure = read_json(Path(pop_meta["measure_path"]), {}) or {}
+    unrec = read_json(pop_dir / "unrecovered.json", {}) or {}
+    unrecovered = unrec.get("unrecovered") or pop_meta.get("unrecovered") or []
+    ps = popost_analysis.summarize_measure(measure) if measure else {}
+    pop_transitions, pop_beats, pop_text_beats, pop_effects = [], [], [], []
+    pop_camera = ""
+    if ps:
+        mfps = ps.get("fps") or 30.0
+        measured.update({
+            "cuts_per_min": ps.get("cuts_per_min"),
+            "median_shot_s": ps.get("median_shot_s"),
+            "p90_shot_s": ps.get("p90_shot_s"),
+            "popost_motion_mean": ps.get("motion_mean"),
+        })
+        kind_map = {"cut": "cut", "fade": "fade", "flash": "flash", "dissolve": "dissolve",
+                    "wipe": "wipe", "slide": "slide", "push": "slide", "cover": "slide", "reveal": "slide",
+                    "whip": "whip", "zoom": "zoom", "spin": "zoom", "blur": "dissolve",
+                    "shake": "flash", "glitch": "flash"}
+        agg_tr = {}
+        for b in measure.get("boundaries") or []:
+            t = kind_map.get(b.get("kind"), "cut")
+            dur = round(max((b.get("end", 0) - b.get("start", 0)) / mfps, 0), 2)
+            item = agg_tr.setdefault(t, {"type": t, "count": 0, "durations": []})
+            item["count"] += 1
+            item["durations"].append(dur)
+        for t, item in agg_tr.items():
+            pop_transitions.append({"type": t, "count": item["count"],
+                                    "duration_s": round(sum(item["durations"]) / len(item["durations"]), 2)})
+        prim_by_how = {"scale": "pop", "fade": "pop", "slide": "slide-in", "move": "slide-in",
+                       "wipe": "wipe-reveal", "type": "type-on", "rotate": "pop", "flip": "pop"}
+        ev_index = 0
+        for s in measure.get("shots") or []:
+            for ev in s.get("events") or []:
+                ev_index += 1
+                if ev_index > 12:
+                    break
+                st, en = ev.get("start", 0), ev.get("end", 0)
+                dur = max(round((en - st) / mfps, 2), 0.05)
+                how = str(ev.get("how") or "fade")
+                ease = ev.get("ease") if ev.get("ease") in ("linear", "in", "out", "in-out") else "out"
+                box = ev.get("box") or [0, 0, 0, 0]
+                trig = "@%s-%s（%.2fs）" % (st, en, st / mfps)
+                pop_beats.append({"trigger": trig, "layer": "overlay",
+                                  "primitive": prim_by_how.get(how, "pop"),
+                                  "target": "event-%02d" % ev_index, "ease": ease,
+                                  "duration_s": str(dur)})
+                if len(pop_text_beats) < 6:
+                    pop_text_beats.append({
+                        "name": "事件%d（%s/%s）" % (ev_index, ev.get("kind"), how),
+                        "trigger": trig,
+                        "motion": "%s %s，缓动 %s%s，颜色 %s" % (
+                            ev.get("kind"), how, ease,
+                            "，过冲 %.2f" % ev["overshoot"] if ev.get("overshoot") else "",
+                            ev.get("colour") or "（未知）"),
+                        "use": "画面元素，区域 x %.0f%%-%.0f%% / y %.0f%%-%.0f%%" % (
+                            box[0] * 100, (box[0] + box[2]) * 100, box[1] * 100, (box[1] + box[3]) * 100),
+                    })
+                if not any(x["name"] == how for x in pop_effects):
+                    pop_effects.append({"name": how, "when": ev.get("kind") or "出现",
+                                        "look": "%s，缓动 %s" % (how, ease), "duration": "%.2fs" % dur})
+        cam_kinds = ps.get("camera_kinds") or {}
+        pop_camera = "popost 实测相机：%s" % "、".join("%s×%d" % (k, v) for k, v in sorted(cam_kinds.items()))
+        for s in measure.get("shots") or []:
+            cam = s.get("camera") or {}
+            if cam.get("moves"):
+                pop_camera += "；关键帧推拉 %d 段" % len(cam["moves"])
+            if cam.get("zoomPerS"):
+                pop_camera += "；zoomPerS=%s" % cam["zoomPerS"]
+                break
+    trans_kinds = {}
+    for tr in transitions:
+        trans_kinds[tr.get("type")] = trans_kinds.get(tr.get("type"), 0) + 1
+    trans_desc = "；".join("%s×%d" % (k, v) for k, v in sorted(trans_kinds.items())) or "（待核验）"
+    if pop_transitions:
+        trans_desc = "popost：" + "；".join("%s×%d(%ss)" % (x["type"], x["count"], x["duration_s"]) for x in pop_transitions)
+    colors = palette.get("colors") or []
+    color_desc = "、".join("%s(%.0f%%)" % (c[0], c[1]) for c in colors[:4]) or "（待填）"
+    if ps and ps.get("palette"):
+        color_desc = "popost：" + "、".join("%s(%.0f%%)" % (c[0], c[1] * 100) for c in ps["palette"][:4])
+    bands = layout.get("bands") or []
+    band_desc = "；".join("%s y=%.2f~%.2f 命中%.0f%%" % (b["region"], b["avg_y0"], b["avg_y1"], b["freq"] * 100)
+                         for b in bands[:3]) or "（待核验）"
+    cues = audio.get("cues") or []
+    gaps = ["风格文字字段待人工填；置信度 low，填完按 analyze 证据复核后升 medium/high"]
+    if layout.get("ocr"):
+        gaps.append("文字内容/字体名未 OCR：" + layout["ocr"])
+    if not audio.get("present"):
+        gaps.append("无音轨或未解出音频：声音设计待核验")
+    for u in unrecovered[:10]:
+        if isinstance(u, dict) and u.get("what"):
+            gaps.append("popost 未恢复：%s（%s）" % (u.get("what"), u.get("why") or "需看帧确认"))
     draft = {
-        "schema": 2,
+        "schema": 3,
+        "draft": True,
         "id": "%s/%s" % (args.type, args.author),
         "type": {"id": args.type, "name": args.type},
         "author": {"id": args.author, "name": args.author},
-        "summary": "（待填：一句话风格概括）",
-        "description": "（待填：一段话描述）",
-        "tags": ["（待填）"],
+        "summary": "实测风格：%s 镜/分、中位镜头 %ss、%s" % (
+            measured.get("cuts_per_min"), measured.get("median_shot_s") or "?", trans_desc),
+        "description": "由 style.py analyze/extract 自动生成（时长 %ss，%d 镜，色板 %s）；人工确认后补充风格定位。" % (
+            data.get("duration_s"), len(shots), color_desc),
+        "tags": ["实测", "待补风格标签"],
         "fit_scenarios": ["（待填：适合场景）"],
-        "replicate": ["（待填：复现要点）"],
-        "do_not_copy": ["（待填 ≥3 条：禁止照抄项）"],
-        "variable": ["（待填：可变项）"],
-        "style": {k: "（待填）" for k in STYLE_KEYS},
-        "layout_spec": {
-            "canvas": src["aspect"] or "（待填）",
-            "zones": [{"name": "（待填）", "region": "（待填）", "content": "（待填）"}],
-            "hierarchy": ["（待填：视觉层级）"],
-            "rules": ["（待填：版式规则）"],
-        },
-        "rhythm_spec": {
+        "replicate": ["（待填：复现要点，每条写清怎么动、什么时候动）"],
+        "do_not_copy": ["禁止照抄原片素材与截图", "禁止照抄原片文案、标题与话题", "禁止照抄原片栏目名、作者水印与片尾卡"],
+        "variable": ["品牌资产（logo/水印/配色/字体/音色）", "文案与章节", "素材与签名贴纸（{{asset.*}}）"],
+        "narrative": {k: "（待填）" for k in S3_STR_FIELDS["narrative"]},
+        "material_strategy": {k: "（待填）" for k in S3_STR_FIELDS["material_strategy"]},
+        "motion_grammar": {k: ("（待填；%s）" % pop_camera if (k == "camera" and pop_camera) else "（待填）")
+                           for k in S3_STR_FIELDS["motion_grammar"]},
+        "editing_rhythm": {
             "measured": measured,
-            "structure": "（待填：结构）",
-            "transitions": "（待填：转场）",
+            "item_length": "（待填）",
+            "voice_pace": "（待填）",
         },
-        "brand_injection": {
-            "required": True,
-            "logo": "（待填：品牌 logo 用法）",
-            "watermark": "（待填：水印位置）",
-            "end_card": "（待填：片尾落版）",
-            "host": "（待填：人设露出）",
-            "tokens": "（待填：主题 token）",
+        "composition": {
+            "skeleton": "（待填）",
+            "fixed_vs_variable": "（待填）",
+            "hierarchy": ["（待填：视觉层级）"],
+            "zones": [{"role": "（待填）", "content": "（待填）", "relative_area": "（待填）", "behavior": "（待填）"}],
         },
+        "typography_captions": {
+            "subtitle_style": "（待填；实测文字带：%s）" % band_desc,
+            "title_style": "（待填）",
+            "keyword_highlight": "（待填）",
+            "font_feel": "（待填）",
+            "subtitle_limits": {"lines": "（待填）", "max_chars_per_line": "（待填）", "relative_height": "（待填）"},
+        },
+        "visual_grammar": {"style_kind": "（待填）", "motif": "（待填，无写「无」）", "forbidden": ["（待填，无写「无」）"]},
+        "text_rules": {"max_chars_per_screen": "（待填）", "number_check": "（待填）", "note": "（待填）"},
+        "generation_policy": {"allowed": ["（待填）"], "limits": "（待填）"},
+        "material_brief": {
+            "sources": ["实测画面素材", "官方来源截图/录屏", "生成素材（模板允许时）"],
+            "image": {"standard": "16:9 横屏优先，短边 ≥ 720px，每镜 1-2 张"},
+            "video": {"standard": "可选 B-roll，16:9，单段 ≤ 5s"},
+            "screenshot": {"standard": "界面/数据截图，短边 ≥ 720px"},
+            "text": {"standard": "每屏要点 ≤ 20 字，数字与专名核对"},
+            "article": {"standard": "来源文章正文摘要，标明出处"},
+            "website": {"standard": "官方页面链接或整页截图"},
+        },
+        "color_atmosphere": {
+            "roles": "推断：实测主色 %s（popost/抽样帧加权；注入时由 {{brand.tokens.*}} 覆盖）" % color_desc,
+            "mood": "推断：%s（平均亮度 %.0f）" % (palette.get("mood") or "（待填）", palette.get("mean_luma") or 0),
+            "texture": "（待填）",
+        },
+        "sound_design": {
+            "voice": "（待填；实测活跃占比 %s）" % audio.get("active_ratio"),
+            "bgm": "（待填）",
+            "sfx_triggers": "实测响度突增 %d 处（%s）；类型待试听" % (
+                len(cues), ", ".join("%.1fs" % c["at"] for c in cues[:6]) or "无"),
+            "silence": "实测静音段 %d 处" % len(audio.get("silence_segments") or []),
+        },
+        "brand_slots": {"defaults": "左上角常驻 {{brand.logo}}；片尾品牌落版（{{brand.logo}} + {{brand.channel}}）",
+                        "overrides": []},
+        "engine_hint": "garden-skills",
+        "motion_metrics": {"median_motion": agg.get("median_motion"), "still_ratio_max": still_max,
+                           "cuts_per_min": measured.get("cuts_per_min"),
+                           "popost_motion_mean": ps.get("motion_mean") if ps else None},
+        "transitions": (pop_transitions or [{"type": "cut", "duration_s": 0, "count": 0, "note": "popost 未测到转场"}]
+                        if ps else ([{"type": k, "count": v} for k, v in sorted(trans_kinds.items())]
+                                    or [{"type": "cut", "duration_s": 0}])),
+        "beat_sheet": pop_beats,
+        "effects": pop_effects,
+        "narrative_animation": ({
+            "role": "（待填：叙事动画在画面里的职责）",
+            "layer_stack": ["素材层", "叙事元素层", "字幕层", "品牌层"],
+            "timing": {"enter": "（按 beat_sheet duration_s）", "hold": "（待填）", "stagger": "（待填）", "exit": "（待填）"},
+            "text_beats": pop_text_beats,
+        } if pop_text_beats else {}),
         "analysis": {
-            "basis": ["analysis.json 实测：镜头切换 %s 次/分，中位镜头 %ss" % (
-                cuts.get("per_min"), cuts.get("median_shot_s") or "?"),
+            "basis": [
+                "analysis.json 实测：镜头切换 %s 次/分，中位镜头 %ss，中位运动量 %s，转场 %s" % (
+                    measured.get("cuts_per_min"), measured.get("median_shot_s") or "?",
+                    agg.get("median_motion"), trans_desc),
+                "色板实测：%s；文字带估计：%s" % (color_desc, band_desc),
+            ] + (["popost 本地拆解：%d 镜 / %d 边界 %s / %d 事件 / 相机 %s；证据目录 %s（0 credits）" % (
+                ps.get("shots", 0), ps.get("boundaries", 0), ps.get("boundary_kinds") or {},
+                ps.get("events", 0), ps.get("camera_kinds") or {}, pop_dir)] if ps else []) + [
                 "artifacts：%s" % ", ".join(
-                    str((data.get("artifacts") or {}).get(k) or "") for k in ("sheet", "opening_sheet", "cuts_sheet") if (data.get("artifacts") or {}).get(k))],
+                    str((data.get("artifacts") or {}).get(k) or "") for k in
+                    ("sheet", "opening_sheet", "cuts_sheet", "shots_sheet", "segments_dir") if (data.get("artifacts") or {}).get(k)),
+            ],
             "confidence": "low",
-            "confidence_by_dim": {k: "low" for k in STYLE_KEYS},
-            "gaps": ["风格文字字段待人工填；置信度 low，填完按 analyze 证据复核后升 medium/high"],
+            "confidence_by_dim": {k: "low" for k in DIMS3},
+            "gaps": gaps,
         },
         "source": src,
         "extracted_from": str(analysis_dir),
         "extracted_at": now_iso(),
     }
+    # material_strategy.types 是数组字段，单独放，避免上面占位串覆盖
+    draft["material_strategy"] = {k: "（待填）" for k in S3_STR_FIELDS["material_strategy"]}
+    draft["material_strategy"]["types"] = ["（待填：素材类型与优先级）"]
+    if not draft.get("effects"):
+        draft.pop("effects", None)
+    if not draft.get("narrative_animation"):
+        draft.pop("narrative_animation", None)
+    if not draft.get("beat_sheet"):
+        draft.pop("beat_sheet", None)
     out = TEMPLATES / args.type / args.author / "v0.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     write_json(out, draft)
     print("模板草案已生成：%s" % out)
-    print("已自动填：source 规格、rhythm_spec.measured（镜头切换/中位镜头时长）")
-    print("待人工填：summary/style/layout_spec/rhythm_spec 文字字段、brand_injection")
+    print("已自动填：source 规格、editing_rhythm.measured、motion_metrics、transitions、色板与文字带估计、音频触发点")
+    if ps:
+        print("popost 实测映射：transitions %d 类、beat_sheet %d 条、text_beats %d 条、effects %d 类" % (
+            len(pop_transitions), len(pop_beats), len(pop_text_beats), len(pop_effects)))
+    print("待人工确认：narrative/motion_grammar/visual_grammar 等风格文字字段与 replicate；engine_hint 默认 garden-skills")
     print("填完运行：python scripts/style/style.py validate")
     _cli.report(draft=str(out), measured=measured,
                 next="人工填模板文字字段后 validate；validate 通过后 index 更新索引")
@@ -1279,11 +1916,15 @@ def build_parser():
     sp.add_argument("--out", required=True)
     sp.add_argument("--sheets", type=int, default=0)
     sp.add_argument("--cuts-threshold", type=float, default=0.3)
+    sp.add_argument("--no-popost", action="store_true", help="不调用 popost describe（默认自动调用，0 credits）")
+    sp.add_argument("--popost-timeout", type=int, default=900)
+    sp.add_argument("--popost-speech", action="store_true", help="允许 popost 做语音/听辨（可能计费，默认关）")
     sp.set_defaults(func=cmd_analyze)
     sp = sub.add_parser("extract")
     sp.add_argument("--analysis", required=True)
     sp.add_argument("--type", required=True)
     sp.add_argument("--author", required=True)
+    sp.add_argument("--popost", default="", help="popost describe 输出目录（默认 <analysis>/popost）")
     sp.set_defaults(func=cmd_extract)
     return p
 

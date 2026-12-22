@@ -31,12 +31,12 @@ def list_engines():
 
 
 def default_engine():
-    return load_registry().get("default", "remotion-sticker")
+    return load_registry().get("default", "garden-skills")
 
 
 def default_install():
     """开箱默认安装的引擎（除内置外）：registry.json 的 default_install。"""
-    return load_registry().get("default_install", ["remotion-sticker"])
+    return load_registry().get("default_install", ["garden-skills"])
 
 
 def get_engine(engine_id):

@@ -57,6 +57,12 @@ class FrameworkTest(unittest.TestCase):
         (brand / "presenter.png").write_bytes(b"\x89PNG\r\n\x1a\n")
         (brand / "avatar" / "image.png").write_bytes(b"\x89PNG\r\n\x1a\n")
         (brand / "chibi" / "01.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        (brand / "logo_on_light.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        (brand / "logo_on_dark.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        (brand / "ref.wav").write_bytes(b"\x00" * 2048)
+        vj = json.loads((brand / "voice.json").read_text(encoding="utf-8"))
+        vj["ref"] = "ref.wav"
+        (brand / "voice.json").write_text(json.dumps(vj, ensure_ascii=False), encoding="utf-8")
         code, data, out = run_cli("scripts/brand/check_brand.py", "--brand", str(brand), "--freeze", env=self.env)
         self.assertEqual(code, 0, out)
         self.assertTrue(data.get("frozen"))
@@ -65,13 +71,16 @@ class FrameworkTest(unittest.TestCase):
                                   "--brand", "kivi", env=self.env)
         self.assertEqual(code, 0, out)
 
+        (wd / "assets").mkdir(exist_ok=True)
+        (wd / "assets" / "title.png").write_bytes(b"\x89PNG\r\n\x1a\n")
         sb = {
             "version": 1,
             "meta": {"title": "测试", "aspect": "16:9", "fps": 30},
             "style": {"pack": "cream-mint"},
             "chapters": [{"id": "00", "name": "开场", "startKey": "大家好"}],
             "scenes": [
-                {"id": "s01", "chapter": "00", "type": "title", "atKey": "零成本", "content": {"text": "零成本"}},
+                {"id": "s01", "chapter": "00", "type": "title", "atKey": "零成本",
+                 "content": {"text": "零成本", "image": "assets/title.png"}},
                 {"id": "s02", "chapter": "00", "type": "presenter", "atKey": "我们下次见", "content": {}},
             ],
             "captions": {"source": "avatar/words_final.json", "keywords": []},

@@ -1,0 +1,31 @@
+{
+  "engine": "popost",
+  "kind": "render",
+  "format": "HTML/CSS scenes（video.json + scenes/*.html），由 popost CLI 渲染",
+  "primitives": {
+    "pop": {"support": "native", "impl": "CSS transform/opacity keyframes 或 WAAPI，逐元素控制起止与缓动"},
+    "sticker-pop": {"support": "native", "impl": "贴纸元素 scale 回弹 + 轻微旋转（CSS keyframes）"},
+    "slam": {"support": "native", "impl": "标题/便签 translateY+scale 砸入落定"},
+    "slide-in": {"support": "native", "impl": "translateX 滑入"},
+    "highlight-box": {"support": "native", "impl": "荧光笔条 width/scaleX 从左向右生长"},
+    "draw-path": {"support": "native", "impl": "SVG path stroke-dashoffset 绘制"},
+    "count-up": {"support": "native", "impl": "数字滚动（JS/CSS 变量或逐帧文本）"},
+    "kenburns": {"support": "native", "impl": "素材层 scale/translate 缓慢推拉"},
+    "punch-in": {"support": "native", "impl": "场景/素材层短促放大"},
+    "flash-cut": {"support": "native", "impl": "白场闪切 1 帧"},
+    "pulse": {"support": "native", "impl": "按钮/标签循环放大缩小"},
+    "fade": {"support": "native", "impl": "opacity 过渡"}
+  },
+  "media": {
+    "image": "native",
+    "video": "native",
+    "svg": "native",
+    "html_layout": "native",
+    "typography": "native（真实字体排版、flex/grid、阴影、描边、旋转）",
+    "stickers": "native（透明 PNG 图层）"
+  },
+  "notes": [
+    "贴纸信息图/便签排版/多图层文字动画等 HTML/CSS 友好风格优先用 popost，不要退回 fframes 的单底图+SVG 文字。",
+    "素材应是原始件（方格纸底、透明贴纸、截图、口播图、短剧），版式与文字在 HTML/CSS 里合成，不要用整张预烘焙信息图 PNG 充数。"
+  ]
+}

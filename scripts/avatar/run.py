@@ -219,6 +219,12 @@ def main():
         else:
             gen_runninghub(image, wd / "out" / "merged.wav", clip, prompt)
     final = wd / "avatar" / "final_avatar.mp4"
+    from _util import media_seconds
+    clip_s = media_seconds(str(clip)) or 0.0
+    voice_s = media_seconds(str(wd / "out" / "merged.wav")) or 0.0
+    if clip_s and voice_s and abs(clip_s - voice_s) > 0.5:
+        _cli.fail(_cli.ERROR, "数字人时长 %.2fs 与配音 %.2fs 不一致（差 %.2fs）：请整条重生成，禁止短片段循环"
+                  % (clip_s, voice_s, abs(clip_s - voice_s)))
     shutil.copyfile(clip, final)
     (wd / "avatar" / "voice_final.wav").write_bytes((wd / "out" / "merged.wav").read_bytes())
     (wd / "avatar" / "words_final.json").write_text(

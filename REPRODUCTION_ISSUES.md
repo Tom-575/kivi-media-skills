@@ -116,8 +116,8 @@
 4. **时长门禁**：`check_copy.py --target-seconds` 与 `voice` 阶段音频门禁按 ±8% 检查；30s 目标超时提前阻断。
 5. **品牌预检**：检查 logo_on_light/dark、watermark、voice ref 文件、theme fonts；`pack` 前自动运行。
 6. **音频 QA**：新增 `scripts/design/audio_gate.py`，检查时长、mean/max dB、削波、≥3s 静音段，并输出人工试听节点；`qc` 自动运行并写 `qc/audio_report.json`。
-7. **运动视觉规则**：`motion_gate.py` 增加最大平坦色块占比检测（疑似大面积卡块/持续遮罩），阈值默认 72%，超限失败。
-8. **v3 schema 校验**：`style.py validate` 校验 `cover`、`narrative_animation`、`effects`，禁止 effects 中出现持续扫描/遮罩/暗角/纸纹；`templates/_schema.md` 已补字段说明。
+7. **运动门禁（已清理）**：`motion_gate.py` 只查 moving 占比与最长静帧；已删除“最大平坦色块 72%”代理检查（像素平坦块会把正常的大色块信息图/片尾误判成卡块，不能代表是否遮挡素材）。
+8. **v3 schema 校验**：`style.py validate` 校验 `cover`、`narrative_animation`、`effects` 与 `asset_manifest` 结构；风格禁忌写在模板 `visual_grammar.forbidden`，不再用通用禁词表拦截。
 9. **平台 preset**：新增 `packs/platform-presets.json`（douyin-vertical、generic-horizontal），定义画幅、安全区、字幕行数/字数、封面标题字数。
 10. **run_manifest**：`qc` 自动生成 `run_manifest.json`，记录模板/引擎、输入哈希、素材清单、输出哈希、QA 报告与阶段状态。
 11. **Agent-Reach 迁移修正**：修复 venv editable `.pth`、`reach-auth.json` 绝对路径、`state.json` opencli prefix、工具 PATH；重新完整复制 npm-global。实测 opencli 2.0.3 可启动；bilibili whoami 当前 upstream_broken（退出码 69），联网登录态验收待后续排查。

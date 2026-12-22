@@ -8,3 +8,7 @@ test-artifacts/
 
 # project-local agent-reach runtime (contains login state)
 vendor/agent-reach/
+
+# local binaries / runtime caches
+ffmpeg.exe
+.popost/

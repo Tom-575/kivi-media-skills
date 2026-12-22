@@ -1,0 +1,612 @@
+{
+  "schema": 3,
+  "id": "ai-tool-podcast/ai-laox",
+  "type": {
+    "id": "ai-tool-podcast",
+    "name": "AI 工具播客式教程"
+  },
+  "author": {
+    "id": "ai-laox",
+    "name": "AI-老X",
+    "platform": "bilibili",
+    "followers": ""
+  },
+  "source": {
+    "url": "https://www.bilibili.com/video/BV1Z1HD6FEfH/",
+    "title": "重磅开源，口播一条龙skills，再也不用自己录视频啦，现在人人都可以是自媒体大佬",
+    "published": "2026-10-08",
+    "duration_s": 253.6,
+    "aspect": "16:9",
+    "resolution": "1920x1080",
+    "chapters": 9
+  },
+  "analysis": {
+    "basis": [
+      "style.py analyze 实测：253.6s · 1920x1080 · 24fps · 16:9 · 音轨有 · 帧差切点 0 次（连续动画画布，非硬切）",
+      "popost 本地拆解（0 credits，证据 test-artifacts/harvest/style-extract-bili-BV1Z1HD6FEfH/analysis/popost）：21 镜 / 20 边界（wipe×9、fade×6、dissolve×3、whip×2）/ 58 个元素事件 / 相机 move×1、static×1、unknown×19 / 5 次/分 / 镜头时长 1.0–92.4s，均值 12.1s；58 事件集中在 #12（64.38–156.75s，23 事件）与 #13（156.75–189.75s，22 事件）两段信息图长镜",
+      "shots.json 实测：整片 1 镜（画面持续微动），中位运动量 0.0109 · 帧间中位运动 0.0029 · 静止占比 0.39 · 平均亮度 0.68",
+      "色板实测（popost）：#edece3 / #edece2 / #edece2（暖白点阵底，单色占镜 73–79%）+ #c0f43a（荧光绿高亮，单镜占 76%）+ #181a16（黑底胶囊/深色情景）",
+      "音频实测：活跃占比 99% · 人声中位 -14.4dB · p95 -11.6dB · max -10.5dB · 静音段 0 处；popost 测得稳定节拍约 130 BPM（BGM 存在）",
+      "目视审计（10 张抽帧 + opening_16s 连续帧 + shots/12-frames）：0–12.5s 全屏真人口播开场 → 13.1s 起切到暖白点阵画布 + 右侧 LIVE 圆角小窗常驻 + 底部 9 章进度条 + 底部黑底胶囊字幕（关键词荧光绿）→ 中段用贴纸标签/黑底荧光绿大字/圆角 mockup 窗口/手绘小人演示步骤 → 结尾回全屏真人号召",
+      "章节条目视：00 开场 / 01 口播图 / 02 声音 / 03 文案 / 04 发给 Claude / 05 并发 / 06 环境 / 07 费用 / 08 收尾（9 章，当前章下方高亮进度线）",
+      "取证目录：test-artifacts/harvest/style-extract-bili-BV1Z1HD6FEfH"
+    ],
+    "confidence_by_dim": {
+      "narrative": "high",
+      "material_strategy": "high",
+      "motion_grammar": "medium",
+      "editing_rhythm": "high",
+      "composition": "high",
+      "typography_captions": "high",
+      "color_atmosphere": "high",
+      "sound_design": "medium",
+      "brand_slots": "high",
+      "evidence": "high"
+    },
+    "gaps": [
+      "动效精确时长基于 popost 事件窗口与抽帧推断，未逐帧核验全部 58 个事件",
+      "人声音色、BGM 曲风与音效触发点未试听，只记录实测响度、节拍与静音段",
+      "字幕每行字数与字号按 1080p 抽帧估算，未精确测量",
+      "popost 未恢复项 54 条：转场边界拟合度低（多为画布内元素过渡而非整屏转场），以帧证据为准",
+      "章节条 9 章文案按目视识别，未做 OCR 校验",
+      "配色为 popost 采样值，模板不写具体 hex，落地时用 {{brand.tokens.*}} 注入"
+    ]
+  },
+  "summary": "AI 工具教程播客：全屏真人口播开场 + 暖白点阵画布上的贴纸信息图/界面 mockup 演示 + 右侧 LIVE 真人小窗常驻 + 底部 9 章进度条与黑底荧光绿关键词字幕；中速（约 4.7 次/分转场、中位镜头 4.6s），靠标签弹出、卡片滑入、数字滚动与窗口逐层搭建推进信息。",
+  "description": "16:9 横屏 1920x1080。三段骨架：①全屏真人口播开场（约 0–13s，固定机位、关键词字幕）②暖白点阵画布信息图（全片主体）：左上章节贴纸标题、黑底荧光绿大字、白色/荧光绿贴纸标签、圆角浏览器/聊天/列表 mockup 窗口、手绘小人贴纸与箭头，右侧常驻 LIVE 圆角真人小窗，底部 9 章进度条随讲述推进，底部居中黑底胶囊字幕关键词荧光绿 ③深色情景插画段作节奏点。转场以画布内元素滑入/弹出/擦除为主，整屏边界 wipe/fade/dissolve/whip；中速 4.7 次/分，中位镜头 4.6s，P90 27.5s；音频活跃 99%，人声中位 -14.4dB，BGM 约 130 BPM。",
+  "tags": [
+    "横屏",
+    "播客式教程",
+    "真人小窗",
+    "LIVE画中画",
+    "章节进度条",
+    "点阵纸画布",
+    "贴纸信息图",
+    "界面mockup",
+    "荧光绿高亮",
+    "黑底胶囊字幕",
+    "中速"
+  ],
+  "fit_scenarios": [
+    "AI 工具/技能教程",
+    "产品功能演示",
+    "工作流步骤讲解",
+    "热点事件快评播客"
+  ],
+  "narrative": {
+    "structure": "全屏真人开场抛结论 → 切画布信息图，按编号章节逐章推进（章首贴纸标题 → 核心概念大字/标签 → 界面 mockup 或流程示意 → 小结论）→ 结尾回全屏真人号召收束",
+    "hook": "0–5 秒全屏真人对着镜头打招呼并抛出本集主题关键词（字幕胶囊同步、关键词荧光绿）",
+    "item_pattern": "每章 = 左上贴纸标题（或黑底大字）→ 1–2 个贴纸标签/要点 → 1 个圆角 mockup 窗口或流程示意逐层搭建 → 右侧 LIVE 小窗持续口播 → 章节条进度推进",
+    "ending": "全屏真人近景 + 贴纸标签（行动号召）+ 手绘箭头/贴纸小人 → 字幕收束",
+    "presence": "真人全程在场：开场与结尾全屏出镜（约 13s + 8s），中段为右侧圆角 LIVE 小窗常驻（宽约画幅 1/4、高约画幅 1/3），小窗带白边与绿色 LIVE 点"
+  },
+  "material_strategy": {
+    "types": [
+      "真人口播（全屏开场/结尾 + 右侧 LIVE 小窗）",
+      "暖白点阵画布贴纸信息图（贴纸标题、标签、大字、手绘小人、箭头）",
+      "圆角界面 mockup 窗口（聊天框、列表、浏览器、进度条）",
+      "深色情景插画段（节奏点）",
+      "数字/关键词大字强调"
+    ],
+    "moving_ratio": "画布主体为静图/矢量信息图，但每个镜头都有元素在动：popost 实测 18/21 镜全程有运动，58 个元素事件（弹出/滑入/缩放/擦除/淡入）；真人小窗持续口播微动",
+    "static_to_motion": "静图靠元素逐层入场补动：贴纸标题 pop、标签 stagger 弹出、mockup 窗口 slide-in/wipe-reveal、数字 count-up、关键词 highlight-box、箭头 draw-path、小窗口播持续",
+    "material_to_voice": "一句口播触发一个元素或一次替换；章节切换跟口播章节点走；关键词与数字出现时同步高亮/滚动；真人小窗与字幕始终跟随口播",
+    "crop_mode": "全屏画布铺满；真人中段为右侧圆角画中画小窗，不遮挡主信息区与底部字幕"
+  },
+  "motion_grammar": {
+    "camera": "画布固定机位（仅 1 镜检测到轻微 pull 1.0%/s）；真人小窗固定；深色情景段可有轻微推近",
+    "text_motion": "贴纸标题 pop 弹入（轻微过冲）；标签 stagger 弹出；黑底大字 scale 弹入；关键词 highlight-box 从左到右扫过；数字 count-up 停在准确值",
+    "graphic_motion": "mockup 窗口 slide-in / wipe-reveal 逐层搭建；贴纸小人与图标 sticker-pop；手绘箭头 draw-path；进度条/步骤条逐格填充；元素退场用 slide/fade",
+    "transitions": "整屏边界 wipe / fade / dissolve / whip（popost：wipe×9、fade×6、dissolve×3、whip×2）；画布内场景切换靠元素滑入滑出完成",
+    "sync": "口播关键词 → 标签弹出/高亮；数字专名 → count-up 大字；步骤讲解 → mockup 元素逐层出现；章节切换 → 底部章节条高亮推进",
+    "density": "中速：4.7 次/分边界、中位镜头 4.62s、P90 27.46s、最长 92.4s 信息图长镜；元素事件密度约 58 个/253s",
+    "signature_move": "暖白点阵画布上逐层搭建的贴纸信息图 + 黑底荧光绿关键词胶囊字幕 + 右侧 LIVE 真人小窗 + 底部编号章节进度条"
+  },
+  "editing_rhythm": {
+    "measured": {
+      "duration_s": 253.6,
+      "cuts_count": 20,
+      "cuts_per_min": 4.7,
+      "median_shot_s": 4.62,
+      "p90_shot_s": 27.46,
+      "shots": 21,
+      "max_shot_s": 92.4,
+      "min_shot_s": 1.0,
+      "audio_active_ratio": 0.99,
+      "audio_median_active_db": -14.4,
+      "audio_p95_db": -11.6,
+      "audio_max_db": -10.5,
+      "silence_segments": 0,
+      "median_motion": 0.0109,
+      "median_frame_motion": 0.0029,
+      "still_ratio_max": 0.39,
+      "popost_motion_mean": 2.4675,
+      "bgm_bpm": 130.1
+    },
+    "item_length": "每章 15–40s，章内 2–5 个信息图小步；全片 9 章约 4 分 14 秒；1 分钟成片压到 4–5 章、每章 2–3 小步",
+    "voice_pace": "女声高能量口播，中速偏快，几乎无停顿（活跃 99%，静音 0 处）"
+  },
+  "composition": {
+    "skeleton": "三段骨架：全屏真人（开场/结尾）/ 暖白点阵画布 + 右侧 LIVE 小窗 + 底部章节条（中段主体）/ 深色情景插画（节奏点）",
+    "hierarchy": [
+      "第一视觉：画布主信息图/大字/界面 mockup（左侧至中部）",
+      "第二视觉：贴纸标题与标签、手绘小人、箭头",
+      "第三视觉：右侧 LIVE 真人小窗",
+      "第四视觉：底部居中黑底胶囊字幕",
+      "第五视觉：底部章节进度条 + 左上章节名 + 右上计时 + 品牌位"
+    ],
+    "zones": [
+      {
+        "role": "主信息区",
+        "content": "贴纸标题、黑底大字、标签、圆角 mockup 窗口、手绘小人/箭头",
+        "relative_area": "画幅左侧至中部约 x 3%–74%，y 8%–78%",
+        "behavior": "逐层入场，随口播推进；整章切换时整体滑出/擦除"
+      },
+      {
+        "role": "真人小窗",
+        "content": "品牌主持人/数字人 LIVE 圆角小窗（白边 + 绿色 LIVE 点）",
+        "relative_area": "右侧约 x 76%–98%，y 42%–80%",
+        "behavior": "中段常驻，持续口播微动；不遮挡主信息区"
+      },
+      {
+        "role": "字幕带",
+        "content": "底部居中黑底胶囊单行字幕，关键词荧光绿",
+        "relative_area": "底部约 y 80%–87%，宽随文本自适应",
+        "behavior": "逐句替换，跟口播；不被其他元素遮挡"
+      },
+      {
+        "role": "章节进度条",
+        "content": "底部横向章节编号列表 + 当前章进度线",
+        "relative_area": "底部约 y 91%–97%，通栏",
+        "behavior": "常驻；当前章高亮加粗、进度线随时间填充"
+      },
+      {
+        "role": "角标区",
+        "content": "左上品牌徽标 + 当前章节名；右上 REC 计时（可选）",
+        "relative_area": "顶部约 y 3%–10%，左右两端",
+        "behavior": "常驻，章节名随章切换"
+      }
+    ],
+    "fixed_vs_variable": "固定：暖白点阵底、右侧 LIVE 小窗位、底部字幕胶囊与章节条、左上角标；可变：章节数量与命名、贴纸标题/标签/大字、mockup 内容、贴纸小人与配色 token"
+  },
+  "typography_captions": {
+    "subtitle_style": "底部居中黑底圆角胶囊，白色粗体单行字幕，关键词荧光绿；无额外描边，胶囊随文本宽度自适应",
+    "subtitle_limits": {
+      "lines": "单行",
+      "max_chars_per_line": "约 14–22 字（目视估算）",
+      "relative_height": "底部约 6%–8% 高（胶囊 y 80%–87%）"
+    },
+    "title_style": "白色圆角贴纸标题（黑描边 + 硬投影，轻微旋转）或黑底荧光绿大字；章节名在左上角标处",
+    "keyword_highlight": "字幕与标签内关键词用荧光绿高亮；黑底大字整词荧光绿；重要数字用超大字 + count-up",
+    "font_feel": "粗黑体无衬线，圆润网感，标题/标签加粗，字幕白字黑底高对比"
+  },
+  "visual_grammar": {
+    "style_kind": "暖白点阵纸上的贴纸信息图 + 圆角界面 mockup + 真人画中画播客",
+    "motif": "贯穿物：细点阵纸底与淡几何涂鸦、白/荧光绿贴纸标签、黑底荧光绿大字、圆角窗口、手绘 Q 版小人、手绘箭头、荧光绿高亮",
+    "forbidden": [
+      "不用大面积渐变、3D 包装或玻璃拟态",
+      "不做无素材/无元素的纯文字静态字卡",
+      "动画不遮挡底部字幕带与章节条",
+      "禁止持续扫描条、暗角、常驻漂浮装饰动画",
+      "禁止大面积纯色/半透明卡片底板遮挡素材内容",
+      "不复制原片品牌标识、主持人肖像与账号名",
+      "不用原片具体配色字面值（统一走品牌 token）"
+    ]
+  },
+  "text_rules": {
+    "max_chars_per_screen": "底部字幕单行 ≤ 20 字；贴纸标签 ≤ 12 字；黑底大字 ≤ 8 字；mockup 内文字 ≤ 24 字",
+    "number_check": "上屏数字、专名、引语必须能在口播或公开来源中核对；不伪造官方截图与数据",
+    "note": "字幕与口播逐句一致；关键词高亮只标 1–2 个；章节名与底部章节条一致"
+  },
+  "generation_policy": {
+    "allowed": [
+      "品牌包真人/数字人口播视频（全屏与小窗）",
+      "HTML/CSS/Canvas 程序化贴纸信息图与界面 mockup",
+      "本地生图贴纸/插画/Q 版小人（透明 PNG）",
+      "公开报道与官方信息作为文字依据（需要截图时标注来源）"
+    ],
+    "limits": "生成素材用于示意与氛围，不伪造官方文件/数据/截图；不生成原片主持人肖像与品牌标识；真人画面只来自品牌包",
+    "note": "本模板 engine_hint 为 garden-skills，画面由 HTML/CSS/Canvas 合成，文字不烘焙进图片"
+  },
+  "material_brief": {
+    "sources": [
+      "品牌包真人/数字人口播",
+      "程序化贴纸信息图与界面 mockup",
+      "本地生图贴纸/插画/Q 版小人",
+      "权威报道与官方公开信息（文字依据）"
+    ],
+    "image": {
+      "standard": "16:9 横屏 1920x1080 信息图底 + 512x512 透明 PNG 贴纸；每片 3–6 张/套",
+      "content": "贴纸标签、手绘小人、图标、mockup 装饰",
+      "avoid": "原片贴纸、原片界面截图、带水印素材"
+    },
+    "video": {
+      "standard": "16:9 横屏 ≥720p；真人数字人分段 3–12s，开场/结尾全屏 + 中段小窗素材",
+      "content": "品牌主持人口播（开场/串场/结尾）",
+      "avoid": "原片主持人肖像与声音"
+    },
+    "screenshot": {
+      "standard": "16:9 横屏短边 ≥720px；仅在需要证据时每章 0–1 张",
+      "content": "公开报道/官方公告截图（带来源标注）",
+      "avoid": "登录墙、带水印、来源不明截图"
+    },
+    "text": {
+      "standard": "60s 成片口播约 230–280 字 + 每章 2–4 个关键词/数字，回原文核对",
+      "content": "主题核心事实、数字、引语",
+      "avoid": "照抄原片文案与标题"
+    },
+    "article": {
+      "standard": "每章 1 篇权威报道/官方来源优先",
+      "content": "官方访谈、主流媒体、研究机构报告",
+      "avoid": "标题党与无来源转载"
+    },
+    "website": {
+      "standard": "每片 1 个主来源 URL 链",
+      "content": "官方博客、权威媒体页",
+      "avoid": "登录墙页面"
+    }
+  },
+  "color_atmosphere": {
+    "roles": "暖白点阵底 + 深墨文字；荧光绿做关键词/强调；黑底胶囊与黑底大字做高对比；深色情景段用夜色/暖灯；配色走 {{brand.tokens.*}}",
+    "mood": "明亮、轻松、高效教程感；深色情景段做节奏反差",
+    "texture": "细点阵纸 + 淡几何涂鸦（三角/圆/加号）"
+  },
+  "sound_design": {
+    "voice": "女声高能量口播，中速偏快（实测活跃 99%、中位 -14.4dB；音色未试听，推断为活泼清晰的女声）",
+    "bgm": "全程轻快电子/播客 BGM，约 130 BPM，音量低于人声（推断：实测节拍存在）",
+    "sfx_triggers": "贴纸弹出/标签出现配 pop，窗口滑入配 whoosh，数字滚动配 tick（推断）",
+    "silence": "无静音段（实测 0 处）；句间只留极短气口"
+  },
+  "brand_slots": {
+    "defaults": "左上角 {{brand.logo}} + 右上角 {{brand.watermark}}；片尾 2 秒 {{brand.logo}} 落版",
+    "overrides": [
+      "左上角品牌徽标 + 当前章节名：徽标用 {{brand.logo}}，栏目名用 {{brand.channel}}",
+      "右侧 LIVE 小窗与全屏开场/结尾用 {{brand.presenter}} 或品牌数字人口播",
+      "贴纸小人与贴纸插画用 {{brand.chibi}}，配色与字体走 {{brand.tokens}} / {{brand.fonts}}"
+    ]
+  },
+  "replicate": [
+    "0–5 秒全屏真人对着镜头打招呼并抛出主题关键词，底部黑底胶囊字幕同步、关键词荧光绿",
+    "约 13 秒处 wipe/fade 切到暖白点阵画布，同时右侧 LIVE 圆角小窗滑入并常驻，底部章节进度条出现",
+    "每章开头左上/中上位置弹出一枚白色贴纸标题（轻微旋转 + 硬投影），同步切换左上章节名并推进底部章节条高亮",
+    "核心概念用黑底荧光绿大字 scale 弹入；配套 2–4 枚白色/荧光绿标签 stagger 弹出并带勾选",
+    "用圆角 mockup 窗口（聊天框/列表/浏览器/进度条）逐层搭建讲解步骤：窗口 slide-in/wipe-reveal，内部条目 stagger 出现",
+    "数字与关键结论用 count-up 大字停在准确值，关键词用 highlight-box 从左到右扫过",
+    "贴纸小人 sticker-pop 出场并用 draw-path 手绘箭头指向要点，深色情景插画段作节奏点",
+    "画布内元素按口播逐层滑入/弹出，整章切换用 wipe/fade/dissolve/whip（约 4.7 次/分）",
+    "底部黑底胶囊字幕逐句替换，关键词荧光绿，单行 ≤20 字，不遮挡章节条",
+    "结尾回全屏真人近景 + 贴纸标签行动号召，字幕收束后落版品牌"
+  ],
+  "variable": [
+    "章节数量与章节名",
+    "贴纸标题/标签/大字文案",
+    "mockup 窗口类型与内部条目",
+    "贴纸小人与插画题材",
+    "配色 token 与字体",
+    "主持人形象与音色",
+    "深色情景段是否出现"
+  ],
+  "do_not_copy": [
+    "原片作者标识、账号名与平台水印",
+    "原片具体文案、标题、章节名与界面截图",
+    "原片主持人肖像、声音与工作室场景",
+    "原片 Q 版小人、贴纸与品牌 logo",
+    "原片片头片尾与具体配色字面值"
+  ],
+  "engine_hint": "garden-skills",
+  "motion_metrics": {
+    "median_motion": 0.0109,
+    "median_frame_motion": 0.0029,
+    "still_ratio_max": 0.39,
+    "cuts_per_min": 4.7,
+    "median_shot_s": 4.62,
+    "p90_shot_s": 27.46,
+    "popost_motion_mean": 2.4675
+  },
+  "media_policy": {
+    "full_bleed": true,
+    "min_media_per_scene": 1,
+    "static_to_motion": "信息图静图必须叠加至少 2 个元素节拍（pop/slide-in/wipe-reveal/count-up/highlight-box/draw-path），真人小窗持续口播"
+  },
+  "shot_types": [
+    {
+      "name": "全屏真人口播",
+      "skeleton": "全屏主持人近景 + 底部黑底胶囊字幕 + 角标",
+      "media_fill": "品牌真人口播视频",
+      "overlay_layers": [
+        "字幕",
+        "关键词高亮",
+        "品牌位"
+      ],
+      "typical_duration_s": "3-13",
+      "asset_kind": "brand_presenter"
+    },
+    {
+      "name": "点阵画布信息图",
+      "skeleton": "暖白点阵底 + 贴纸标题 + 标签/大字 + 圆角 mockup + 手绘小人/箭头 + 右侧 LIVE 小窗 + 底部章节条",
+      "media_fill": "程序化信息图与 mockup",
+      "overlay_layers": [
+        "贴纸标题弹出",
+        "标签 stagger",
+        "窗口 slide-in",
+        "关键词高亮",
+        "字幕",
+        "章节进度"
+      ],
+      "typical_duration_s": "8-40",
+      "asset_kind": "generated_infographic"
+    },
+    {
+      "name": "深色情景插画",
+      "skeleton": "深色夜景底 + 情景插画主体 + 字幕 + 章节条",
+      "media_fill": "情景插画/贴纸场景",
+      "overlay_layers": [
+        "插画元素入场",
+        "字幕"
+      ],
+      "typical_duration_s": "3-8",
+      "asset_kind": "generated_sticker"
+    },
+    {
+      "name": "大字结论卡",
+      "skeleton": "点阵底 + 黑底荧光绿大字 + 1–2 标签 + 右侧 LIVE 小窗",
+      "media_fill": "大字数字/结论",
+      "overlay_layers": [
+        "大字 scale 弹入",
+        "数字 count-up",
+        "高亮扫过"
+      ],
+      "typical_duration_s": "2-6",
+      "asset_kind": "generated_infographic"
+    }
+  ],
+  "beat_sheet": [
+    {
+      "trigger": "章首/信息图入场",
+      "layer": "overlay",
+      "primitive": "pop",
+      "target": "贴纸标题/标签",
+      "ease": "out-back",
+      "duration_s": "0.25-0.5"
+    },
+    {
+      "trigger": "mockup 窗口出现",
+      "layer": "overlay",
+      "primitive": "slide-in",
+      "target": "圆角窗口",
+      "ease": "out",
+      "duration_s": "0.35-0.6"
+    },
+    {
+      "trigger": "步骤/条目展开",
+      "layer": "overlay",
+      "primitive": "stagger-list",
+      "target": "窗口内条目/标签组",
+      "ease": "out",
+      "duration_s": "0.3-0.6"
+    },
+    {
+      "trigger": "关键词出现",
+      "layer": "overlay",
+      "primitive": "highlight-box",
+      "target": "字幕/标签关键词",
+      "ease": "out",
+      "duration_s": "0.25-0.4"
+    },
+    {
+      "trigger": "数字/结论出现",
+      "layer": "overlay",
+      "primitive": "count-up",
+      "target": "超大字数字",
+      "ease": "out",
+      "duration_s": "0.5-0.9"
+    },
+    {
+      "trigger": "贴纸小人/图标出现",
+      "layer": "overlay",
+      "primitive": "sticker-pop",
+      "target": "Q 版小人/贴纸",
+      "ease": "out-back",
+      "duration_s": "0.25-0.5"
+    },
+    {
+      "trigger": "指向关系说明",
+      "layer": "overlay",
+      "primitive": "draw-path",
+      "target": "手绘箭头/下划线",
+      "ease": "in-out",
+      "duration_s": "0.25-0.45"
+    },
+    {
+      "trigger": "章节切换",
+      "layer": "media",
+      "primitive": "wipe-reveal",
+      "target": "整屏画布/章节条",
+      "ease": "in-out",
+      "duration_s": "0.4-0.8"
+    },
+    {
+      "trigger": "真人小窗口播",
+      "layer": "media",
+      "primitive": "kenburns",
+      "target": "LIVE 小窗/全屏口播",
+      "ease": "linear",
+      "duration_s": "持续"
+    }
+  ],
+  "narrative_animation": {
+    "role": "把步骤教程演成一张会逐层搭建的手账式画布：每章先用贴纸标题立题，再用标签/大字点出结论，最后用 mockup 窗口把流程搭出来；真人小窗与章节条保持播客陪伴感",
+    "layer_stack": [
+      "暖白点阵画布底",
+      "贴纸标题/标签/黑底大字",
+      "圆角 mockup 窗口与内部条目",
+      "手绘小人/箭头/贴纸",
+      "右侧 LIVE 真人小窗",
+      "底部黑底胶囊字幕",
+      "底部章节进度条与角标"
+    ],
+    "timing": "跟口播句与关键词触发；贴纸/标签 pop 0.25–0.5s，窗口 slide-in 0.35–0.6s，条目 stagger 每条 0.06–0.1s，高亮 0.25–0.4s，数字 count-up 0.5–0.9s，整章切换 0.4–0.8s",
+    "text_beats": [
+      {
+        "name": "贴纸标题弹入",
+        "trigger": "章节开始",
+        "motion": "pop 0.25–0.5s out-back 轻微过冲并回正，黑描边硬投影，可带 1–3 度旋转"
+      },
+      {
+        "name": "标签 stagger 弹出",
+        "trigger": "要点列出",
+        "motion": "每枚标签间隔 0.06–0.1s 依次 pop，荧光绿/白色交替"
+      },
+      {
+        "name": "黑底大字砸入",
+        "trigger": "核心概念/结论",
+        "motion": "scale 0.86→1 0.3–0.5s out-back，荧光绿文字"
+      },
+      {
+        "name": "mockup 窗口搭建",
+        "trigger": "流程/界面讲解",
+        "motion": "窗口 slide-in 或 wipe-reveal 0.35–0.6s，内部条目 stagger 出现，光标/进度条逐格推进"
+      },
+      {
+        "name": "数字滚动",
+        "trigger": "数字/专名出现",
+        "motion": "count-up 0.5–0.9s out 停在准确值，随后轻微 pulse"
+      },
+      {
+        "name": "关键词高亮",
+        "trigger": "关键词出现",
+        "motion": "highlight-box 0.25–0.4s 从左到右扫过字幕或标签关键词"
+      }
+    ],
+    "effects": [
+      "贴纸标题弹出",
+      "标签 stagger 弹出",
+      "黑底大字弹入",
+      "mockup 窗口滑入",
+      "数字滚动",
+      "关键词高亮",
+      "贴纸小人弹出",
+      "手绘箭头"
+    ]
+  },
+  "effects": [
+    {
+      "name": "贴纸标题弹出",
+      "when": "章节开始",
+      "look": "白色圆角贴纸从 0.86 放大到 1，out-back 轻微过冲，黑描边 + 硬投影",
+      "duration": "0.25-0.5s"
+    },
+    {
+      "name": "标签 stagger 弹出",
+      "when": "要点列出",
+      "look": "白色/荧光绿标签依次从 0.7 弹到 1，轻微旋转回正",
+      "duration": "0.25-0.5s"
+    },
+    {
+      "name": "黑底大字弹入",
+      "when": "核心概念/结论",
+      "look": "黑底圆角块从 0.86 放大到 1，荧光绿粗体大字",
+      "duration": "0.3-0.5s"
+    },
+    {
+      "name": "mockup 窗口滑入",
+      "when": "流程/界面讲解",
+      "look": "圆角窗口从右侧/下方滑入或擦除揭示，内部条目错峰出现",
+      "duration": "0.35-0.6s"
+    },
+    {
+      "name": "数字滚动",
+      "when": "数字/专名出现",
+      "look": "超大字 count-up 停在准确值",
+      "duration": "0.5-0.9s"
+    },
+    {
+      "name": "关键词高亮",
+      "when": "关键词出现",
+      "look": "荧光绿半透明高亮条从左到右扫过",
+      "duration": "0.25-0.4s"
+    },
+    {
+      "name": "贴纸小人弹出",
+      "when": "类比/提示出现",
+      "look": "白描边 Q 版小人从 0.7 弹到 1，带 2–4 度旋转回正",
+      "duration": "0.25-0.5s"
+    },
+    {
+      "name": "手绘箭头",
+      "when": "指向关系说明",
+      "look": "手绘曲线箭头 draw-path 画出",
+      "duration": "0.25-0.45s"
+    }
+  ],
+  "asset_manifest": [
+    {
+      "id": "infographic-canvas",
+      "kind": "generated_infographic",
+      "required": true,
+      "count": 1,
+      "spec": "16:9 横屏 1920x1080 暖白点阵画布底 + 贴纸标题/标签/大字/mockup 分层，文字由 HTML/CSS/Canvas 排版",
+      "use": "中段信息图场景底图与元素层"
+    },
+    {
+      "id": "stickers",
+      "kind": "generated_sticker",
+      "required": true,
+      "count": 4,
+      "spec": "512x512 透明 PNG 白描边贴纸：Q 版小人/图标/情景插画",
+      "use": "信息图叠加贴纸与弹出动画",
+      "items": [
+        {
+          "shape": "chibi",
+          "label": "品牌 Q 版小人（指向/点赞/思考）"
+        },
+        {
+          "shape": "icon",
+          "label": "步骤图标（芯片/文档/对话/齿轮）"
+        },
+        {
+          "shape": "scene",
+          "label": "深色情景插画（夜间工作/机房）"
+        }
+      ]
+    },
+    {
+      "id": "presenter",
+      "kind": "brand_presenter",
+      "required": true,
+      "count": 3,
+      "spec": "品牌包真人口播：16:9 全屏开场/结尾 + 右侧 LIVE 小窗中段素材，分段 3–12s",
+      "use": "全屏开场、LIVE 小窗常驻、结尾号召"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "wipe",
+      "count": 9,
+      "duration_s": 0.48
+    },
+    {
+      "type": "fade",
+      "count": 6,
+      "duration_s": 0.55
+    },
+    {
+      "type": "dissolve",
+      "count": 3,
+      "duration_s": 0.32
+    },
+    {
+      "type": "whip",
+      "count": 2,
+      "duration_s": 0.38
+    }
+  ],
+  "cover": {
+    "required": true,
+    "description": "横屏封面：暖白点阵底 + 黑底荧光绿主题大字 + 品牌真人半身 + 1 枚关键词标签",
+    "visual": "{{brand.presenter}} 半身裁切 + 主题大字 + 贴纸标签（不用纯文字封面）",
+    "composition": "人物居右、主题大字居左、底部品牌条",
+    "motion": "0-1s：大字 scale 弹入 → 标签 pop → 关键词高亮扫过（至少 3 个节拍）",
+    "fallback": "缺人物素材时用 {{brand.chibi}} 贴纸 + 大字 + 点阵底"
+  }
+}

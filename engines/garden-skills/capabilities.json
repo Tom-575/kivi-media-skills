@@ -1,0 +1,28 @@
+{
+  "engine": "garden-skills",
+  "version": 1,
+  "primitives": {
+    "kenburns": {"support": "supported", "impl": "compile_garden: 静图缩放 1.04→1.14"},
+    "pan": {"support": "supported", "impl": "compile_garden: 静图横移"},
+    "punch-in": {"support": "supported", "impl": "compile_garden: 快推 1.02→1.16"},
+    "parallax": {"support": "partial", "impl": "多层视差需手写多图图层；编译产物按单层推近近似"},
+    "slam": {"support": "supported", "impl": "Canvas 标题入场"},
+    "pop": {"support": "supported", "impl": "Canvas 元素弹出/缩放"},
+    "slide-in": {"support": "supported", "impl": "Canvas 位移入场"},
+    "rise": {"support": "supported", "impl": "Canvas 上移淡入"},
+    "wipe-reveal": {"support": "supported", "impl": "Canvas 裁切揭示"},
+    "draw-path": {"support": "supported", "impl": "Canvas 路径描边（手写 SVG/Canvas 场景）"},
+    "count-up": {"support": "supported", "impl": "Canvas 数字滚动"},
+    "highlight-box": {"support": "supported", "impl": "Canvas 高亮框"},
+    "stamp": {"support": "supported", "impl": "Canvas 盖章缩放"},
+    "shake": {"support": "supported", "impl": "motion.js shake"},
+    "flash-cut": {"support": "supported", "impl": "Canvas 闪白切"},
+    "pulse": {"support": "supported", "impl": "Canvas 脉冲"},
+    "stagger-list": {"support": "supported", "impl": "逐条错峰入场"},
+    "sticker-pop": {"support": "supported", "impl": "叠加层图片弹入"},
+    "type-on": {"support": "supported", "impl": "逐字出现"},
+    "marquee-ticker": {"support": "partial", "impl": "常驻滚动条属于风格禁忌，仅限模板明确要求且被触发时使用"}
+  },
+  "transitions": ["cut", "fade", "dissolve", "slide", "wipe", "flash", "zoom", "whip"],
+  "notes": "garden-skills 通过 motion-showreel 的 render(t) 逐帧截屏渲染；compile_garden.py 生成的工程覆盖常见原语，复杂原语可在场景 HTML/Canvas 中手写实现。"
+}

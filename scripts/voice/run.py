@@ -200,7 +200,8 @@ def concat_wavs(seg_dir, merged, ffmpeg):
     listfile = seg_dir.parent / "_concat.txt"
     listfile.write_text("".join("file '%s'\n" % p.as_posix() for p in files), encoding="utf-8")
     r = subprocess.run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0",
-                        "-i", str(listfile), "-ac", "1", "-ar", str(SAMPLE_RATE), "-c:a", "pcm_s16le", str(merged)],
+                        "-i", str(listfile), "-af", "volume=-1dB", "-ac", "1", "-ar", str(SAMPLE_RATE),
+                        "-c:a", "pcm_s16le", str(merged)],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0 or not merged.is_file():
         _cli.fail(_cli.ERROR, "拼接失败：%s" % (r.stderr or "").strip()[:200])

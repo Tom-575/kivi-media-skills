@@ -1,0 +1,423 @@
+{
+  "schema": 3,
+  "id": "ai-biography/yanyuan-zaza",
+  "type": {
+    "id": "ai-biography",
+    "name": "AI 人物传记动画"
+  },
+  "author": {
+    "id": "yanyuan-zaza",
+    "name": "研究员ZaZa",
+    "platform": "bilibili",
+    "followers": ""
+  },
+  "source": {
+    "url": "https://www.bilibili.com/video/BV1MBmZzJERW/",
+    "title": "【AI人物传】何恺明 | 一篇494KB的论文，如何改写AI史？",
+    "published": "2026-12-17",
+    "duration_s": 931.7,
+    "aspect": "16:9",
+    "resolution": "1920x1080（原片）· 分析取样 852x480",
+    "chapters": 0
+  },
+  "analysis": {
+    "basis": [
+      "style.py analyze 实测：931.7s · 852x480 · 30fps · 124 切点 · 8.0 次/分 · 中位镜头 5.10s · P90 14.67s",
+      "shots.json：125 镜 · 中位运动量 0.0064 · 中位帧间运动 0.0001 · 静止镜头 85 镜 · 最长镜头 72.5s",
+      "音频实测：活跃占比 100% · 人声中位 -17.8dB · p95 -15.0dB · max -12.4dB · 静音段 0 处",
+      "目视审计（timeline_01/02/03/05/06/08、opening_16s、cuts_representative、segments 连续帧）：暗色深蓝/墨绿底上的扁平插画与像素复古 UI 场景、大数字/年份卡、米色论文与引语纸卡、真实照片/视频/论文截图证据、图表与流程图、人物关系图、结尾大字收束",
+      "popost 本地拆解（前 300s 代理，0 credits，证据 test-artifacts/harvest/bili-BV1MBmZzJERW/analysis/popost）：80 镜 / 79 边界（cut×53、wipe×10、fade×6、dissolve×6、blur×2、spin×1、zoom×1）/ 134 运动事件 / 相机 move×3、static×37；色板 #0b182e(96%)、#0b111b(95%)、#0c0e24(94%)、#11243e(92%)；检测到约 114 BPM 稳定节拍",
+      "文字带估计：bottom y=0.84~0.90 命中 75%；top y=0.14~0.20 命中 58%；middle y=0.44~0.54 命中 50%",
+      "取证目录：test-artifacts/harvest/bili-BV1MBmZzJERW"
+    ],
+    "confidence_by_dim": {
+      "narrative": "high",
+      "material_strategy": "high",
+      "motion_grammar": "medium",
+      "editing_rhythm": "high",
+      "composition": "high",
+      "typography_captions": "high",
+      "color_atmosphere": "high",
+      "sound_design": "medium",
+      "brand_slots": "high",
+      "evidence": "high"
+    },
+    "gaps": [
+      "popost 因整片 931s 解码内存超限（>600MB）只跑了前 300s 代理；切点/转场统计以 300s 代理为准，节奏数字同时保留 30fps 全片 analysis.json 实测",
+      "动效细节基于抽帧与 popost 镜头事件推断，未逐帧核验连续动画",
+      "人声音色、BGM 曲风与音效触发点未人工试听，仅记录实测响度、静音段与约 114 BPM 节拍",
+      "配色为实测抽样色板 + 目视判读，未逐镜取精确 hex",
+      "字幕每行字数按 480p 抽帧估算，未精确测量",
+      "无官方章节，段落划分按目视内容与时间轴推断",
+      "popost 未恢复：部分自绘转场（object-led wipe / 非标准形状擦除）仅能确认是自绘效果，未逐帧拆解路径"
+    ]
+  },
+  "summary": "AI 人物传记式动画解说：深蓝墨绿暗场里，用扁平/像素复古插画情景、超大年份与数字卡、米色论文引语纸卡、真实照片/论文截图证据、图表与人物关系图，按时间线讲清一位技术人物的关键转折；8–16 次/分切点、中位镜头 2.9–5.1 秒，靠插画内部运动、大字弹入、荧光笔/下划线、数字滚动与纸张翻页推进。",
+  "description": "16:9 横屏全屏。暗色深蓝/墨绿底 + 青色/暖橙/米色点缀。主骨架五类：①扁平/像素复古插画情景（人物、工作室、机房、城市、像素界面），占约四成帧；②超大年份/日期/数字卡（2015.12.11、2007、900、25、494 KB），像素风或描边大字；③米色纸张卡（论文首页、引语、奖状、报道），配引号与来源标注；④真实照片/访谈视频/论文截图作为证据；⑤深色底上的线稿图表/流程/关系图。底部居中单行字幕（约 6% 画幅高，白字黑描边），左上角常驻品牌角标。节奏偏快：全片 124 切点 / 8.0 次/分（30fps），popost 前 300s 代理 80 镜 / 15.8 次/分、中位 2.9s，以硬切为主，少量擦除/淡入/叠化；约 114 BPM 的稳定配乐脉冲贯穿。",
+  "tags": [
+    "横屏",
+    "人物传记",
+    "科技史",
+    "暗场",
+    "扁平插画",
+    "像素复古",
+    "大数字年份",
+    "论文纸卡",
+    "证据截图",
+    "时间线叙事",
+    "中快节奏"
+  ],
+  "fit_scenarios": [
+    "AI/科技人物传记",
+    "公司或模型发展史",
+    "技术突破复盘",
+    "创业故事解说",
+    "行业里程碑科普"
+  ],
+  "narrative": {
+    "structure": "冷开场抛冲突（一个日期/一个数字/一个反差）→ 早年出身与求学 → 第一段职业积累 → 关键转折与创立 → 技术突破与出圈 → 新阶段与现状 → 观点收束与品牌落版",
+    "hook": "0-6 秒用强反差数字开场：先给一个冲击性事件（某天某公司暴跌/一个纪录），再切到超大的年份或日期卡，最后落到「背后的人叫 {{content.subject}}」",
+    "item_pattern": "每段 = 年份/日期卡或插画情景抛出时间锚点 → 2-4 个关键事实（数字/专名上大字）→ 纸卡/截图证据或图表解释 → 一句判断收束；每 1-3 句换一次画面",
+    "ending": "从个人起点回望到当下（小数字 → 大格局的反差句）→ 一句方法论观点 → 品牌落版与下期预告",
+    "presence": "无真人出镜；人物以扁平/像素插画形象或品牌 Q 版贴纸出现，真实照片与访谈视频仅作历史证据短插入"
+  },
+  "material_strategy": {
+    "types": [
+      "扁平/像素复古插画情景（年代、人物动作、工作场景）",
+      "超大年份/日期/数字卡（像素风或描边大字）",
+      "米色论文/引语/奖状纸卡（带来源标注）",
+      "真实照片/访谈视频/论文截图证据",
+      "深色底线稿图表、流程图、人物关系图",
+      "品牌 Q 版贴纸与 logo/水印"
+    ],
+    "moving_ratio": "全片偏静（中位运动量 0.0064，约 68% 镜头为静止或入场后停留），但每段至少 1 个运动镜头（插画内部动作、像素界面动画、纸卡翻页、数字滚动）；popost 代理 300s 中 36/78 镜持续运动",
+    "static_to_motion": "静图/插画必须叠加 kenburns 缓推或 punch-in；纸卡用纸张翻页/滑入 + 引号与下划线生长；年份/数字卡用 pop 弹入 + count-up；图表用 draw-path 逐线画出；真实照片用 1.04→1.10 缓推",
+    "material_to_voice": "口播每提到年份/日期/数字，画面同步弹出对应大字或数字卡；提到人物/地点，切对应插画情景；提到论文/报道/数据，切纸卡或截图证据；每句口播对应 1-2 个画面节拍",
+    "crop_mode": "全屏铺满，无固定窗口或分栏；纸卡与截图以居中或偏置纸片形式叠在暗底上"
+  },
+  "motion_grammar": {
+    "camera": "固定机位为主（popost 代理 static×37、move×3）；插画情景用缓慢推近（kenburns 1.02→1.08），大数字卡轻微 punch-in，照片证据 1.04→1.10 缓推；无手持晃动",
+    "text_motion": "年份/日期/大数字 pop 弹入（0.25-0.4s 过冲）+ 数字 count-up；标题与关键词从暗底 fade/slide-in 0.2-0.35s；引语与来源逐行 stagger；下划线/荧光笔 draw-path 0.5-0.8s",
+    "graphic_motion": "插画内部循环小动作（代码行滚动、进度条、像素时钟闪动、城市灯光、机房指示灯）；流程图连线 draw-path；纸卡翻转/滑入；关系图节点逐一亮起；品牌贴纸 sticker-pop",
+    "transitions": "硬切为主（cut 67%），穿插擦除 wipe（13%，0.6-0.9s）、淡入 fade（8%，0.4-0.7s）、叠化 dissolve（8%，0.5-0.8s）、少量 zoom（0.7s）；不用旋转、闪白、故障特效做转场",
+    "sync": "切点跟口播句/关键词走，不强行卡 BGM 拍点（popost 实测仅 24% 切点在拍上，与随机 27% 接近）；大数字与年份在念到该词的瞬间弹入",
+    "density": "中快：全片 8.0 次/分、popost 代理 15.8 次/分，中位镜头 2.9-5.1s，P90 8-14.7s；每镜至少 1 个入场动效 + 1 个持续运动或数字动画",
+    "signature_move": "暗场里把人物生平拆成「超大年份/数字卡 + 扁平插画情景 + 米色论文纸卡 + 真实证据」四类画面交替推进，靠年份与数字的弹入/滚动建立时间感"
+  },
+  "editing_rhythm": {
+    "measured": {
+      "duration_s": 931.7,
+      "cuts_count": 124,
+      "cuts_per_min": 8.0,
+      "median_shot_s": 5.1,
+      "p90_shot_s": 14.67,
+      "popost_excerpt_shots": 80,
+      "popost_excerpt_cuts_per_min": 15.8,
+      "popost_excerpt_median_shot_s": 2.9,
+      "audio_active_ratio": 1.0,
+      "audio_median_active_db": -17.8,
+      "audio_p95_db": -15.0,
+      "audio_max_db": -12.4,
+      "silence_segments": 0,
+      "shots": 125,
+      "median_motion": 0.0064,
+      "median_frame_motion": 0.0001,
+      "still_shots": 85,
+      "max_shot_s": 72.5,
+      "bgm_bpm_estimate": 114.2
+    },
+    "item_length": "每段 20-45s（一个年代/一个转折），单镜 2-6s，纸卡与证据镜 3-8s，片尾收束 6-10s",
+    "voice_pace": "男声科技解说口播，中速偏快、信息密度高，全片无静音；句间停顿短，约 5 字/秒"
+  },
+  "composition": {
+    "skeleton": "全屏单画面；暗底铺满，主体插画/纸卡/大字居中或偏置；底部字幕带常驻；左上角品牌角标常驻",
+    "hierarchy": [
+      "第一视觉：插画情景主体 / 超大年份或数字 / 纸卡与截图证据",
+      "第二视觉：标题与关键词大字、来源标注",
+      "第三视觉：插画内部小动作与图表线条",
+      "第四视觉：底部单行字幕",
+      "第五视觉：左上角品牌角标与右上角水印"
+    ],
+    "zones": [
+      {
+        "role": "主画面区",
+        "content": "扁平/像素插画情景、年份数字卡、纸卡、截图证据、图表",
+        "relative_area": "全画幅（约 0-84% 高）",
+        "behavior": "硬切或擦除替换；静图缓推；每镜至少 1 个入场动效"
+      },
+      {
+        "role": "字幕带",
+        "content": "底部居中单行白字黑描边字幕",
+        "relative_area": "底部约 84%-92% 高",
+        "behavior": "逐句替换，跟口播；关键词可用强调色"
+      },
+      {
+        "role": "品牌角标",
+        "content": "左上角 {{brand.logo}} + 栏目小字",
+        "relative_area": "左上角约 3%-8% 高",
+        "behavior": "全片常驻，不遮挡主体"
+      },
+      {
+        "role": "来源标注",
+        "content": "纸卡/截图角落的小字来源",
+        "relative_area": "主画面底部或纸卡右下角",
+        "behavior": "随证据画面出现，不常驻"
+      }
+    ],
+    "fixed_vs_variable": "固定：暗底、底部字幕带、左上角品牌角标；可变：主体画面在插画/年份卡/纸卡/截图/图表间切换，纸卡可居中或左右偏置"
+  },
+  "typography_captions": {
+    "subtitle_style": "底部居中单行字幕，白色粗体 + 黑色描边/阴影，无底条；关键词可用强调色或荧光笔底；实测文字带 bottom y=0.84~0.90 命中 75%",
+    "subtitle_limits": {
+      "lines": "单行",
+      "max_chars_per_line": "20",
+      "relative_height": "约画幅 6%-7%"
+    },
+    "title_style": "超大年份/日期/数字用像素风或超粗无衬线，带描边或霓虹描边；章节标题为 2-4 字短词 + 小字副标；纸卡标题用衬线/粗体居中",
+    "keyword_highlight": "关键词用荧光笔色块从左到右扫出，或下划线 draw-path；关键数字用大号暖橙/青色强调",
+    "font_feel": "标题粗重有冲击力（Noto Sans SC 900 / 像素风等宽字），正文与字幕清晰现代，纸卡引语可混用衬线体增加历史感"
+  },
+  "visual_grammar": {
+    "style_kind": "暗场扁平/像素复古插画 + 现代信息图混排（插画情景、纸卡、真实证据、线稿图表四类交替）",
+    "motif": "贯穿物：年份/日期数字、纸张与论文、屏幕/代码窗口、蓝鲸/芯片等科技意象、暗底上的青色与暖橙高亮",
+    "forbidden": [
+      "禁止大面积纯色或半透明卡片底板遮挡主素材",
+      "禁止持续扫描条、全屏噪点、暗角、持续漂浮粒子等常驻装饰动画",
+      "禁止用旋转/闪白/故障特效做转场",
+      "禁止把整段文字或整张信息图烘焙进一张图片当画面",
+      "禁止用纯文字/纯色底画面替代插画或证据素材",
+      "禁止使用明亮奶油色或粉色作为全片主底色（本模板为暗场）"
+    ]
+  },
+  "text_rules": {
+    "max_chars_per_screen": "标题/大字 ≤ 12 字；纸卡引语 ≤ 40 字；每屏要点 ≤ 24 字；字幕单行 ≤ 20 字",
+    "number_check": "年份、金额、参数、排名等数字必须来自公开报道或官方资料，可在口播或素材中核对；不确定的数字不上屏",
+    "note": "来源标注只写来源机构/媒体名与日期，不写原片作者名；不用原片文案与标题"
+  },
+  "generation_policy": {
+    "allowed": [
+      "AI 生成年代/概念插画底图（无文字、无水印）",
+      "程序化生成暗底、纸张纹理、图表、年份/数字卡与品牌贴纸",
+      "本地生图模型生成关键场景插画",
+      "本地视频模型生成短动态片段（可选，≤5s/段）"
+    ],
+    "limits": "生成插画仅作情景底图，每镜文字与动效在引擎内叠加；单镜生成素材不超过 1 张底图；不生成真实人物肖像与官方 logo"
+  },
+  "material_brief": {
+    "sources": [
+      "官方技术报告/论文/公告与权威媒体公开报道（核对事实与数字）",
+      "AI 生成的年代/概念插画底图（暗色扁平或像素复古，无文字）",
+      "程序化生成的纸卡、图表、年份数字卡与品牌贴纸",
+      "公开可用的历史照片/访谈截图（仅作证据，标来源）"
+    ],
+    "image": {
+      "standard": "16:9 横屏，短边 ≥ 1080px，每镜 1 张主视觉；暗色背景，主体居中或偏右留出文字位",
+      "content": "人物工作场景、机房/超算、城市/校园、屏幕/代码、芯片/蓝鲸等科技意象",
+      "avoid": "带文字、水印、真实人脸特写、明亮奶油底、杂乱拼贴"
+    },
+    "video": {
+      "standard": "可选，16:9，单段 ≤ 5s，仅用于开头/转折的运动镜头；无视频模型时用静图 + 运动原语替代",
+      "content": "数据流、机房灯光、城市夜景、屏幕滚动等环境动态",
+      "avoid": "真实人物肖像视频、原片片段、带平台水印的视频"
+    },
+    "screenshot": {
+      "standard": "重排的信息卡/论文首页卡/报道卡，16:9 或 4:3，短边 ≥ 720px，必须带来源标注",
+      "content": "论文标题页、官方公告、榜单数据、模型参数表",
+      "avoid": "原片截图、带作者水印或账号名的截图、未核实的二手截图"
+    },
+    "text": {
+      "standard": "每屏要点 ≤ 24 字，数字与专名必须核对；口播稿按 4.8-5.5 字/秒估算时长",
+      "content": "年份、关键数字、机构/模型名、一句判断",
+      "avoid": "大段文字、未经核实的数字、夸大表述"
+    },
+    "article": {
+      "standard": "官方博客/技术报告/权威媒体报道正文，记录标题、机构、日期",
+      "content": "时间线、训练成本、参数规模、榜单与融资事实",
+      "avoid": "自媒体洗稿、无出处传闻"
+    },
+    "website": {
+      "standard": "官方模型卡/技术报告/公司公告页面，记录 URL 与访问日期",
+      "content": "模型发布记录、技术报告、公开榜单",
+      "avoid": "需要登录或已失效的页面"
+    }
+  },
+  "color_atmosphere": {
+    "roles": "底色深蓝/墨绿（#0b182e / #0b111b / #0c0e24）；主强调青蓝（#5ED8D0 一类）；暖橙/琥珀用于年份与数字（#F2A65A 一类）；米色纸张（#E9E1CF 一类）用于论文与引语卡；白色用于字幕与大标题",
+    "mood": "暗场、理性、电影感，局部高亮制造信息焦点；平均亮度约 69/255",
+    "texture": "暗底轻微渐变与柔光；纸卡有纸张纹理与折角阴影；插画带轻微颗粒或像素网格；禁止全屏噪点与扫描条"
+  },
+  "sound_design": {
+    "voice": "男声科技解说口播，中速偏快、清晰、有信息密度；实测活跃占比 100%，中位 -17.8dB",
+    "bgm": "稳定的电子/氛围配乐，约 114 BPM 脉冲贯穿，音量压低 12-14dB 不抢人声",
+    "sfx_triggers": "大数字/年份弹入配 pop 或 click；纸卡翻页配 whoosh；关键结论配 ding；转场可用轻 whoosh；实测响度突增 38 处（类型待试听）",
+    "silence": "全片无长静音；句间留 0.2-0.4s 自然停顿，结尾品牌落版后可留 0.5s 余韵"
+  },
+  "brand_slots": {
+    "defaults": "左上角常驻 {{brand.logo}} + 栏目小字；右上角 {{brand.watermark}}；片尾 2 秒品牌落版（{{brand.logo}} + {{brand.channel}} + 订阅提示）",
+    "overrides": [
+      "底部字幕带保持无底条白字黑描边，不改为品牌胶囊条",
+      "品牌 Q 版贴纸可替代部分插画人物作为叙事配角，但不遮挡主画面与字幕"
+    ]
+  },
+  "engine_hint": "fframes",
+  "motion_metrics": {
+    "median_motion": 0.0064,
+    "still_ratio_max": 0.99,
+    "cuts_per_min": 8.0,
+    "popost_motion_mean": 2.8708
+  },
+  "media_policy": {
+    "full_bleed": true,
+    "min_media_per_scene": 1,
+    "static_to_motion": "静图/插画底图必须叠加 kenburns 或 punch-in；纸卡用 slide-in/wipe-reveal；年份数字卡用 pop + count-up"
+  },
+  "transitions": [
+    { "type": "cut", "count": 53, "duration_s": 0.03 },
+    { "type": "fade", "count": 6, "duration_s": 0.65 },
+    { "type": "dissolve", "count": 8, "duration_s": 0.7 },
+    { "type": "wipe", "count": 10, "duration_s": 0.89 },
+    { "type": "zoom", "count": 2, "duration_s": 0.7 }
+  ],
+  "effects": [
+    { "name": "year-pop", "when": "年份/日期卡出现", "look": "超大年份从 0.8 倍 pop 弹入带轻微过冲，描边发光", "duration": "0.35s" },
+    { "name": "number-count-up", "when": "口播念到关键数字", "look": "数字从 0 滚动到准确值并停住，配 pop 音效", "duration": "0.8s" },
+    { "name": "paper-slide", "when": "纸卡/论文/引语出现", "look": "米色纸卡从下方或侧面滑入并轻微旋转，带纸张阴影", "duration": "0.4s" },
+    { "name": "highlight-sweep", "when": "关键词/结论句", "look": "荧光笔色块从左到右扫过文字底部，或下划线 draw-path 画出", "duration": "0.6s" },
+    { "name": "illustration-kenburns", "when": "插画情景停留", "look": "缓慢推近 1.02→1.08，内部元素（代码行、灯光、进度条）循环小动作", "duration": "持续" },
+    { "name": "sticker-pop", "when": "品牌 Q 版贴纸出场", "look": "贴纸从 0.4 倍 scale 回弹到 1.0，轻微旋转", "duration": "0.34s" }
+  ],
+  "narrative_animation": {
+    "role": "用年份/数字与插画情景把时间线推成可看的故事：每个节拍只讲一个时间锚点或一个关键数字，动画负责把注意力按口播顺序引到新信息上",
+    "layer_stack": ["插画/纸卡/截图素材层", "年份数字与标题层", "高亮与线条标注层", "字幕层", "品牌层"],
+    "timing": {
+      "enter": "场景切入 0.2-0.35s 内完成主标题/年份入场，0.5-0.9s 内完成数字滚动或高亮",
+      "hold": "主画面停留至口播句结束，静图持续缓推；每镜至少 1 个持续运动",
+      "stagger": "纸卡多行文字按 0.12-0.18s 逐行错峰；图表节点按 0.15s 依次亮起",
+      "exit": "硬切为主；纸卡与截图用 0.3-0.5s 淡出或擦除离场"
+    },
+    "text_beats": [
+      { "name": "冲击事件开场", "motion": "插画情景缓推 + 关键数字 pop 弹入 + 底部字幕跟口播", "use": "冷开场第一句" },
+      { "name": "年份锚点", "motion": "超大年份 pop 弹入并停留，副标小字 fade-in", "use": "每章开头交代时间" },
+      { "name": "数字滚动", "motion": "大数字 count-up 停在准确值，单位与标签随后滑入", "use": "金额、参数、排名" },
+      { "name": "纸卡证据", "motion": "米色纸卡滑入 + 引号/标题 stagger + 来源小字", "use": "论文、引语、奖状、报道" },
+      { "name": "关键词高亮", "motion": "荧光笔色块扫过或下划线 draw-path", "use": "每段结论句" },
+      { "name": "收束与落版", "motion": "反差句大字 fade-in + 品牌 logo pop + 落版字幕", "use": "片尾 5-8 秒" }
+    ],
+    "effects": ["year-pop", "number-count-up", "paper-slide", "highlight-sweep", "illustration-kenburns", "sticker-pop"]
+  },
+  "beat_sheet": [
+    { "trigger": "scene_start", "layer": "media", "primitive": "kenburns", "target": "illustration", "ease": "linear", "duration_s": "持续" },
+    { "trigger": "voiceover_year", "layer": "main", "primitive": "pop", "target": "year-card", "ease": "out-back", "duration_s": "0.35" },
+    { "trigger": "voiceover_number", "layer": "main", "primitive": "count-up", "target": "big-number", "ease": "out", "duration_s": "0.8" },
+    { "trigger": "voiceover_evidence", "layer": "overlay", "primitive": "slide-in", "target": "paper-card", "ease": "out", "duration_s": "0.4" },
+    { "trigger": "voiceover_keyword", "layer": "overlay", "primitive": "highlight-box", "target": "keyword", "ease": "out", "duration_s": "0.6" },
+    { "trigger": "voiceover_keyword", "layer": "overlay", "primitive": "draw-path", "target": "underline", "ease": "out", "duration_s": "0.6" },
+    { "trigger": "scene_start", "layer": "overlay", "primitive": "wipe-reveal", "target": "diagram-line", "ease": "out", "duration_s": "0.8" },
+    { "trigger": "voiceover_sticker", "layer": "overlay", "primitive": "sticker-pop", "target": "brand-sticker", "ease": "out-back", "duration_s": "0.34" }
+  ],
+  "shot_types": [
+    {
+      "name": "插画情景",
+      "skeleton": "全屏插画底图 + 左上/底部标题小字 + 可选品牌贴纸",
+      "media_fill": "全屏铺满，缓推",
+      "overlay_layers": ["标题", "字幕", "品牌角标"],
+      "typical_duration_s": "3-5",
+      "asset_kind": "generated_video"
+    },
+    {
+      "name": "年份/数字卡",
+      "skeleton": "暗底 + 超大年份/数字居中 + 副标 + 小注",
+      "media_fill": "暗底纹理铺满 + 轻微 zoom",
+      "overlay_layers": ["大数字", "副标", "单位标签", "高亮线"],
+      "typical_duration_s": "2-4",
+      "asset_kind": "generated_infographic"
+    },
+    {
+      "name": "论文/引语纸卡",
+      "skeleton": "暗底 + 米色纸卡居中偏置 + 来源标注",
+      "media_fill": "纸卡底纹 + 轻微旋转/滑入",
+      "overlay_layers": ["引语/标题", "来源", "高亮"],
+      "typical_duration_s": "4-6",
+      "asset_kind": "generated_infographic"
+    },
+    {
+      "name": "证据截图/信息卡",
+      "skeleton": "暗底 + 重排信息卡/论文首页卡 + 来源标签",
+      "media_fill": "卡片缓推 + 高亮框扫过",
+      "overlay_layers": ["来源标签", "高亮框", "结论句"],
+      "typical_duration_s": "4-7",
+      "asset_kind": "collected_screenshot"
+    },
+    {
+      "name": "线稿图表/关系图",
+      "skeleton": "暗底 + 线稿图表/节点关系 + 关键数字",
+      "media_fill": "线条 draw-path 生长",
+      "overlay_layers": ["节点标签", "结论大字", "高亮"],
+      "typical_duration_s": "4-7",
+      "asset_kind": "generated_infographic"
+    }
+  ],
+  "asset_manifest": [
+    {
+      "id": "scene-illustration",
+      "kind": "generated_video",
+      "required": true,
+      "count": 8,
+      "spec": "16:9 暗色扁平/像素复古插画场景底图，短边 ≥ 1080px，无文字无水印，主体居中或偏右留出文字区",
+      "use": "冷开场、求学、量化出租屋、幻方超算、DeepSeek 实验室、R1 发布、V4 长上下文、收束等关键场景"
+    },
+    {
+      "id": "dark-texture-card",
+      "kind": "generated_infographic",
+      "required": true,
+      "count": 2,
+      "spec": "1920x1080 暗底渐变与细微网格/纸纹底图，不含文字与版式",
+      "use": "年份/数字卡与纸卡场景的底层纹理"
+    },
+    {
+      "id": "brand-mascot",
+      "kind": "generated_sticker",
+      "required": false,
+      "count": 3,
+      "spec": "品牌包 Q 版透明贴纸（{{brand.chibi}}），用于叙事配角与强调",
+      "use": "关键时刻作为叙事贴纸弹出"
+    }
+  ],
+  "replicate": [
+    "冷开场 0-6s：插画情景（人物/事件）缓推 + 冲击数字 pop 弹入 + 字幕跟口播；第 6s 硬切到超大年份/日期卡",
+    "年份锚点：暗底中央超大年份从 0.8 倍 pop 弹入（out-back 0.35s），副标小字 0.15s 后 fade-in；停留 2-3s 后硬切",
+    "数字卡：数字从 0 count-up 到准确值（0.8s）后停住，单位与标签随后 0.15s 滑入；底部可配一条高亮横线",
+    "插画情景：全屏铺满，kenburns 1.02→1.08 持续缓推；内部加循环小动作（代码行滚动、灯光闪烁、进度条推进）保持画面在动",
+    "纸卡证据：米色纸卡从下方滑入（0.4s，out，轻微 -2° 旋转），引语/标题逐行 stagger 0.15s，来源小字 0.3s 后 fade-in；停留期间纸卡缓慢放大 1.0→1.03",
+    "关键词高亮：念到关键词时，荧光笔色块从左到右 0.5-0.7s 扫过文字底部，或红色/青色下划线 draw-path 画出",
+    "图表/关系图：先画轴线与节点（draw-path 0.6-0.8s），再按 0.15s 间隔逐一亮起节点与标签，最后大数字 pop 收束",
+    "转场：默认硬切；章节切换可用 0.6s 横向擦除或 0.5s 淡入；不用旋转/闪白/故障转场",
+    "字幕：底部居中单行白字黑描边，逐句替换，关键词用青色或暖橙强调；字幕带不上移、不加整条底板",
+    "收束：反差句大字 fade-in + 品牌 logo sticker-pop + 品牌落版 2s；结尾留 0.5s 余韵"
+  ],
+  "variable": [
+    "品牌资产（{{brand.logo}} / {{brand.watermark}} / {{brand.channel}} / {{brand.chibi}} / {{brand.tokens}} / {{brand.fonts}} / {{brand.voice}}）",
+    "人物与主题（{{content.subject}} / {{content.topic}}）",
+    "章节与年份/数字（{{content.*}}）",
+    "生成插画与纸卡素材（{{asset.*}}）",
+    "字幕字号、安全区、logo 高度与透明度（按品牌包 theme.layout 推导）"
+  ],
+  "do_not_copy": [
+    "禁止照抄原片人物姓名、生平文案、标题与话题",
+    "禁止复用原片截图、插画、照片、论文页面与访谈视频",
+    "禁止照抄原片栏目名、作者名、左上角账号水印与片尾卡",
+    "禁止复用原片配音、BGM 音频文件与音效",
+    "禁止复刻原片具体的像素场景构图与台词",
+    "禁止把原片中的真实人物肖像生成或移植到新片"
+  ],
+  "cover": {
+    "required": false,
+    "description": "可选封面：暗底 + 人物插画半身 + 超大主题字 + 品牌 logo；以图片/插画为主视觉，禁止纯文字封面",
+    "visual": "暗色扁平插画人物 + 关键数字/年份",
+    "composition": "左人物右大字，底部品牌条",
+    "motion": "0-1s：人物缓推、主题字 pop、关键词高亮扫过",
+    "fallback": "无封面时用第一帧插画 + 主题字作封面"
+  },
+  "extracted_from": "test-artifacts/harvest/bili-BV1MBmZzJERW/analysis",
+  "extracted_at": "2026-12-21T21:45:02"
+}

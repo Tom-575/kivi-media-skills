@@ -40,6 +40,7 @@ python scripts/config.py set avatar.longcat.model w6a8
 - 不改图片内容，只等比裁剪；图里没有的商品/道具不写进动作。
 - 先遮盖，再重跑；旧片段保留可换回。
 - 提交生成前必须拿到用户对配音和预计耗时/费用的确认，原话写入审批记录。
+- **口型对齐硬规则**：`final_avatar.mp4` 时长必须与 `voice_final.wav` 一致（差 ≤0.5s）；禁止用 `-stream_loop` 把短数字人循环铺到别的口播上。数字人只有开头几秒时，只在对应时间段展示，其余段落用静态 `presenter.png`，且静图不做嘴型动画。`qc` 阶段 `scripts/design/avatar_gate.py` 会拦截时长不一致。
 
 ## 完成标准
 

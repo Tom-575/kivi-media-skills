@@ -175,7 +175,8 @@ def stage_avatar(args):
     if args.avatar == "none":
         meta["avatar"] = "none"
         project.save_meta(wd, meta)
-    entry = registry.get_engine(meta.get("engine")) if meta.get("engine") else None
+    engine_id = meta.get("engine") or registry.default_engine()
+    entry = registry.get_engine(engine_id)
     if meta.get("avatar") == "none" or (entry and not entry.get("needs_avatar")):
         project.record_stage(wd, "avatar", status="skipped", note="引擎或配置不需要人物层")
         _cli.report(skipped=True, next="python scripts/pipeline.py design --workdir %s" % wd)
@@ -215,10 +216,30 @@ def stage_design(args):
         _cli.fail(_cli.NEED_USER, "设计脚本比 storyboard 新，先重跑：python scripts/pipeline.py design --workdir %s --generate %s" % (wd, _design_gen(wd)))
     if not (wd / "design" / "storyboard.json").is_file():
         _cli.fail(_cli.NEED_USER, "缺少 design/storyboard.json：按 skills/kivi-design/SKILL.md 写分镜与 STYLE.md")
-    code, res = run_script("scripts/design/validate_storyboard.py", ["--workdir", str(wd)])
+    meta = project.load_meta(wd)
+    st_path = wd / "design" / "style-template.json"
+    engine_id = meta.get("engine") or ""
+    if not engine_id and st_path.is_file():
+        try:
+            engine_id = (json.loads(st_path.read_text(encoding="utf-8")).get("engine_hint") or "").strip()
+        except Exception:
+            engine_id = ""
+    sb_args = ["--workdir", str(wd)]
+    if engine_id:
+        sb_args += ["--engine", engine_id]
+    code, res = run_script("scripts/design/validate_storyboard.py", sb_args)
     if code != 0:
         _cli.report(validation=res, next=res.get("next"))
         _cli.fail(code, res.get("error") or "分镜校验未通过")
+    code, pcov = run_script("scripts/design/presenter_coverage.py", ["--workdir", str(wd)])
+    if code != 0:
+        _cli.report(presenter_coverage=pcov, next="按场景补齐品牌数字人片段（每句口播一段），禁止 LIVE 小窗静图兜底")
+        _cli.fail(code, pcov.get("error") or "画中画真人口播覆盖校验未通过")
+    if engine_id == "popost" or (wd / "project" / "video.json").is_file() or (wd / "popost" / "video.json").is_file():
+        code, pres = run_script("scripts/design/validate_popost.py", ["--workdir", str(wd)])
+        if code != 0:
+            _cli.report(popost_validation=pres, next="按 skills/kivi-design/SKILL.md 与 references/engines/popost.md 补齐 project/video.json 与 scenes/*.html")
+            _cli.fail(code, pres.get("error") or "popost 工程校验未通过")
     code, sres = run_script("scripts/design/validate_style.py", ["--workdir", str(wd)])
     if code != 0:
         _cli.report(style_validation=sres, next="按 skills/kivi-design/SKILL.md 补齐 design/STYLE.md 五节")
@@ -246,6 +267,8 @@ def stage_design(args):
         outputs.append("design/style-template.json")
     if (wd / "design" / "cover.json").is_file():
         outputs.append("design/cover.json")
+    if (wd / "project" / "video.json").is_file():
+        outputs.append("project/video.json")
     project.record_stage(wd, "design", outputs=outputs,
                          input_hash=project.copy_sha(wd))
     if gen:
@@ -255,6 +278,48 @@ def stage_design(args):
     _cli.report(valid=True, scenes=res.get("scenes"),
                 next="出 3 张风格静帧 + 5 秒样段并停下等用户确认；通过后运行 python scripts/pipeline.py pack --workdir %s" % wd)
     print("分镜校验通过：%s 个场景" % res.get("scenes"))
+
+
+def _ensure_assets(wd):
+    """模板有 asset_manifest 且尚未产出素材时，自动生成（本地生图不可用会程序化兜底）。"""
+    st_path = wd / "design" / "style-template.json"
+    if not st_path.is_file():
+        return
+    try:
+        st = json.loads(st_path.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    if not st.get("asset_manifest"):
+        return
+    if (wd / "assets" / "generated" / "manifest.json").is_file():
+        return
+    script = SKILL_ROOT / "scripts" / "material" / "gen_assets.py"
+    if not script.is_file():
+        return
+    r = subprocess.run([sys.executable, str(script), "--workdir", str(wd), "--use-model"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        _cli.report(assets={"error": (r.stderr or r.stdout or "").strip()[-300:]},
+                    next="按 skills/kivi-material 补素材后重跑 pack")
+        _cli.fail(_cli.ERROR, "模板素材清单生成失败")
+    print((r.stdout or "").strip().splitlines()[-1] if (r.stdout or "").strip() else "素材已生成")
+
+
+def _prepare_engine_project(wd, engine_id):
+    """pack 前：按需生成模板素材、缺 garden 工程时编译 storyboard、对引擎目录做变量注入。"""
+    _ensure_assets(wd)
+    if engine_id == "garden-skills" and not (wd / "package" / "garden" / "index.html").is_file() \
+            and (wd / "design" / "storyboard.json").is_file():
+        code, res = run_script("scripts/design/compile_garden.py", ["--workdir", str(wd)])
+        if code != 0:
+            _cli.report(compile=res, next=res.get("next"))
+            _cli.fail(code, res.get("error") or "garden 工程编译失败")
+    for sub in ("package", "project"):
+        if (wd / sub).is_dir():
+            code, res = run_script("scripts/design/inject_vars.py", ["--workdir", str(wd), "--dir", sub])
+            if code != 0:
+                _cli.report(inject=res, next=res.get("next"))
+                _cli.fail(code, res.get("error") or "变量注入失败：补齐品牌/文案/素材上下文")
 
 
 def stage_pack(args):
@@ -275,7 +340,16 @@ def stage_pack(args):
         if code != 0:
             _cli.report(cover_validation=cres, next="按 skills/kivi-cover-reuse 修正封面后重跑")
             _cli.fail(code, cres.get("error") or "封面校验未通过")
-    engine_id = args.engine or meta.get("engine") or registry.default_engine()
+    engine_id = args.engine or meta.get("engine")
+    if not engine_id and (wd / "design" / "style-template.json").is_file():
+        try:
+            engine_id = (json.loads((wd / "design" / "style-template.json").read_text(encoding="utf-8"))
+                         .get("engine_hint") or "").strip() or None
+        except Exception:
+            engine_id = None
+    if not engine_id and (wd / "project" / "video.json").is_file():
+        engine_id = "popost"
+    engine_id = engine_id or registry.default_engine()
     entry = registry.get_engine(engine_id)
     if not entry:
         _cli.fail(_cli.USAGE, "未知引擎：%s（python scripts/engines.py list）" % engine_id)
@@ -287,6 +361,7 @@ def stage_pack(args):
         _cli.report(engine=info, next="python scripts/engines.py check %s" % engine_id)
         _cli.fail(_cli.DEPS, "引擎 %s 不可用：上游=%s，缺依赖=%s" % (engine_id, info["upstream"], info["missing_bins"]))
     action = args.action or "plan"
+    _prepare_engine_project(wd, engine_id)
     code, res = run_script(entry["adapter"], [action, "--workdir", str(wd)])
     if code != 0:
         _cli.report(engine=engine_id, action=action, adapter=res, next=res.get("next"))
@@ -326,6 +401,19 @@ def stage_qc(args):
     if code != 0:
         _cli.report(audio=audio, next=audio.get("next"))
         _cli.fail(code, audio.get("error") or "音频门禁未通过")
+    if (wd / "avatar" / "final_avatar.mp4").is_file():
+        code, avatar_report = run_script("scripts/design/avatar_gate.py", ["--workdir", str(wd)])
+        (wd / "qc" / "avatar_report.json").write_text(json.dumps(avatar_report, ensure_ascii=False, indent=1),
+                                                     encoding="utf-8")
+        if code != 0:
+            _cli.report(avatar=avatar_report, next="重生成与配音等长的数字人，或只在匹配时间段展示数字人")
+            _cli.fail(code, avatar_report.get("error") or "数字人口型同步门禁未通过")
+    # 保真门禁：有参考片时把成片与参考片测量对比（popost/ffmpeg 本地，0 credits）
+    code, fid = run_script("scripts/design/fidelity_gate.py", ["--workdir", str(wd), "--video", str(finals[0])])
+    (wd / "qc" / "fidelity_report.json").write_text(json.dumps(fid, ensure_ascii=False, indent=1), encoding="utf-8")
+    if code != 0:
+        _cli.report(fidelity=fid, next=fid.get("next"))
+        _cli.fail(code, fid.get("error") or "保真门禁未通过：成片与参考片风格差距过大")
     manifest = run_manifest.write_manifest(wd)
     project.record_stage(wd, "qc", outputs=[str(p.relative_to(wd)) for p in finals] + ["run_manifest.json"])
     _cli.report(final_files=[str(p) for p in finals], duration=media_seconds(str(finals[0])),
@@ -345,6 +433,53 @@ def stage_mode(args):
                 next="auto=Bot 自行决策只在必停闸门停；manual=先一次问齐 6 项再动手")
 
 
+def stage_batch(args):
+    """批量：按 manifest（JSON 数组）对多个已备好分镜的项目依次 pack/render + qc。"""
+    mp = Path(args.manifest).expanduser()
+    if not mp.is_file():
+        _cli.fail(_cli.USAGE, "找不到 batch manifest：%s" % mp)
+    jobs = json.loads(mp.read_text(encoding="utf-8"))
+    if not isinstance(jobs, list) or not jobs:
+        _cli.fail(_cli.USAGE, "batch manifest 必须是非空数组：[{workdir, stages?, engine?, action?}]")
+    results, failed = [], 0
+    for i, job in enumerate(jobs):
+        if not isinstance(job, dict) or not job.get("workdir"):
+            results.append({"index": i, "ok": False, "error": "缺 workdir"})
+            failed += 1
+            continue
+        wd = Path(job["workdir"]).expanduser().resolve()
+        stages = job.get("stages") or ["pack", "qc"]
+        item = {"index": i, "workdir": str(wd), "stages": {}, "ok": True}
+        for st in stages:
+            sub = argparse.Namespace(workdir=str(wd), engine=job.get("engine"),
+                                     action=job.get("action") or "render", yes=True,
+                                     generate=None, avatar=None, brand=None, copy=None,
+                                     title=None, aspect=None, duration=None, mode=None)
+            try:
+                if st == "pack":
+                    stage_pack(sub)
+                elif st == "qc":
+                    stage_qc(sub)
+                elif st == "design":
+                    stage_design(sub)
+                else:
+                    _cli.fail(_cli.USAGE, "batch 不支持的阶段：%s" % st)
+                item["stages"][st] = "done"
+            except SystemExit as exc:
+                item["stages"][st] = "failed"
+                item["ok"] = False
+                item["error"] = "stage %s exit %s" % (st, exc.code)
+                break
+        if not item["ok"]:
+            failed += 1
+        results.append(item)
+    _cli.report(total=len(jobs), failed=failed, results=results,
+                next="查看 qc/fidelity_report.json 与 run_manifest.json；失败项按 error 重跑")
+    if failed:
+        _cli.fail(_cli.ERROR, "batch 有 %d/%d 个项目失败" % (failed, len(jobs)))
+    print("批量完成：%d 个项目全部成功" % len(jobs))
+
+
 HANDLERS = {
     "script": stage_script,
     "brand": stage_brand,
@@ -354,12 +489,13 @@ HANDLERS = {
     "pack": stage_pack,
     "qc": stage_qc,
     "mode": stage_mode,
+    "batch": stage_batch,
 }
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["init"] + STAGES + ["all", "mode"])
+    ap.add_argument("stage", choices=["init"] + STAGES + ["all", "mode", "batch"])
     ap.add_argument("--workdir")
     ap.add_argument("--title", default="")
     ap.add_argument("--copy")
@@ -372,6 +508,7 @@ def main():
     ap.add_argument("--mode", choices=["auto", "manual"])
     ap.add_argument("--action", choices=["plan", "build", "preview", "render", "qc"], default="plan")
     ap.add_argument("--generate", help="设计生成器脚本路径（design 阶段先执行再校验）")
+    ap.add_argument("--manifest", help="batch 清单 JSON：[{workdir, stages?, engine?, action?}]")
     ap.add_argument("--yes", action="store_true")
     a = ap.parse_args()
     if a.stage == "init":

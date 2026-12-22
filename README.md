@@ -43,6 +43,7 @@ skills/
   kivi-brand/            品牌资产包（logo、配色、字体、音色、口播图）
   kivi-design/           design 阶段：STYLE.md 与 storyboard.json
   kivi-video-style-reuse/ 参考片提炼风格模板与模板库
+  kivi-cover-gen/        图片生成式封面（模板库 templates/covers/）
   kivi-material/         素材层：级联抓原文、官网、截图、图片、视频
   aihot/                 内置：AIHOT 新闻发现
   beautiful-article/     内置：单文件 HTML 图文交付

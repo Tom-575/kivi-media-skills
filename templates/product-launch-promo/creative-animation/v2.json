@@ -1,0 +1,663 @@
+{
+  "schema": 3,
+  "id": "product-launch-promo/creative-animation",
+  "type": {
+    "id": "product-launch-promo",
+    "name": "科技产品宣传片"
+  },
+  "author": {
+    "id": "creative-animation",
+    "name": "创意者动画制作公司",
+    "platform": "bilibili",
+    "followers": ""
+  },
+  "source": {
+    "url": "https://www.bilibili.com/video/BV1mSCqz1E8U/",
+    "title": "Google谷歌最新产品功能宣传片，高级感没话说！UI设计顶流！",
+    "published": "2026-12-09",
+    "duration_s": 50.03,
+    "aspect": "16:9",
+    "resolution": "1920x1080",
+    "chapters": 0
+  },
+  "analysis": {
+    "basis": [
+      "style.py analyze 实测：50.03s · 1920x1080 · 30fps · 14 切点 · 17.1 次/分 · 中位镜头 1.10s · P90 7.97s",
+      "shots.json：15 镜 · 中位运动量 0.0393 · 帧间中位运动 0.0046 · 静止镜头 [1,14,15] · 最长镜头 9.13s",
+      "popost 本地拆解（0 credits，证据 test-artifacts/harvest/bilibili-lazycat/analysis/popost）：28 镜 / 27 边界（cut×13、dissolve×5、fade×3、shake×2、zoom×2、blur×1、wipe×1）/ 19 个元素事件 / 相机 move×6、unknown×22",
+      "音频实测：活跃占比 95% · 人声段中位 -9.1dB · p95 -7.3dB · 最大 -5.3dB · 静音段 1 处（47.5-50.0s）· 约 113 BPM 持续脉冲",
+      "目视审计：timeline_01-06、opening_16s、cuts_representative 与 popost/shots 逐帧表，覆盖黑底发光钩子、白底色环、彩色图标墙、暗场玻璃 UI、手机/设备样机、图标快闪与黑底落版",
+      "取证目录：test-artifacts/harvest/bilibili-lazycat/analysis",
+      "fframes 复刻版成片：16 镜 / 15 切点 / 30.0s，1920x1080 / 30fps；证据 test-artifacts/harvest/bilibili-lazycat/proj-lazycat-promo-fframes/final/proj-lazycat-promo-fframes-1080p.mp4"
+    ],
+    "confidence_by_dim": {
+      "narrative": "high",
+      "material_strategy": "high",
+      "motion_grammar": "medium",
+      "editing_rhythm": "high",
+      "composition": "high",
+      "typography_captions": "medium",
+      "color_atmosphere": "high",
+      "sound_design": "medium",
+      "brand_slots": "high",
+      "evidence": "high"
+    },
+    "gaps": [
+      "未做 OCR：UI 内具体文案与字体名按抽帧目视估算，未逐字核对",
+      "未做语音识别与人工试听：实测音轨无人声、约 113 BPM 持续脉冲；BGM 曲风与音效类型为推断",
+      "popost 有 29 条未恢复项（部分镜头相机类型、非标准转场路径），已用连续帧人工判读补全主要动效",
+      "动效时长为抽帧与连续段估算，未逐帧测量缓动曲线与精确弹簧参数",
+      "图标快闪段每镜时长约 0.2-0.5s，具体逐图标秒数为抽帧估算"
+    ]
+  },
+  "summary": "高饱和色彩与黑白舞台交替的科技产品功能宣传片：无口播、强节拍音乐；用发光渐变、流体色环、圆角胶囊 UI、玻璃拟态芯片、设备样机与图标快闪，把功能点演成连续变形的产品镜头，最后以品牌标志落版。",
+  "description": "16:9 横屏全屏。三种舞台交替：①近黑底霓虹舞台，边缘彩色光晕 + 发光渐变线拉伸成输入框 + 半透明玻璃 UI 芯片群；②浅色纯色舞台，居中巨型 3D 渐变主体/色环/胶囊按钮/设备样机，主体持续缩放、旋转、变形；③白底图标快闪舞台，居中图标每 0.2-0.5s 换一个。无真人口播与底部字幕条，文案只作为 UI 内标签/提示词。快节奏：14 个硬切点 / 17.1 次/分，popost 有效变化 32.4 次/分，中位镜头 1.10s；转场以硬切为主，辅以闪白、溶解、缩放、震动、模糊与色块擦除。 本 v2 为 fframes 贴近原片复刻版：把原片 15 镜 / 14 切点压缩为 16 镜 / 15 切点、30 秒，保留黑底霓虹钩子、白底流体色环、彩色图标墙、珊瑚色大标志舞台、暗场玻璃 UI、手机/桌面样机、多设备生态、图标快闪与黑底落版。",
+  "tags": [
+    "横屏",
+    "科技产品宣传",
+    "UI动效",
+    "无口播",
+    "强节拍",
+    "发光渐变",
+    "玻璃拟态",
+    "设备样机",
+    "图标快闪",
+    "高饱和"
+  ],
+  "fit_scenarios": [
+    "科技产品发布",
+    "App / AI 功能宣传",
+    "品牌 30 秒广告",
+    "功能亮点演示",
+    "发布会片头"
+  ],
+  "narrative": {
+    "structure": "冷开场光晕与搜索框钩子 → 品牌色流体变形与色环 → 彩色图标墙 → 暗场玻璃 UI 功能矩阵 → 手机与 AI 助手界面 → 多设备生态样机 → 图标快闪 → 品牌标志落版",
+    "hook": "0-2 秒：近黑画面边缘渗出彩色光晕，一条发光渐变线在中央拉伸成圆角搜索框，提示词逐字出现，光标闪烁等待输入",
+    "item_pattern": "每个功能点 = 一个核心 UI 控件或设备界面在纯色/暗场舞台中央放大出现 → 完成一次状态变化（输入、生成、变形、切换）→ 快速推近或色块擦除切到下一个",
+    "ending": "多个产品图标按拍点快闪（每 0.2-0.5 秒换一个），最后回到品牌标志，纯黑底停留落版",
+    "presence": "无真人出镜；产品 UI、图标、设备样机与抽象品牌图形承担全部叙事"
+  },
+  "material_strategy": {
+    "types": [
+      "动态 UI 控件：搜索框、胶囊按钮、输入框、语音条、状态胶囊",
+      "3D 渐变品牌图形：流体色环、色块、渐变圆点、发光星形",
+      "玻璃拟态浮动 UI 芯片：圆角深色玻璃卡 + 发光描边 + 功能小图标",
+      "设备样机与 App 界面：手机、平板、桌面窗口，屏幕内为动态 UI",
+      "彩色圆角图标阵列：品牌色系图标墙，逐行错峰弹入",
+      "品牌标志/图标快闪：居中图标逐个切换，最后落版"
+    ],
+    "moving_ratio": "高：15 个分析镜头中 12 个持续运动（popost 25 个有效镜头中 20 个全程运动），仅首尾落版/定格镜头静止；中位运动量 0.0393",
+    "static_to_motion": "静态界面与图标不做静图停留：每个主体至少叠加缩放、位移、旋转、变形、逐字、错峰弹入或背景光晕流动之一；纯色背景用主体缩放/旋转补动",
+    "material_to_voice": "无口播；画面按约 113 BPM 音乐节拍推进，功能点以 1-3 秒快镜连续切换，重拍落在主体入场/变形/图标切换上",
+    "crop_mode": "全屏铺满，无固定窗口/分栏；设备样机可居中或偏置放大出血"
+  },
+  "motion_grammar": {
+    "camera": "多数镜头为平面 UI 动效；6 镜有相机运动：暗场 UI 矩阵约 5.6%/s 推近、图标墙约 1.9%/s 横移、设备样机约 65.3%/s 急推、手机界面约 18.1%/s 拉远、图标快闪前约 2.9%/s 拉远",
+    "text_motion": "提示词逐字打出；UI 标签/按钮文字随控件缩放或遮罩上滑进入；不使用独立大字标题",
+    "graphic_motion": "发光渐变线拉伸成输入框；色环/色块流体变形并由圆点粒子环绕；玻璃 UI 芯片错峰弹入并缓慢漂浮；设备样机从色块中推近；图标按拍点快闪",
+    "transitions": "硬切为主（13 次），辅以白闪/淡入淡出（3 次）、溶解（5 次）、缩放（2 次）、震动（2 次）、模糊（1 次）、擦除（1 次）；转场短促 0.03-0.5s，色块全屏擦过或闪白后换场",
+    "sync": "每个功能点入场、UI 状态变化和图标快闪对齐音乐重拍；无口播字幕同步",
+    "density": "高：17.1 次/分硬切，popost 有效变化 32.4 次/分，中位镜头 1.10s，P90 7.97s；每 0.5-1.0s 有一个可见变化",
+    "signature_move": "单色舞台上的巨型 3D 渐变主体 + 圆角胶囊 UI 连续变形：一个控件放大、变色、变形为下一个控件，配色块擦除/闪白切场"
+  },
+  "editing_rhythm": {
+    "measured": {
+      "duration_s": 50.03,
+      "cuts_count": 14,
+      "cuts_per_min": 17.1,
+      "median_shot_s": 1.1,
+      "p90_shot_s": 7.97,
+      "popost_shots": 28,
+      "popost_changes_per_min": 32.4,
+      "popost_median_shot_s": 1.8,
+      "audio_active_ratio": 0.95,
+      "audio_median_active_db": -9.1,
+      "audio_p95_db": -7.3,
+      "audio_max_db": -5.3,
+      "silence_segments": 1,
+      "shots": 15,
+      "median_motion": 0.0393,
+      "median_frame_motion": 0.0046,
+      "still_shots": [
+        1,
+        14,
+        15
+      ],
+      "min_shot_s": 0.1,
+      "max_shot_s": 9.13
+    },
+    "item_length": "单功能点 1-3s；完整段落 4-8s；全片 50s 压缩为 30s 时每段保留 2-4 个功能拍点",
+    "voice_pace": "无口播；音乐约 113 BPM，画面按拍点推进，片尾 2.5s 静音落版"
+  },
+  "composition": {
+    "skeleton": "全屏无固定框架；三种舞台交替：A 暗场霓虹舞台（近黑底 + 边缘彩色光晕 + 发光玻璃 UI 控件群）B 浅色纯色舞台（白/浅蓝/珊瑚红/淡紫/薄荷绿底 + 居中巨型 3D 渐变主体/设备样机）C 白底图标快闪舞台（居中图标逐个切换）",
+    "hierarchy": [
+      "第一视觉：巨型渐变主体 / 设备样机 / 核心 UI 控件（居中，占画面高度 1/3 以上）",
+      "第二视觉：周围浮动的玻璃功能芯片 / 小图标",
+      "第三视觉：UI 内文字标签与提示词",
+      "第四视觉：角落品牌 logo / 水印",
+      "无底部字幕条"
+    ],
+    "zones": [
+      {
+        "role": "主舞台区",
+        "content": "巨型渐变主体、设备样机或核心 UI 控件",
+        "relative_area": "画面中央约 80%-90% 面积",
+        "behavior": "持续缩放/旋转/变形，随拍点切换状态"
+      },
+      {
+        "role": "氛围/辅助元素区",
+        "content": "边缘彩色光晕、浮动玻璃 UI 芯片、粒子圆点、细网格",
+        "relative_area": "主体四周 10%-20% 边距",
+        "behavior": "错峰弹入后缓慢漂浮，随主体推拉产生视差"
+      },
+      {
+        "role": "品牌位",
+        "content": "角落 {{brand.logo}} / {{brand.watermark}}",
+        "relative_area": "顶部角落小面积",
+        "behavior": "常驻或随舞台明暗切换深浅版本"
+      },
+      {
+        "role": "落版区",
+        "content": "居中品牌标志 + 品牌名/口号",
+        "relative_area": "画面中央，片尾 2-3 秒",
+        "behavior": "从上一图标变形/闪切进入，落定后保持"
+      }
+    ],
+    "fixed_vs_variable": "固定：全屏单主体、圆角胶囊/玻璃拟态视觉语言、短促转场、角落品牌位、片尾标志落版；可变：每段主色、主体形态、UI 文案、设备样机、图标顺序"
+  },
+  "typography_captions": {
+    "subtitle_style": "无口播字幕条；文案只作为 UI 内标签/提示词出现（输入框占位、按钮文字、界面标题），高对比小字号，跟随 UI 控件运动",
+    "subtitle_limits": {
+      "lines": "单行",
+      "max_chars_per_line": "约 12-18 个字符（UI 内文案，目视估算）",
+      "relative_height": "小于画面高度 6%，不设底部字幕带"
+    },
+    "title_style": "极少独立大标题；主要用 UI 内文案与图标表意；片尾品牌标志即标题",
+    "keyword_highlight": "关键词用彩色渐变描边/发光或胶囊底色强调，不做荧光笔与手绘下划线",
+    "font_feel": "几何无衬线 + 圆润科技感，中英文混排，字重中等偏粗"
+  },
+  "visual_grammar": {
+    "style_kind": "高级 UI 动效 + 3D 渐变图形 + 玻璃拟态科技产品宣传",
+    "motif": "圆角胶囊、发光渐变线、流体色环/色块、半透明玻璃 UI 芯片、居中设备样机",
+    "forbidden": [
+      "禁止口播字幕条与底部大字幕",
+      "禁止大面积纯色/半透明卡片遮挡主素材",
+      "禁止持续扫描条、噪点、暗角等装饰动画",
+      "禁止复用原片品牌标志、四色体系与产品图标",
+      "禁止把整屏 UI 截图静止播放",
+      "禁止长淡入淡出与无运动空拍",
+      "禁止低清、拉伸、变形的素材",
+      "禁止纯文字卡无主视觉",
+      "禁止同屏超过 3 个高饱和主色同时抢主体"
+    ]
+  },
+  "text_rules": {
+    "max_chars_per_screen": "UI 内文案单行 ≤ 18 个字符；同屏不超过 2 条短文案",
+    "number_check": "出现的功能名、参数与效果必须来自品牌方确认信息，不编造未提供的性能数字",
+    "note": "所有文字都在 UI 控件内部或小型标签里，不做独立大字幕；品牌名与标志只在品牌位/落版出现"
+  },
+  "generation_policy": {
+    "allowed": [
+      "品牌官方资产（logo、IP 形象、主题色、字体）",
+      "代码生成的 UI 控件、设备样机、3D 渐变图形与图标",
+      "本地图片生成模型生成的抽象背景/氛围主视觉（可选）",
+      "品牌 BGM 与音效"
+    ],
+    "limits": "生成素材只做抽象背景、氛围与图形，不生成真实产品界面截图冒充官方；不生成原片任何图标、标志或界面；生成图不超过总镜头 30%"
+  },
+  "material_brief": {
+    "sources": [
+      "品牌官方资产（logo / 主题色 / IP 形象 / 字体）",
+      "代码生成的 UI 控件与 3D 图形",
+      "本地图片生成模型生成的抽象主视觉（可选）",
+      "品牌 BGM 与音效"
+    ],
+    "image": {
+      "standard": "16:9 横屏或透明底 PNG，短边 ≥ 1024px；每镜 1-2 张；可选 1-3 张抽象主视觉",
+      "content": "抽象渐变光晕、品牌色 3D 流体图形、品牌 IP 插画",
+      "avoid": "原片图标、界面截图、品牌标志与水印；带文字的水印图"
+    },
+    "video": {
+      "standard": "无",
+      "content": "动态画面全部由 garden-skills / motion-showreel 代码生成",
+      "avoid": "原片视频片段"
+    },
+    "screenshot": {
+      "standard": "无",
+      "content": "产品界面由代码按品牌文案构建，不采集外部截图",
+      "avoid": "原片界面截图与带平台水印的截图"
+    },
+    "text": {
+      "standard": "每屏 UI 内文案 ≤ 18 字符；全片 4-6 个功能点；品牌名与口号与官方一致",
+      "content": "品牌名、产品功能短句、按钮/输入框占位文案",
+      "avoid": "原片文案、未确认的参数与夸大宣传语"
+    },
+    "article": {
+      "standard": "无",
+      "content": "不采集文章",
+      "avoid": "原片简介与评论"
+    },
+    "website": {
+      "standard": "品牌官网或官方介绍页 1 个，仅核对品牌名、功能与口号",
+      "content": "官方产品名、功能描述、品牌口号",
+      "avoid": "登录墙页面与未授权素材"
+    }
+  },
+  "color_atmosphere": {
+    "roles": "暗场舞台：近黑底 + {{brand.tokens.accent}} / {{brand.tokens.accent2}} 光晕 + 白色玻璃高光；浅色舞台：白或品牌浅色底 + {{brand.tokens.accent}} 到 {{brand.tokens.accent2}} 的 3D 渐变主体；强调色只给核心控件/当前功能",
+    "mood": "高级、干净、未来感；明暗舞台交替形成呼吸，片尾回到深色落版",
+    "texture": "细网格/点阵只作暗场轻微空间参照，可随镜头视差移动；不使用持续扫描条、噪点或暗角"
+  },
+  "sound_design": {
+    "voice": "无口播（实测无人声；若品牌宣传片需要口播，可另加品牌音色画外音，不改变画面节奏）",
+    "bgm": "全程电子/未来感配乐，实测约 113 BPM 持续脉冲，活跃占比 95%，人声段中位 -9.1dB；片尾 47.5-50.0s 静音留白（推断：合成器 + 鼓组）",
+    "sfx_triggers": "实测响度突增 2 处（7.5s、42.0s）；推断：UI 弹入/图标快闪配轻量 click/pop，转场配短 whoosh，重拍配低频 impact",
+    "silence": "片尾约 2.5s 静音落版（实测 47.5-50.0s）"
+  },
+  "brand_slots": {
+    "defaults": "左上角常驻 {{brand.logo}} + 右上角 {{brand.watermark}}；片尾 2 秒品牌落版（{{brand.logo}} + {{brand.channel}}）",
+    "overrides": [
+      "暗场舞台使用 {{brand.logo_dark}} 或深底版本；浅色舞台使用 {{brand.logo_light}}",
+      "IP 形象使用 {{brand.chibi}}",
+      "主色/辅助色/字体取 {{brand.tokens}} / {{brand.fonts}}"
+    ]
+  },
+  "replicate": [
+    "开场 0-2 秒：近黑底边缘先亮起彩色光晕，一条发光渐变线在中央从细线拉伸成圆角搜索框，提示词逐字打出，光标闪烁",
+    "浅色舞台换场：上一镜的发光色块扩散铺满画面，闪白后露出纯白/浅色底，居中巨型 3D 渐变主体从 0.7 弹到 1 并持续旋转/呼吸",
+    "流体图形段：色环/色块做形态变形（圆环 → 半环 → 色块），周围小圆点沿轨道错峰弹出并缓慢环绕，主体持续放大推近",
+    "图标墙段：彩色圆角图标按行/列错峰 30-60ms 弹入，整面墙同时缓慢横移或推近，不让画面停住",
+    "暗场 UI 段：近黑底 + 细网格，中央发光胶囊按钮放大，周围玻璃 UI 芯片错峰弹出并缓慢漂浮，配 5.6%/s 推近",
+    "功能演示段：设备样机从品牌色块中急推出现，屏幕内 UI 从输入 → 生成中 → 结果完成一次状态变化",
+    "图标快闪段：每个图标居中停留 0.2-0.5 秒，用缩放/闪白硬切切换，节奏逐渐收紧",
+    "落版段：最后一个图标变形/闪切为品牌标志，背景回到近黑，标志落定后保持 2 秒",
+    "转场语法：硬切落在拍点；大段切换用色块全屏擦除或闪白；短转场 0.03-0.5 秒，不做长淡入淡出",
+    "每 0.5-1.0 秒至少一个可见变化；同一时刻只突出一个主运动，其他元素缓慢跟随或静止",
+    "无口播字幕条；文案只放在 UI 控件内部，单行 ≤ 18 字符，跟随控件缩放/逐字出现",
+    "fframes 复刻版 16 镜映射：s00 暗场搜索钩子 → s01 暗场 UI 芯片 → s02 白底渐变色环 → s03 白底图标墙 → s04 珊瑚色大标志舞台 → s05 暗场玻璃 UI 矩阵 → s06 浅色手机样机 → s07 暗场桌面窗口 → s08 暗场四节点管线 → s09 暗场成片预览 → s10 浅色多设备生态 → s11 薄荷色大胶囊 → s12 奶油色贴纸合奏 → s13/s14 白底图标快闪 → s15 黑底品牌落版"
+  ],
+  "variable": [
+    "品牌资产（logo 深浅版本、主题色、字体、IP 形象）",
+    "功能点数量与顺序",
+    "UI 内文案、按钮文字与提示词",
+    "每段主色与 3D 渐变配色",
+    "设备样机类型与屏幕内容",
+    "图标快闪的图标集合与顺序",
+    "BGM 与音效素材"
+  ],
+  "do_not_copy": [
+    "原片品牌标志、四色体系与产品图标",
+    "原片 UI 界面截图、设备画面与功能文案",
+    "原片具体镜头顺序、分镜时长与转场时间点",
+    "原片作者水印、片头片尾与账号名",
+    "原片 BGM 与音效素材"
+  ],
+  "engine_hint": "fframes",
+  "motion_metrics": {
+    "median_motion": 0.0393,
+    "median_frame_motion": 0.0046,
+    "still_ratio_max": 0.93,
+    "cuts_per_min": 32.4,
+    "median_shot_s": 1.1,
+    "p90_shot_s": 7.97,
+    "popost_motion_mean": 5.3386
+  },
+  "media_policy": {
+    "full_bleed": true,
+    "min_media_per_scene": 1,
+    "static_to_motion": "静态主视觉必须叠加缩放、位移、旋转或光晕流动之一；UI 控件需有逐字、弹入或形态变形"
+  },
+  "shot_types": [
+    {
+      "name": "暗场发光钩子",
+      "skeleton": "近黑底 + 边缘彩色光晕 + 中央发光渐变线/输入框",
+      "media_fill": "代码生成的发光渐变线与输入框",
+      "overlay_layers": [
+        "提示词逐字",
+        "光标闪烁",
+        "品牌位"
+      ],
+      "typical_duration_s": "1.5-3",
+      "asset_kind": "generated_infographic"
+    },
+    {
+      "name": "浅色流体主视觉",
+      "skeleton": "纯白/浅色底 + 居中巨型 3D 渐变色环或色块",
+      "media_fill": "代码生成的渐变流体图形与粒子圆点",
+      "overlay_layers": [
+        "品牌位",
+        "小型功能标签"
+      ],
+      "typical_duration_s": "1-2.5",
+      "asset_kind": "generated_infographic"
+    },
+    {
+      "name": "玻璃 UI 功能矩阵",
+      "skeleton": "近黑底 + 细网格 + 中央发光胶囊 + 四周浮动玻璃芯片",
+      "media_fill": "代码生成的玻璃拟态 UI 控件群",
+      "overlay_layers": [
+        "UI 内标签",
+        "状态胶囊",
+        "品牌位"
+      ],
+      "typical_duration_s": "1.5-3",
+      "asset_kind": "generated_infographic"
+    },
+    {
+      "name": "设备样机演示",
+      "skeleton": "品牌色块/浅色底 + 居中或偏置手机/平板/桌面窗口",
+      "media_fill": "代码生成的设备样机与屏幕内动态 UI",
+      "overlay_layers": [
+        "屏幕内状态变化",
+        "品牌位"
+      ],
+      "typical_duration_s": "1.5-3",
+      "asset_kind": "generated_infographic"
+    },
+    {
+      "name": "图标快闪",
+      "skeleton": "白/浅色底 + 居中单个品牌色图标逐个切换",
+      "media_fill": "品牌色图标/简化图形",
+      "overlay_layers": [
+        "闪白硬切",
+        "缩放脉冲"
+      ],
+      "typical_duration_s": "0.2-0.5",
+      "asset_kind": "generated_sticker"
+    },
+    {
+      "name": "品牌落版",
+      "skeleton": "近黑底 + 居中品牌标志 + 品牌名/口号",
+      "media_fill": "{{brand.logo_dark}} 或 {{brand.logo_light}}",
+      "overlay_layers": [
+        "标志弹入",
+        "品牌名淡入"
+      ],
+      "typical_duration_s": "2-3",
+      "asset_kind": "generated_sticker"
+    }
+  ],
+  "beat_sheet": [
+    {
+      "trigger": "开场 0s",
+      "layer": "overlay",
+      "primitive": "wipe-reveal",
+      "target": "发光渐变线",
+      "ease": "out",
+      "duration_s": "0.5-0.8"
+    },
+    {
+      "trigger": "搜索框成形",
+      "layer": "overlay",
+      "primitive": "type-on",
+      "target": "提示词",
+      "ease": "linear",
+      "duration_s": "0.8-1.2"
+    },
+    {
+      "trigger": "主视觉入场",
+      "layer": "main",
+      "primitive": "pop",
+      "target": "3D 渐变主体",
+      "ease": "out-back",
+      "duration_s": "0.4-0.6"
+    },
+    {
+      "trigger": "主视觉停留",
+      "layer": "media",
+      "primitive": "punch-in",
+      "target": "渐变主体/设备样机",
+      "ease": "in-out",
+      "duration_s": "1.0-2.0"
+    },
+    {
+      "trigger": "图标墙入场",
+      "layer": "overlay",
+      "primitive": "stagger-list",
+      "target": "圆角图标阵列",
+      "ease": "out-back",
+      "duration_s": "0.4-0.8"
+    },
+    {
+      "trigger": "玻璃芯片入场",
+      "layer": "overlay",
+      "primitive": "pop",
+      "target": "玻璃 UI 芯片",
+      "ease": "out-back",
+      "duration_s": "0.25-0.45"
+    },
+    {
+      "trigger": "功能状态切换",
+      "layer": "overlay",
+      "primitive": "flash-cut",
+      "target": "中央胶囊/状态标签",
+      "ease": "out",
+      "duration_s": "0.15-0.3"
+    },
+    {
+      "trigger": "图标快闪",
+      "layer": "main",
+      "primitive": "pulse",
+      "target": "居中图标",
+      "ease": "out-back",
+      "duration_s": "0.2-0.4"
+    },
+    {
+      "trigger": "镜头切换",
+      "layer": "ground",
+      "primitive": "slide-in",
+      "target": "品牌色块遮罩",
+      "ease": "out",
+      "duration_s": "0.2-0.35"
+    },
+    {
+      "trigger": "片尾落版",
+      "layer": "overlay",
+      "primitive": "sticker-pop",
+      "target": "品牌标志",
+      "ease": "out-back",
+      "duration_s": "0.5-0.8"
+    }
+  ],
+  "narrative_animation": {
+    "role": "用发光渐变线、胶囊 UI 与 3D 渐变主体的连续变形把功能点串成一条产品演示线；每镜一个核心对象放大并完成一次状态变化，图标快闪收束到品牌落版",
+    "layer_stack": [
+      "舞台背景（纯色或近黑 + 光晕/细网格）",
+      "巨型渐变主体或设备样机",
+      "浮动玻璃 UI 芯片与图标",
+      "UI 内文案/提示词",
+      "角落品牌位与片尾落版"
+    ],
+    "timing": {
+      "enter": "主体 0.4-0.6s 弹入或擦入；玻璃芯片错峰 0.25-0.45s 弹出；图标快闪 0.15-0.3s 硬切",
+      "hold": "主体停留 1-3s 并持续缩放/旋转/变形，不做静止空拍",
+      "stagger": "同类元素按阅读方向错峰 30-60ms；图标墙按行/列错峰",
+      "exit": "离场 0.15-0.3s 快于进场，用色块擦除/闪白/推近出画"
+    },
+    "text_beats": [
+      {
+        "name": "提示词逐字",
+        "trigger": "搜索框成形",
+        "motion": "type-on 逐字打出，光标闪烁，0.8-1.2s 完成"
+      },
+      {
+        "name": "搜索框弹入",
+        "trigger": "开场 1.2-2s",
+        "motion": "胶囊从细线拉伸到完整宽度，out 缓动，随后轻微呼吸"
+      },
+      {
+        "name": "流体主体变形",
+        "trigger": "浅色舞台换场",
+        "motion": "3D 渐变主体从 0.7 弹到 1，色相沿品牌主色到辅助色缓慢流动，持续旋转"
+      },
+      {
+        "name": "粒子圆点环绕",
+        "trigger": "色环停留",
+        "motion": "小圆点按轨道错峰弹出并缓慢环绕，随主体推近放大"
+      },
+      {
+        "name": "玻璃芯片错峰弹入",
+        "trigger": "暗场 UI 段",
+        "motion": "四周玻璃芯片按 30-60ms 错峰从 0.8 弹到 1，之后缓慢漂浮"
+      },
+      {
+        "name": "功能状态切换",
+        "trigger": "中央胶囊/输入框状态变化",
+        "motion": "按钮由待机色变为强调色，文字从占位切换为结果，flash-cut 0.15-0.3s"
+      },
+      {
+        "name": "图标快闪",
+        "trigger": "片尾 3-5s",
+        "motion": "居中图标每 0.2-0.5s 脉冲缩放并硬切为下一个，节奏逐渐收紧"
+      },
+      {
+        "name": "品牌落版",
+        "trigger": "片尾最后 2-3s",
+        "motion": "最后一个图标变形/闪切为品牌标志，sticker-pop 0.5-0.8s 落定，品牌名随后淡入"
+      }
+    ],
+    "effects": [
+      "发光渐变线拉伸",
+      "提示词逐字",
+      "3D 渐变主体流体变形",
+      "粒子圆点环绕",
+      "玻璃芯片错峰弹入",
+      "色块全屏擦除",
+      "闪白硬切",
+      "图标脉冲快闪",
+      "品牌标志弹入落版"
+    ]
+  },
+  "effects": [
+    {
+      "name": "发光渐变线拉伸",
+      "when": "开场 0-1s",
+      "look": "细线从中心向两侧拉长，两端带彩色光晕，out 缓动",
+      "duration": "0.5-0.8s"
+    },
+    {
+      "name": "提示词逐字",
+      "when": "搜索框成形后",
+      "look": "文字按字出现，光标在末尾闪烁，linear 节奏",
+      "duration": "0.8-1.2s"
+    },
+    {
+      "name": "3D 渐变主体流体变形",
+      "when": "每个浅色舞台镜头",
+      "look": "主体形状在圆环/半环/色块间连续变化，品牌主色到辅助色渐变流动，整体持续旋转/推近",
+      "duration": "1.0-2.5s"
+    },
+    {
+      "name": "粒子圆点环绕",
+      "when": "色环/主视觉停留",
+      "look": "8-14 个小圆点沿轨道错峰弹出并缓慢环绕，尺寸与主体呼应",
+      "duration": "0.4-0.8s 入场，之后持续"
+    },
+    {
+      "name": "玻璃芯片错峰弹入",
+      "when": "暗场 UI 段入场",
+      "look": "半透明深色玻璃圆角芯片从 0.8 弹到 1，带发光描边，之后缓慢漂浮",
+      "duration": "0.25-0.45s/个，错峰 30-60ms"
+    },
+    {
+      "name": "色块全屏擦除",
+      "when": "大段切换",
+      "look": "品牌色圆角色块从画面一侧或中心扩散铺满，再退开露出下一镜",
+      "duration": "0.3-0.5s"
+    },
+    {
+      "name": "闪白硬切",
+      "when": "明暗舞台切换/功能状态切换",
+      "look": "全屏 1-2 帧白闪，下一镜从白场中快速弹出主体",
+      "duration": "0.1-0.2s"
+    },
+    {
+      "name": "图标脉冲快闪",
+      "when": "片尾图标段",
+      "look": "图标从 0.85 弹到 1.05 再回落，硬切为下一个图标",
+      "duration": "0.2-0.4s/个"
+    },
+    {
+      "name": "品牌标志弹入落版",
+      "when": "片尾最后 2-3s",
+      "look": "标志从 0.6 弹到 1，out-back 轻微过冲，背景保持近黑，品牌名随后淡入",
+      "duration": "0.5-0.8s"
+    }
+  ],
+  "asset_manifest": [
+    {
+      "id": "brand_logo",
+      "kind": "generated_sticker",
+      "required": true,
+      "count": 2,
+      "spec": "品牌官方 logo 透明底 PNG，浅色/深色两个版本；短边 ≥ 512px，用于角落品牌位与片尾落版",
+      "use": "品牌位与落版"
+    },
+    {
+      "id": "brand_ip",
+      "kind": "generated_sticker",
+      "required": false,
+      "count": 1,
+      "spec": "品牌 IP 形象透明底 PNG，短边 ≥ 512px；可选出现在图标快闪或落版旁",
+      "use": "品牌人格化点缀"
+    },
+    {
+      "id": "ui_scenes",
+      "kind": "generated_infographic",
+      "required": true,
+      "count": 5,
+      "spec": "代码生成的 UI 控件、玻璃芯片、设备样机与 3D 渐变图形；每镜一个核心主体，1920x1080 画布实时绘制，不烘焙整屏静态图",
+      "use": "功能演示主画面"
+    },
+    {
+      "id": "icon_flash",
+      "kind": "generated_sticker",
+      "required": true,
+      "count": 4,
+      "spec": "4-6 个品牌色简化图标/符号，透明底或代码矢量绘制，短边 ≥ 256px；每个图标居中快闪 0.2-0.5s",
+      "use": "片尾图标快闪段"
+    }
+  ],
+  "transitions": [
+    {
+      "type": "cut",
+      "count": 13,
+      "duration_s": 0.03
+    },
+    {
+      "type": "fade",
+      "count": 3,
+      "duration_s": 0.4
+    },
+    {
+      "type": "dissolve",
+      "count": 5,
+      "duration_s": 0.21
+    },
+    {
+      "type": "flash",
+      "count": 2,
+      "duration_s": 0.53
+    },
+    {
+      "type": "zoom",
+      "count": 2,
+      "duration_s": 0.34
+    },
+    {
+      "type": "wipe",
+      "count": 1,
+      "duration_s": 0.1
+    }
+  ],
+  "replication_notes": {
+    "version": "v2",
+    "engine": "fframes + garden-skills",
+    "shot_count": 16,
+    "cut_count": 15,
+    "duration_s": 30.0,
+    "project": "test-artifacts/harvest/bilibili-lazycat/proj-lazycat-promo-fframes"
+  }
+}

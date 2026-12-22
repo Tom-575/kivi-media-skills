@@ -1,8 +1,21 @@
 {
   "version": 1,
-  "default": "remotion-sticker",
-  "default_install": ["remotion-sticker", "garden-skills", "web-video-presentation"],
+  "default": "garden-skills",
+  "default_install": ["garden-skills", "remotion-sticker", "web-video-presentation"],
   "engines": [
+    {
+      "id": "popost",
+      "name": "popost · HTML/CSS 场景复刻与渲染",
+      "kind": "render",
+      "upstream": {"repo": "popost", "url": ""},
+      "provides": ["render.html-scenes", "scene.html-css", "sticker-layout", "typography", "video.replicate"],
+      "needs_avatar": false,
+      "scene_types": ["title", "bigNumber", "comparison", "checklist", "bulletList", "diagram", "timeline", "image", "quote", "cta", "stickerBubble", "presenter", "custom"],
+      "requires": {"bins": ["popost", "node"]},
+      "adapter": "engines/popost/adapter.py",
+      "reference": "references/engines/popost.md",
+      "skill": "repos/popost/skills/popost/SKILL.md"
+    },
     {
       "id": "remotion-sticker",
       "name": "贴纸 MG 包装（内置默认）",

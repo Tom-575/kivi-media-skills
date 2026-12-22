@@ -28,9 +28,14 @@
 python engines/garden-skills/adapter.py check
 python engines/garden-skills/adapter.py tools             # 列出工具与各自 SKILL.md 路径
 python engines/garden-skills/adapter.py plan --workdir <wd>
+python engines/garden-skills/adapter.py build --workdir <wd>     # 缺工程时用 motion-showreel scaffold 初始化
+python engines/garden-skills/adapter.py preview --workdir <wd>   # render.mjs --still 抽帧到 qa/stills
+python engines/garden-skills/adapter.py render --workdir <wd>    # render.mjs 出 package/out/main.mp4
 ```
 
-`build / preview / render` 尚未接入本包适配器（会提示未接入）；实际制作按对应工具的上游 `SKILL.md` 执行，入口在 `engines/garden-skills/upstream/skills/<tool>/SKILL.md`。
+默认引擎（`engines/registry.json` 的 `default`）。工程目录 `<wd>/package/garden/`：设计阶段按 `motion-showreel` 的 `render(t)` 契约写 `index.html` + `motion.js` + `timeline.js`，适配器负责初始化、抽帧预览与渲染；有配音时自动带入 `audio/voice.wav`。
+
+其余工具（`sound-studio`、`gpt-image-2`、`figure-studio` 等）按上游 `SKILL.md` 执行，入口在 `engines/garden-skills/upstream/skills/<tool>/SKILL.md`。
 
 ## 选用规则
 

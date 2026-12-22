@@ -1,0 +1,258 @@
+{
+  "schema": 3,
+  "id": "product-launch-promo/apple",
+  "type": { "id": "product-launch-promo", "name": "产品发布宣传片" },
+  "author": { "id": "apple", "name": "apple" },
+  "source": {
+    "url": "https://www.bilibili.com/video/BV1Ce4y1h7od/",
+    "title": "旗舰手机 灵动岛 产品宣传片（53.5s 参考）",
+    "published": "",
+    "duration_s": 53.5,
+    "aspect": "16:9",
+    "resolution": "1920x1080",
+    "chapters": 0
+  },
+  "summary": "黑场高奢产品宣传片：近黑舞台 + 单色辉光描边，用微距特写、发光弧线扫过产品轮廓、胶囊形「岛」变形与手机屏幕 UI 演示串联功能点，中段极简居中字幕，最后产品揭幕与发光标志落版；124 BPM 电子配乐驱动，无口播。",
+  "description": "16:9 横屏 53.5s（参考），实测 12 镜、12.4 次/分切点、中位镜头 2.77s、平均亮度 26。全片几乎纯黑底，主色为品牌紫/青单一辉光色；镜头以微距特写（镜片、边框、发光弧线）开场，中段进入手机正面 UI 与灵动胶囊变形演示，随后居中极简字幕引入产品名，再以产品正面/背面/侧边 3D 揭幕，结尾发光标志在纯黑上浮现并长时间静置。转场以淡入淡出/暗场匹配切为主，少量光带擦除。",
+  "tags": ["横屏", "产品发布", "暗场", "辉光描边", "微距特写", "胶囊岛", "手机UI", "极简字幕", "电子配乐", "高奢质感"],
+  "fit_scenarios": ["品牌/产品宣传片", "Logo 与 IP 形象发布", "功能卖点演示", "App 产品介绍"],
+  "narrative": {
+    "structure": "黑场微距发光弧线钩子 → 材质/镜头特写群 → 发光胶囊「岛」成形 → 手机屏幕 UI 功能演示 → 居中极简字幕引入 → 产品 3D 揭幕（正/背/侧） → 发光品牌标志落版并静置",
+    "hook": "0-3 秒纯黑画面中一条品牌色发光弧线从画外滑入、弯折并扫过产品轮廓，画面其余部分全黑，靠光线的出现与移动抓人",
+    "item_pattern": "每个功能点 = 一个产品局部或屏幕 UI 在纯黑舞台中央被辉光打亮 → 完成一次形态/状态变化（胶囊拉伸、通知展开、界面切换）→ 暗场淡出或光带擦除切到下一个",
+    "ending": "产品揭幕镜头后回到纯黑，品牌标志由暗到亮带光晕浮现，停留 2-3 秒，最后全黑收尾",
+    "presence": "无真人出镜；产品本体、屏幕 UI、发光标志与极简居中字幕承担全部叙事"
+  },
+  "material_strategy": {
+    "types": [
+      "品牌 logo 与 IP 形象透明底资产（微距/辉光打亮/落版）",
+      "代码绘制的手机样机与屏幕内动态 UI（桌面、胶囊岛、卡片通知、功能界面）",
+      "代码绘制的品牌色辉光弧线、光带擦除、粒子与暗场光晕",
+      "真实质感特写：金属/玻璃高光、镜头模组、边框反光（可用本地生图或矢量渐变模拟）",
+      "极简居中字幕（产品名/口号，白或品牌色细字）"
+    ],
+    "moving_ratio": "高：popost 12 镜中 10 镜全程运动（开头 10 镜连续运动），仅结尾落版静止；中位运动量 0.0089、popost 运动均值 4.42，靠镜头推拉与光效持续运动",
+    "static_to_motion": "任何静帧资产都必须叠加运动：缓慢推近/拉远、辉光扫过（沿轮廓高光移动）、轻微旋转/悬浮、字幕逐字或上滑；禁止静图定格空拍",
+    "material_to_voice": "参考片无口播，画面按约 124 BPM 节拍网格推进（首拍 0.35s、每 0.484s 一拍）；如品牌宣传片需要口播，口播句落在镜头切换或胶囊变形的拍点上，字幕跟随口播但保持极简居中样式",
+    "crop_mode": "全屏铺满，无固定窗口/分栏；产品与 logo 居中特写可出血裁切，暗场留黑"
+  },
+  "motion_grammar": {
+    "camera": "popost 实测 5 镜有相机运动（move×5）：镜头 03 推近 8.8%/s、镜头 04 拉远 51.9%/s + 下摇 16.2%/s、镜头 06 推近 4.0%/s、镜头 07 拉远 5.6%/s + 上摇 2.1%/s、镜头 10 拉远 4.1%/s + 上摇 1.4%/s；其余镜头为缓慢推近或局部元素运动",
+    "text_motion": "字幕为居中极简无衬线，逐词/逐行淡入（fade）或轻微上移出现，停留 0.8-1.5s 后淡出；不使用弹跳、描边大字或底部字幕条",
+    "graphic_motion": "发光弧线沿产品轮廓扫过并弯折；胶囊形「岛」从细线拉伸为圆角长条并左右扩展/收缩；屏幕内图标与卡片错峰弹入；光带水平/中心向外擦除换场；品牌标志由暗到亮带光晕浮现",
+    "transitions": "popost 实测：fade×4（均 0.68s）、wipe×3（均 0.53s）、cut×3、dissolve×1（0.17s）；以暗场淡入淡出和黑场匹配切为主，功能段之间用发光边缘擦除/闪白过渡，结尾硬切到纯黑",
+    "sync": "按 124 BPM 节拍网格切场（每拍 0.484s）；胶囊拉伸/UI 状态变化/字幕出现对齐拍点；参考片 36% 切点在拍上（略高于随机 29%），不强行逐拍硬切",
+    "density": "中低：12.4 次/分切点，中位镜头 2.77s，P90 10.51s；每镜 2-5 个可见变化（推拉、光扫、UI 状态、字幕），靠光效持续运动而非快切",
+    "signature_move": "纯黑舞台上的品牌色辉光弧线沿产品/标志轮廓扫过，把主体从黑暗中「描」出来；随后胶囊岛拉伸变形演示功能，最后发光标志落版"
+  },
+  "editing_rhythm": {
+    "measured": {
+      "cuts_per_min": 12.4,
+      "median_shot_s": 2.77,
+      "p90_shot_s": 10.51,
+      "audio_active_ratio": 0.76,
+      "median_motion": 0.0089,
+      "still_ratio_max": 0.97,
+      "popost_motion_mean": 4.4166,
+      "bpm": 124.0
+    },
+    "item_length": "单镜 0.8-13.3s，中位 2.77s；功能演示段每 1.5-3s 一个状态变化，开头微距段与结尾落版可长达 5-10s",
+    "voice_pace": "参考片无口播；如加口播，按 124 BPM 慢中速推进，每句 2-4 秒、句间留 0.3-0.8s，让画面与音乐有呼吸"
+  },
+  "composition": {
+    "skeleton": "全屏暗场单主体：纯黑/近黑底，产品、屏幕或标志居中占画面高度 60%-90%，四周大面积留黑；字幕居中叠在画面中上部/中央",
+    "hierarchy": [
+      "第一视觉：被辉光打亮的品牌 logo / IP 形象 / 手机样机（居中，占画面高度 1/2 以上）",
+      "第二视觉：沿轮廓移动的品牌色辉光弧线与光晕",
+      "第三视觉：居中极简字幕（产品名/口号）",
+      "第四视觉：屏幕内 UI 细节与角落小型品牌水印"
+    ],
+    "zones": [
+      { "role": "暗场主舞台", "content": "居中的产品/logo/IP 主体与轮廓辉光", "relative_area": "画面中央 60%-85% 高度，四周留黑", "behavior": "缓慢推拉、辉光沿轮廓扫过、主体轻微悬浮旋转" },
+      { "role": "字幕区", "content": "极简居中字幕（产品名、口号、功能短句）", "relative_area": "画面中央或中上部，单行不超过画面宽度 60%", "behavior": "淡入停留后淡出，逐句切换" },
+      { "role": "屏幕 UI 区", "content": "手机样机屏幕内的桌面、胶囊岛、卡片与功能界面", "relative_area": "样机屏幕内部", "behavior": "图标错峰弹入、胶囊岛拉伸展开、卡片滑入" },
+      { "role": "品牌位", "content": "角落 {{brand.logo}} / {{brand.watermark}}", "relative_area": "顶部角落小面积，低透明度", "behavior": "暗场常驻或仅在片尾落版出现" }
+    ],
+    "fixed_vs_variable": "固定：纯黑暗场、单一品牌色辉光、居中单主体、极简居中字幕、发光标志落版；可变：主体是 logo / IP / 手机样机、辉光颜色取品牌主色、字幕文案与功能点顺序"
+  },
+  "typography_captions": {
+    "subtitle_style": "居中极简无衬线字幕，白色或品牌浅色，细到中等字重，无底板无描边；出现方式为淡入/轻微上移，单行显示；实测文字带集中在画面中上部与中央（top y=0.15~0.26 命中 58%，middle y=0.46~0.53 命中 25%）",
+    "subtitle_limits": { "lines": "单行", "max_chars_per_line": "中文 ≤ 12 字或英文 ≤ 28 字符（居中细字，目视估算）", "relative_height": "字高约为画面高度 3%-5%" },
+    "title_style": "产品名/品牌名用居中细字或中等字重，字距略宽；不使用超大标题、粗黑描边或彩色渐变字",
+    "keyword_highlight": "关键词不做荧光笔/描边；可用品牌主色或略高亮度强调单个词，其余保持白色",
+    "font_feel": "现代几何无衬线，干净、克制、高级；中英文混排，字重 400-600"
+  },
+  "visual_grammar": {
+    "style_kind": "暗场高奢产品宣传片：纯黑舞台 + 单色辉光描边 + 微距质感特写 + 手机 UI 演示 + 极简居中字幕",
+    "motif": "沿主体轮廓移动的品牌色辉光弧线；胶囊形「岛」拉伸变形；黑场中的发光标志",
+    "forbidden": [
+      "禁止浅色/奶油底或大面积彩色背景破坏暗场",
+      "禁止底部大字幕条与口播字幕带",
+      "禁止大面积纯色/半透明卡片底板遮挡主体",
+      "禁止持续扫描条、噪点、暗角等装饰动画",
+      "禁止弹跳贴纸、荧光笔、手绘下划线等卡通语法",
+      "禁止复用原片品牌标志、产品外观、系统图标与界面截图",
+      "禁止纯文字卡无主视觉",
+      "禁止整屏 UI 截图静止播放"
+    ]
+  },
+  "text_rules": {
+    "max_chars_per_screen": "居中字幕单行中文 ≤ 12 字、英文 ≤ 28 字符；同屏只出现 1 条字幕",
+    "number_check": "出现的产品名、功能名、参数必须来自品牌方确认信息，不编造未提供的性能数字",
+    "note": "字幕只做居中短句，不写长句；品牌名与标志只在品牌位/落版出现"
+  },
+  "generation_policy": {
+    "allowed": [
+      "品牌官方资产（logo、IP 形象、主题色、字体）",
+      "代码生成的辉光弧线、手机样机、胶囊岛、屏幕 UI 与光带转场",
+      "本地图片生成模型生成的暗场氛围/材质背景（可选）",
+      "品牌 BGM、音效与本地 TTS 口播"
+    ],
+    "limits": "生成素材只做暗场氛围与抽象光效，不生成原片产品或系统界面；生成图不超过总镜头 30%；不生成原片任何标志、图标或界面"
+  },
+  "material_brief": {
+    "sources": ["品牌官方 logo 与 IP 形象透明底资产", "代码矢量绘制的辉光/样机/UI", "本地生图生成的暗场氛围背景（可选）", "品牌 BGM 与音效"],
+    "image": { "standard": "16:9 横屏，短边 ≥ 1080px；透明底 PNG 用于 logo/IP，每主体 1-3 个姿态；深色背景素材为主", "content": "品牌 logo 深底版本、Q 版 IP 多种表情姿态、暗场辉光氛围背景", "avoid": "浅色底、复杂场景、带文字水印、与原片相似的产品图" },
+    "video": { "standard": "无（以代码矢量动效为主，可选本地视频生成 ≤ 5s 氛围素材）", "content": "可选暗场光效循环", "avoid": "真人出镜、原片素材" },
+    "screenshot": { "standard": "无（屏幕 UI 由代码绘制，不采集真实截图）", "content": "", "avoid": "原片界面截图" },
+    "text": { "standard": "居中字幕每屏 1 条、中文 ≤ 12 字；产品名与口号必须来自品牌方确认文案", "content": "品牌名、口号、功能短句", "avoid": "长句、未确认的性能参数、原片文案" },
+    "article": { "standard": "无", "content": "", "avoid": "" },
+    "website": { "standard": "无", "content": "", "avoid": "" }
+  },
+  "color_atmosphere": {
+    "roles": "舞台底色近黑（实测 #000002/#020204 占绝对主导）；单一品牌强调色（{{brand.tokens.accent}}）只用于辉光弧线、胶囊高亮与标志光晕；主体高光为白色/暖白；少量辅助色用于屏幕 UI 图标",
+    "mood": "暗、静、克制、高奢；平均亮度 26，靠辉光与高光制造焦点",
+    "texture": "纯黑渐变 + 柔和辉光晕染 + 金属/玻璃高光；不使用噪点、扫描线、暗角"
+  },
+  "sound_design": {
+    "voice": "参考片无口播；品牌宣传片可选品牌固定音色画外音（本地 Qwen3-TTS），语速偏慢、句间留白，不压过音乐",
+    "bgm": "全程电子氛围配乐，实测约 124 BPM 持续脉冲，活跃占比 76%，响度 -17.5 LUFS；开头与中段有低频脉冲推进，结尾收束",
+    "sfx_triggers": "实测强 onset 集中在 17.8-19.2s、22.1-23.6s、29.4-35.7s 与 37.1-40.5s（约每拍 0.484s 一次），推断为鼓点/合成器脉冲；辉光扫过配轻柔 whoosh，胶囊变形配 pop，标志落版配低频 ding",
+    "silence": "实测静音 0.00-0.30s 与 42.57-53.50s；结尾标志出现后留白静置"
+  },
+  "brand_slots": {
+    "defaults": "左上角常驻 {{brand.logo_dark}} 小尺寸水印；片尾 2-3 秒品牌落版（{{brand.logo_dark}} + {{brand.name}} + 口号）",
+    "overrides": [
+      "暗场统一使用深底版 logo：{{brand.logo_dark}}",
+      "IP 形象使用 {{brand.chibi}} 透明底贴纸",
+      "辉光主色取 {{brand.tokens.accent}}，辅色 {{brand.tokens.accent2}}，高光暖白 {{brand.tokens.yellow}}",
+      "字体取 {{brand.fonts}}"
+    ]
+  },
+  "replicate": [
+    "开场：纯黑画面，一条品牌色发光弧线从画外滑入并沿主体轮廓弯折扫过，0.8-1.5s 后弧线变细消失，主体轮廓被微微描亮",
+    "微距特写：主体局部（logo 边缘、IP 猫耳、样机镜头/边框）放大出血，缓慢推近 5%-10%/s，高光沿边缘移动，暗部保持纯黑",
+    "胶囊岛变形：细长发光胶囊从 0.2 倍宽拉伸到完整宽度并展开为圆角卡片，内容滑入后收缩回胶囊，对齐 124 BPM 拍点",
+    "屏幕 UI 演示：手机样机居中推近，屏幕内图标错峰弹入，胶囊岛依次演示通知/计时/播放状态变化，每次状态变化配 0.2-0.4s 弹入",
+    "居中字幕：产品名/口号在纯黑上逐行淡入居中显示，停留约 1-1.5s 后淡出，字号克制、字距略宽",
+    "产品揭幕：样机从侧面旋转到正面并拉远，屏幕内容亮起；随后切到背面/侧面，辉光沿边框扫过",
+    "发光标志落版：纯黑背景，品牌标志由暗到亮带光晕浮现，停留 2-3s，画面其余部分全黑，最后淡出到黑",
+    "转场：功能段之间用 0.4-0.6s 暗场淡入淡出或发光边缘擦除；结尾用 0.3s 硬切到纯黑"
+  ],
+  "variable": [
+    "品牌资产：{{brand.logo_dark}} / {{brand.logo_light}} / {{brand.chibi}} / {{brand.name}} / {{brand.channel}} / {{brand.watermark}}",
+    "品牌配色：{{brand.tokens.accent}} / {{brand.tokens.accent2}} / {{brand.tokens.ink}} / {{brand.tokens.yellow}}",
+    "字体与音色：{{brand.fonts}} / {{brand.voice}}",
+    "文案：{{content.title}} / {{content.slogan}} / {{content.features}}",
+    "IP 姿态：{{asset.ip_poses}}"
+  ],
+  "do_not_copy": [
+    "禁止照抄原片的产品外观、镜头模组、系统图标与界面截图",
+    "禁止照抄原片品牌标志、产品名、字幕文案与「灵动岛」等专有命名",
+    "禁止照抄原片配乐、音效与剪辑点时间码",
+    "禁止照抄原片紫色配色体系，必须替换为 {{brand.tokens}}"
+  ],
+  "engine_hint": "fframes",
+  "motion_metrics": {
+    "median_motion": 0.0089,
+    "still_ratio_max": 0.97,
+    "cuts_per_min": 12.4,
+    "popost_motion_mean": 4.4166,
+    "bpm": 124.0
+  },
+  "media_policy": {
+    "full_bleed": true,
+    "min_media_per_scene": 1,
+    "static_to_motion": "静帧资产必须叠加推拉/辉光扫过/悬浮旋转之一；禁止静止空拍"
+  },
+  "shot_types": [
+    { "name": "暗场辉光描边", "skeleton": "纯黑底 + 主体轮廓 + 沿轮廓移动的品牌色发光弧线", "media_fill": "品牌 logo/IP 透明底资产 + 代码辉光", "overlay_layers": ["角落品牌位"], "typical_duration_s": "1.5-3", "asset_kind": "generated_sticker" },
+    { "name": "微距特写", "skeleton": "纯黑底 + 主体局部放大出血 + 缓慢推拉", "media_fill": "logo/IP 局部放大或矢量材质", "overlay_layers": ["品牌位"], "typical_duration_s": "1.5-3", "asset_kind": "generated_sticker" },
+    { "name": "胶囊岛 UI 演示", "skeleton": "暗场 + 居中手机样机 + 屏幕内胶囊拉伸/卡片展开", "media_fill": "代码绘制的手机样机与屏幕 UI", "overlay_layers": ["屏幕内状态文字", "品牌位"], "typical_duration_s": "2-4", "asset_kind": "generated_infographic" },
+    { "name": "居中极简字幕", "skeleton": "纯黑底 + 居中细字字幕 + 微弱光晕", "media_fill": "暗场光晕背景（矢量）", "overlay_layers": ["居中字幕"], "typical_duration_s": "1-2", "asset_kind": "generated_infographic" },
+    { "name": "产品/形象揭幕", "skeleton": "暗场 + 居中主体 3D 旋转/推拉 + 屏幕亮起", "media_fill": "logo/IP/样机代码矢量主体", "overlay_layers": ["品牌位"], "typical_duration_s": "2-4", "asset_kind": "generated_infographic" },
+    { "name": "发光标志落版", "skeleton": "纯黑底 + 居中品牌标志带光晕 + 品牌名/口号", "media_fill": "品牌 logo 透明底资产 + 代码光晕", "overlay_layers": ["品牌名", "口号"], "typical_duration_s": "2.5-4", "asset_kind": "generated_sticker" }
+  ],
+  "beat_sheet": [
+    { "trigger": "@139-297（4.64s）", "layer": "overlay", "primitive": "slide-in", "target": "event-01", "ease": "out", "duration_s": "5.27" },
+    { "trigger": "@489-499（16.32s）", "layer": "overlay", "primitive": "pop", "target": "event-03", "ease": "out", "duration_s": "0.33" },
+    { "trigger": "@512-521（17.08s）", "layer": "overlay", "primitive": "pop", "target": "event-04", "ease": "in-out", "duration_s": "0.3" },
+    { "trigger": "@527-537（17.58s）", "layer": "overlay", "primitive": "pop", "target": "event-05", "ease": "in", "duration_s": "0.33" },
+    { "trigger": "@709-721（23.66s）", "layer": "overlay", "primitive": "pop", "target": "event-06", "ease": "out", "duration_s": "0.4" },
+    { "trigger": "@719-727（23.99s）", "layer": "overlay", "primitive": "wipe-reveal", "target": "event-08", "ease": "out", "duration_s": "0.27" },
+    { "trigger": "@966-985（32.23s）", "layer": "overlay", "primitive": "slide-in", "target": "event-10", "ease": "out", "duration_s": "0.63" }
+  ],
+  "effects": [
+    { "name": "glow-sweep", "when": "主体入场/特写", "look": "品牌色辉光弧线沿轮廓扫过，首尾淡出", "duration": "0.8-1.5s" },
+    { "name": "fade", "when": "字幕出现/离场、暗场换场", "look": "淡入淡出，缓动 out", "duration": "0.3-0.7s" },
+    { "name": "pop", "when": "胶囊拉伸、卡片/图标出现", "look": "弹性放大到位，缓动 out", "duration": "0.2-0.4s" },
+    { "name": "wipe", "when": "功能段换场", "look": "发光边缘水平或中心向外擦除", "duration": "0.4-0.6s" },
+    { "name": "glow-rise", "when": "结尾标志落版", "look": "标志由暗到亮、光晕由弱到强浮现", "duration": "1.2-1.8s" }
+  ],
+  "narrative_animation": {
+    "role": "用辉光弧线把主体从黑暗中描出来，再用胶囊岛的拉伸/展开演示功能，最后以发光标志落版收束；全程保持纯黑暗场与单一品牌色光",
+    "layer_stack": ["纯黑舞台与辉光晕染", "居中主体（logo/IP/手机样机）", "轮廓辉光与光带", "屏幕 UI / 胶囊岛", "居中字幕", "角落品牌位"],
+    "timing": {
+      "enter": "辉光弧线 0.8-1.5s 扫过；主体 0.4-0.8s 淡入或推近；字幕 0.3-0.5s 淡入",
+      "hold": "主体停留 1.5-4s 并持续缓慢推拉/旋转/辉光流动，不做静止空拍",
+      "stagger": "屏幕图标与卡片错峰 40-80ms；字幕逐行 0.15s 错峰",
+      "exit": "暗场淡出 0.3-0.5s 或光带擦除 0.4-0.6s；结尾硬切到纯黑"
+    },
+    "text_beats": [
+      { "name": "辉光描边开场", "trigger": "第 1 镜", "motion": "发光弧线从画外滑入并沿主体轮廓弯折，首尾淡出" },
+      { "name": "居中字幕淡入", "trigger": "功能段与揭幕段", "motion": "白/品牌浅色细字居中淡入，停留 1-1.5s 后淡出" },
+      { "name": "胶囊岛拉伸", "trigger": "UI 演示段", "motion": "胶囊从细线拉伸到完整宽度，内容滑入后收缩" },
+      { "name": "标志光晕浮现", "trigger": "片尾落版", "motion": "标志由暗到亮，光晕由弱到强，停留 2-3s" }
+    ]
+  },
+  "asset_manifest": [
+    { "id": "brand_logo", "kind": "generated_sticker", "required": true, "count": 2, "spec": "品牌官方 logo 透明底 PNG，深底/浅底版本；短边 ≥ 512px，用于微距描边与片尾落版", "use": "开场描边、落版" },
+    { "id": "brand_ip", "kind": "generated_sticker", "required": true, "count": 2, "spec": "品牌 Q 版 IP 透明底 PNG，至少 2 个姿态；短边 ≥ 512px，用于暗场特写与功能演示陪伴", "use": "IP 特写、UI 演示" },
+    { "id": "ui_scenes", "kind": "generated_infographic", "required": true, "count": 4, "spec": "代码生成的手机样机、胶囊岛、卡片通知与功能界面；1920x1080 实时绘制，不烘焙整屏静态图", "use": "功能演示主画面" }
+  ],
+  "transitions": [
+    { "type": "fade", "count": 4, "duration_s": 0.68 },
+    { "type": "wipe", "count": 3, "duration_s": 0.53 },
+    { "type": "cut", "count": 3, "duration_s": 0.03 },
+    { "type": "dissolve", "count": 1, "duration_s": 0.17 }
+  ],
+  "analysis": {
+    "basis": [
+      "analysis.json 实测：53.5s / 1920x1080 / 29.97fps，镜头切换 12.4 次/分，中位镜头 2.77s，P90 10.51s，中位运动量 0.0089，平均亮度 26",
+      "popost 本地拆解：12 镜 / 11 边界（dissolve×1、fade×4、cut×3、wipe×3）/ 22 个元素事件 / 相机 move×5；证据目录 test-artifacts/harvest/bili-BV1Ce4y1h7od/analysis/popost（0 credits）",
+      "色板实测：#000002/#020204/#010103/#020206 占绝对主导（纯黑/近黑），平均亮度 26",
+      "音频实测：124.0 BPM（首拍 0.35s，每 0.484s 一拍），-17.5 LUFS，活跃占比 76%，静音 0.00-0.30s 与 42.57-53.50s；未做语音识别，按无口播处理",
+      "抽帧核验：opening_16s 与 shots/01、06、11、12 连续帧确认黑场辉光弧线、胶囊岛变形、居中极简字幕、产品揭幕与发光标志落版"
+    ],
+    "confidence_by_dim": {
+      "narrative": "high",
+      "material_strategy": "high",
+      "motion_grammar": "medium",
+      "editing_rhythm": "high",
+      "composition": "high",
+      "typography_captions": "medium",
+      "color_atmosphere": "high",
+      "sound_design": "medium",
+      "brand_slots": "high",
+      "evidence": "high"
+    },
+    "gaps": [
+      "字幕文字内容未 OCR，居中字幕的具体字句为抽帧目视判读",
+      "配乐与音效未人工试听，仅实测 BPM/响度/onset；音效类型为推断",
+      "部分转场（进入镜头 03/05/06/07/08/09/10）popost 未能归为标准类型，已按抽帧目视归为暗场淡入/光带擦除",
+      "相机运动仅 5 镜被 popost 测得，其余镜头的缓慢推拉为目视推断"
+    ]
+  },
+  "extracted_from": "test-artifacts/harvest/bili-BV1Ce4y1h7od/analysis",
+  "extracted_at": "2026-12-21T21:20:00"
+}

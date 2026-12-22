@@ -98,6 +98,28 @@ def looks_media(u, exts):
     return path.endswith(exts) or any(e in path for e in exts)
 
 
+def extract_text(html):
+    """从 HTML 提取标题、摘要与正文纯文本（文章/HTML/文本都算素材）。"""
+    import html as html_lib
+    title = ""
+    m = (re.search(r'<meta[^>]+(?:property|name)=["\'](?:og:title|twitter:title)["\'][^>]+content=["\']([^"\']+)', html, re.I)
+         or re.search(r'<title[^>]*>(.*?)</title>', html, re.I | re.S))
+    if m:
+        title = html_lib.unescape(re.sub(r"\s+", " ", m.group(1))).strip()
+    desc = ""
+    m = re.search(r'<meta[^>]+(?:property|name)=["\'](?:og:description|description|twitter:description)["\'][^>]+content=["\']([^"\']+)', html, re.I)
+    if m:
+        desc = html_lib.unescape(m.group(1)).strip()
+    body = re.sub(r"<(script|style|noscript|svg|template)[^>]*>.*?</\1>", " ", html, flags=re.I | re.S)
+    body = re.sub(r"<br\s*/?>|</p>|</div>|</h[1-6]>|</li>|</tr>", "\n", body, flags=re.I)
+    body = re.sub(r"<[^>]+>", " ", body)
+    body = html_lib.unescape(body)
+    body = re.sub(r"[ \t\r\f\v]+", " ", body)
+    body = re.sub(r"\n\s*\n+", "\n", body).strip()
+    text = "\n".join(x for x in (title, desc, body) if x).strip()
+    return {"title": title, "description": desc, "text": text}
+
+
 def extract_page(html, base):
     images, videos, links, embeds = [], [], [], []
     for pat in (r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image|og:video:image|video:thumbnail_loc)["\'][^>]+content=["\']([^"\']+)',
@@ -396,15 +418,16 @@ def coverage_of(meta, brief):
     images = meta.get("images") or []
     videos = meta.get("videos") or []
     shots = meta.get("screenshots") or []
+    texts = meta.get("texts") or []
     animated = sum(1 for a in images if a.get("animated"))
     moving = animated + len(videos)
     total = len(images) + len(videos)
     ratio = round(moving / total, 2) if total else 0.0
     target = brief.get("moving_target") or 0.0
     gaps = []
-    if not (images or videos or shots):
+    if not (images or videos or shots or texts):
         gaps.append("无可用素材：原文抓不到（登录墙/风控/无原文链接），需人工补截图或换来源")
-    elif total == 0:
+    elif total == 0 and shots:
         gaps.append("只有整页截图，没有单图/视频：需从截图裁切或换来源补图")
     video_std = (((brief.get("material_brief") or {}).get("video") or {}).get("standard") or "").strip()
     if video_std and video_std not in ("无", "不要求") and moving == 0:
@@ -412,7 +435,7 @@ def coverage_of(meta, brief):
     if target and total and ratio < target:
         gaps.append("动态素材占比 %.0f%% 低于模板目标 %.0f%%：需补录屏/视频/动图，或给静图设计推拉动效" % (ratio * 100, target * 100))
     return {"images": len(images), "videos": len(videos), "screenshots": len(shots),
-            "animated_images": animated, "moving_ratio": ratio, "moving_target": target,
+            "texts": len(texts), "animated_images": animated, "moving_ratio": ratio, "moving_target": target,
             "meets_moving_target": (not target) or ratio >= target, "gaps": gaps}
 
 
@@ -536,6 +559,8 @@ def collect_item(seed, out_root, args, brief):
     item_dir = out_root / item_id
     item_dir.mkdir(parents=True, exist_ok=True)
     images_dir, videos_dir, shots_dir = item_dir / "images", item_dir / "videos", item_dir / "screenshots"
+    texts_dir = item_dir / "texts"
+    texts_dir.mkdir(parents=True, exist_ok=True)
     base = out_root.parents[2]
 
     def rel(p):
@@ -562,7 +587,14 @@ def collect_item(seed, out_root, args, brief):
         "images": [],
         "videos": [],
         "screenshots": [],
+        "texts": [],
     }
+    seed_text = "\n".join(x for x in (seed.get("title"), seed.get("summary")) if x).strip()
+    if seed_text:
+        sp = texts_dir / "seed.txt"
+        sp.write_text(seed_text + "\n", encoding="utf-8")
+        meta["texts"].append({"path": rel(sp), "kind": "seed", "title": seed.get("title") or "",
+                              "url": seed.get("original_url") or seed.get("aihot_url") or "", "chars": len(seed_text)})
     min_side = brief.get("min_short_side") or 0
     collect_cap = max(args.max_assets * 2, args.max_assets)
     queue = []
@@ -656,6 +688,21 @@ def collect_item(seed, out_root, args, brief):
             page["status"] = "failed: %s" % type(e).__name__
             meta["pages"].append(page)
             continue
+        # 文章/HTML/纯文本也是素材：落盘正文与原始 HTML，供写稿、引用与核对
+        try:
+            tx = extract_text(html)
+            if tx["text"]:
+                n = len(meta["texts"]) + 1
+                tp = texts_dir / ("page-%02d.txt" % n)
+                hp = texts_dir / ("page-%02d.html" % n)
+                tp.write_text(tx["text"] + "\n", encoding="utf-8")
+                hp.write_text(html[:2_000_000], encoding="utf-8")
+                meta["texts"].append({"path": rel(tp), "html_path": rel(hp), "url": final_url,
+                                      "title": tx["title"], "description": tx["description"],
+                                      "chars": len(tx["text"]), "kind": "article"})
+                page["text_chars"] = len(tx["text"])
+        except Exception:
+            pass
         ex = extract_page(html, final_url)
         for u in ex["images"]:
             if len(meta["images"]) >= collect_cap:
@@ -790,14 +837,14 @@ def run_collect(args):
         manifest["items"] = [x for x in manifest["items"] if x.get("id") != meta["id"]] + [meta]
         write_json(manifest_path, manifest)
         cov = meta["coverage"]
-        print("      页面 %d · 图 %d · 视频 %d · 截图 %d · 动态占比 %.0f%%" % (
-            len(meta["pages"]), cov["images"], cov["videos"], cov["screenshots"], cov["moving_ratio"] * 100))
+        print("      页面 %d · 图 %d · 视频 %d · 截图 %d · 文本 %d · 动态占比 %.0f%%" % (
+            len(meta["pages"]), cov["images"], cov["videos"], cov["screenshots"], cov.get("texts", 0), cov["moving_ratio"] * 100))
         for g in cov["gaps"]:
             print("      [缺口] %s" % g)
     # 缺口回填：完全没素材的条目用 Agent-Reach 按标题补搜（最多 3 条）
     items = list(manifest["items"])
     def _empty(it):
-        return not (it.get("images") or it.get("videos") or it.get("screenshots"))
+        return not (it.get("images") or it.get("videos") or it.get("screenshots") or it.get("texts"))
     if getattr(args, "backfill", True) and "agent_reach" in providers.available():
         missing = [it for it in items if _empty(it)]
         if missing:

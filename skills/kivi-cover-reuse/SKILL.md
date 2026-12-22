@@ -70,6 +70,6 @@ description: 封面复刻层导航——把参考片的封面/首帧拆成可复
 ## 导航
 
 - 校验脚本 → `../../scripts/design/validate_cover.py`
-- 默认动画模板 → `../kivi-design/references/default-motion-kit.md`
+- 图片生成式封面（模板出图）→ `../kivi-cover-gen/SKILL.md`
 - 风格模板 → `../kivi-video-style-reuse/SKILL.md`
 - 素材采集 → `../kivi-material/SKILL.md`

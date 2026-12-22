@@ -1,0 +1,211 @@
+{
+  "schema": 3,
+  "updated_at": "2026-12-21T11:00:37",
+  "types": [
+    {
+      "id": "weekly-ai-roundup",
+      "name": "一周AI大事盘点",
+      "authors": [
+        {
+          "id": "ai-fengxiangbiao",
+          "name": "AI风向标",
+          "templates": [
+            {
+              "id": "weekly-ai-roundup/ai-fengxiangbiao",
+              "version": "v3",
+              "latest": true,
+              "summary": "竖屏固定浏览器窗口框架的长盘点：白色窗口卡居中，上下留白更大；窗口内高频切换官网图/截图/视频帧，配素材切换滑动、翻页、缩放与素材标记、文字 tag、贴纸动画；窗口底部内嵌单行字幕，窗口下方两行绿白大标题，黑底放射科技纹。",
+              "aspect": "9:16",
+              "duration_s": 793.9,
+              "tags": [
+                "竖屏",
+                "固定窗口框架",
+                "窗口内动态素材",
+                "绿色高亮",
+                "长盘点",
+                "陪伴式",
+                "两行大标题",
+                "叙事动画",
+                "划重点标签",
+                "贴纸特效"
+              ],
+              "motion": "居中固定浏览器窗口内高频切换素材，每次切换配素材编号/来源标记与划重点文字 tag 弹入，用箭头红圈和 Q 版猫贴纸做叙事强调；不靠扫描条和半屏阴影",
+              "schema": 3,
+              "path": "templates\\weekly-ai-roundup\\ai-fengxiangbiao\\v3.json"
+            },
+            {
+              "id": "weekly-ai-roundup/ai-fengxiangbiao",
+              "version": "v2",
+              "latest": false,
+              "summary": "竖屏固定浏览器窗口框架的长盘点：窗口内播放滚动网页/录屏/动图/实拍视频，绿色高亮条逐行扫过文字，窗口底部内嵌单行字幕，窗口外两行绿白大标题常驻，黑底放射科技纹。",
+              "aspect": "9:16",
+              "duration_s": 793.9,
+              "tags": [
+                "竖屏",
+                "固定窗口框架",
+                "窗口内动态素材",
+                "绿色高亮",
+                "长盘点",
+                "陪伴式",
+                "两行大标题"
+              ],
+              "motion": "固定浏览器窗口内，绿色高亮条跟着口播逐行扫过滚动网页，把文档截图变成动态讲解",
+              "schema": 3,
+              "path": "templates\\weekly-ai-roundup\\ai-fengxiangbiao\\v2.json"
+            },
+            {
+              "id": "weekly-ai-roundup/ai-fengxiangbiao",
+              "version": "v1",
+              "latest": false,
+              "summary": "竖屏黑底科技纹长盘点：固定白色浏览器窗口卡承载证据素材与黑字白底字幕，窗口下方两行绿白大标题常驻，画外音连续讲解。",
+              "aspect": "9:16",
+              "duration_s": 793.9,
+              "tags": [
+                "竖屏",
+                "固定窗口框架",
+                "黑底科技纹",
+                "长盘点",
+                "陪伴式",
+                "绿白大标题"
+              ],
+              "motion": "窗口卡片与标题固定不动，变化集中在窗口内：素材切换（约 5–10 秒）与字幕逐句替换；抽样可见荧光绿高亮块与红橙色矩形框标注重点，弹入与动画节奏待核验。",
+              "schema": 2,
+              "path": "templates\\weekly-ai-roundup\\ai-fengxiangbiao\\v1.json"
+            },
+            {
+              "id": "weekly-ai-roundup/ai-fengxiangbiao",
+              "version": "v0",
+              "latest": false,
+              "summary": "竖屏黑底科技感的一周 AI 大事速览，固定白色浏览器窗口框装素材，绿色大字标题常驻底部。",
+              "aspect": "9:16",
+              "duration_s": 793.9,
+              "tags": [
+                "竖屏",
+                "科技感",
+                "黑底点阵",
+                "浏览器窗口框",
+                "长盘点",
+                "陪伴式"
+              ],
+              "motion": "窗口卡片固定不动，素材在窗口内切换或播放，标题文字逐条替换，少量弹入与高亮。",
+              "schema": 1,
+              "path": "templates\\weekly-ai-roundup\\ai-fengxiangbiao\\v0.json"
+            }
+          ]
+        },
+        {
+          "id": "chanpinjun",
+          "name": "产品君",
+          "templates": [
+            {
+              "id": "weekly-ai-roundup/chanpinjun",
+              "version": "v4",
+              "latest": true,
+              "summary": "横屏全屏素材沉浸式快节奏 AI 新闻盘点：实拍/游戏/录屏/动图原生播放为主，硬切加缓推，底部黑底白字单行字幕；每条新闻叠加主标题砸入、关键词逐字/故障字效、数字滚动、标签贴纸、标识盖章与闪白/震动/冲击波等叙事动画。",
+              "aspect": "16:9",
+              "duration_s": 206.5,
+              "tags": [
+                "横屏",
+                "全屏沉浸",
+                "素材驱动",
+                "快节奏",
+                "硬切",
+                "黑底字幕条",
+                "关键词字效",
+                "叙事动画",
+                "标签贴纸",
+                "动态标识",
+                "特效包装"
+              ],
+              "motion": "新闻主标题砸入 + 关键词逐字故障 + 数字滚动 + 反应贴纸/盖章特效，把每条新闻结论演成一次视觉爆点",
+              "schema": 3,
+              "path": "templates\\weekly-ai-roundup\\chanpinjun\\v4.json"
+            },
+            {
+              "id": "weekly-ai-roundup/chanpinjun",
+              "version": "v3",
+              "latest": false,
+              "summary": "横屏全屏素材沉浸式快节奏 AI 新闻盘点：实拍/游戏/录屏/动图原生播放为主，硬切加缓推，底部黑底白字单行字幕；每条新闻叠加主标题砸入、关键词逐字/故障字效、数字滚动、标签贴纸、标识盖章与闪白/震动/冲击波等叙事动画。",
+              "aspect": "16:9",
+              "duration_s": 206.5,
+              "tags": [
+                "横屏",
+                "全屏沉浸",
+                "素材驱动",
+                "快节奏",
+                "硬切",
+                "黑底字幕条",
+                "关键词字效",
+                "叙事动画",
+                "标签贴纸",
+                "动态标识",
+                "特效包装"
+              ],
+              "motion": "新闻主标题砸入 + 关键词逐字故障 + 数字滚动 + 反应贴纸/盖章特效，把每条新闻结论演成一次视觉爆点",
+              "schema": 3,
+              "path": "templates\\weekly-ai-roundup\\chanpinjun\\v3.json"
+            },
+            {
+              "id": "weekly-ai-roundup/chanpinjun",
+              "version": "v2",
+              "latest": false,
+              "summary": "横屏全屏素材沉浸式快节奏 AI 新闻盘点：实拍/游戏/录屏/动图原生播放为主，硬切加缓推，底部黑底白字单行字幕，关键词用逐字拼字与故障字效。",
+              "aspect": "16:9",
+              "duration_s": 206.5,
+              "tags": [
+                "横屏",
+                "全屏沉浸",
+                "素材驱动",
+                "快节奏",
+                "硬切",
+                "黑底字幕条",
+                "关键词字效"
+              ],
+              "motion": "全屏素材硬切加缓推，配合关键词逐字拼字与故障字效，把新闻结论做成视觉冲击",
+              "schema": 3,
+              "path": "templates\\weekly-ai-roundup\\chanpinjun\\v2.json"
+            },
+            {
+              "id": "weekly-ai-roundup/chanpinjun",
+              "version": "v1",
+              "latest": false,
+              "summary": "横屏快节奏一周 AI 新闻速览：全屏素材硬切推进，画外音口播配底部居中黑底白字单行字幕，无固定栏目框。",
+              "aspect": "16:9",
+              "duration_s": 206.5,
+              "tags": [
+                "新闻播报",
+                "快节奏",
+                "横屏",
+                "全屏素材",
+                "画外音口播",
+                "黑底白字字幕"
+              ],
+              "motion": "以硬切为主，抽样中未见固定转场包装；素材本身包含演示录屏与 AI 生成视频的连续运动。静态抽帧无法确认是否存在缓慢推拉或缩放，动效项待核验。",
+              "schema": 2,
+              "path": "templates\\weekly-ai-roundup\\chanpinjun\\v1.json"
+            },
+            {
+              "id": "weekly-ai-roundup/chanpinjun",
+              "version": "v0",
+              "latest": false,
+              "summary": "横屏快节奏的一周 AI 新闻联播，全屏实拍素材配底部单行字幕，靠信息密度和语速推进。",
+              "aspect": "16:9",
+              "duration_s": 206.5,
+              "tags": [
+                "新闻播报",
+                "快节奏",
+                "横屏",
+                "信息流盘点",
+                "实拍截图",
+                "章节化"
+              ],
+              "motion": "硬切、快速推拉、少量箭头与圈注，图表直接播放，不做复杂转场。",
+              "schema": 1,
+              "path": "templates\\weekly-ai-roundup\\chanpinjun\\v0.json"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -14,9 +14,9 @@ SKILL_ROOT = Path(__file__).resolve().parents[2]
 SCENE_TYPES_PATH = SKILL_ROOT / "packs" / "scene-types.json"
 MOTION_KIT_PATH = SKILL_ROOT / "packs" / "motion-kit.json"
 MEDIA_TYPES = ("image", "video", "screenshot", "frame", "gif", "avatar")
-MEDIA_ROLES = ("background", "evidence", "broll", "insert", "presenter")
+MEDIA_ROLES = ("background", "evidence", "broll", "insert", "presenter", "sticker", "infographic", "annotation")
 BEAT_LAYERS = ("media", "main", "follow", "ground", "overlay")
-FORBIDDEN_DECOR = ("持续扫描", "扫描条", "扫描线", "持续遮罩", "全程遮罩", "半屏阴影", "整屏渐变", "暗角")
+FORBIDDEN_DECOR = ("扫描条", "扫描线", "激光线", "常驻遮罩", "暗角", "半屏阴影", "整屏渐变")
 FORBIDDEN_DECOR_EN = ("scanline", "scan line", "scanning bar", "persistent vignette", "constant overlay")
 
 
@@ -81,7 +81,13 @@ def _validate_media(sid, sc, wd, errors, warnings, avatar_path=None):
         mp = _resolve_media(wd, raw)
         if wd is not None and not mp.is_file():
             errors.append("场景 %s 的素材文件不存在：%s" % (sid, raw))
-        out.append({"type": mt, "path": raw, "role": role, "motion": m.get("motion")})
+        rect = m.get("rect")
+        if rect is not None:
+            if not (isinstance(rect, list) and len(rect) == 4 and all(isinstance(v, (int, float)) for v in rect)
+                    and all(0.0 <= float(v) <= 1.0 for v in rect)):
+                errors.append("场景 %s media[%d].rect 必须是 0~1 的 [x,y,w,h]" % (sid, i))
+        out.append({"type": mt, "path": raw, "role": role, "motion": m.get("motion"),
+                    "id": m.get("id"), "kind": m.get("kind"), "rect": rect})
     return out
 
 
@@ -272,9 +278,6 @@ def validate(data, engine_id=None, copy_path=None, workdir=None):
                         errors.append("场景 %s animation[%d] 缺 element 或 action" % (sid, j))
                     if not beat.get("trigger"):
                         errors.append("场景 %s animation[%d] 缺 trigger" % (sid, j))
-                    blob = "%s %s %s" % (beat.get("element") or "", beat.get("action") or "", beat.get("trigger") or "")
-                    if any(w in blob for w in ("持续扫描", "扫描条", "扫描线", "持续遮罩", "全程遮罩", "半屏阴影", "整屏渐变", "暗角")) and "禁止" not in blob:
-                        errors.append("场景 %s animation[%d] 使用了禁止的持续装饰动画：%s" % (sid, j, blob[:80]))
     # 封面：模板要求封面时必须有 cover.json，且主视觉文件存在
     if wd is not None:
         cover_path = wd / "design" / "cover.json"
@@ -326,6 +329,49 @@ def validate(data, engine_id=None, copy_path=None, workdir=None):
                                 sc.get("id"), j, prim, engine_id, cap.get("impl", "")))
             except Exception as exc:
                 warnings.append("读取引擎能力表失败：%s" % exc)
+    # 模板 asset_manifest：必填素材必须落进 storyboard media[].kind，贴纸必须有叠加层与弹出节拍
+    if version >= 3 and wd is not None:
+        st_path = wd / "design" / "style-template.json"
+        if st_path.is_file():
+            try:
+                st = json.loads(st_path.read_text(encoding="utf-8"))
+            except Exception:
+                st = {}
+            manifest = st.get("asset_manifest") or []
+            kinds = set()
+            sticker_layers = 0
+            for sc in scenes:
+                for m in (sc.get("media") or []):
+                    if isinstance(m, dict):
+                        if m.get("kind"):
+                            kinds.add(m.get("kind"))
+                        if m.get("role") == "sticker":
+                            sticker_layers += 1
+                if sc.get("type") == "presenter":
+                    kinds.add("brand_presenter")
+            for item in manifest:
+                if not isinstance(item, dict) or item.get("required") is False:
+                    continue
+                kind = item.get("kind")
+                if kind and kind not in kinds:
+                    errors.append("模板 asset_manifest 必填项未在 storyboard media[].kind 落地：%s（kind=%s）" % (
+                        item.get("id") or kind, kind))
+                if kind == "generated_sticker" and sticker_layers == 0:
+                    errors.append("模板要求生成贴纸（generated_sticker），但 storyboard 没有 role=sticker 的叠加素材层")
+            if manifest:
+                sticker_beat = False
+                for sc in scenes:
+                    for b in (sc.get("beats") or []):
+                        if not isinstance(b, dict):
+                            continue
+                        blob = "%s %s" % (b.get("target") or "", b.get("desc") or "")
+                        if b.get("primitive") in ("sticker-pop", "pop", "pulse") and any(
+                                k in blob.lower() for k in ("sticker", "贴纸")):
+                            sticker_beat = True
+                has_sticker_req = any(isinstance(x, dict) and x.get("kind") == "generated_sticker"
+                                      and x.get("required") is not False for x in manifest)
+                if has_sticker_req and not sticker_beat:
+                    errors.append("模板要求贴纸动画，但 storyboard 没有 target 指向贴纸的 overlay 弹出节拍（sticker-pop/pop/pulse）")
     # 字幕高亮词必须能在文案中找到
     if copy_norm:
         for term in ((data.get("captions") or {}).get("highlight") or []):

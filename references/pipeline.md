@@ -74,6 +74,13 @@ workdir/
 | 风格/分镜 | 只重做 design/pack；换模板时先重新 `style.py apply` |
 | 换引擎 | 只重做 pack（storyboard 仍可复用，按引擎 scene_types 调整） |
 
+## pack 前自动准备
+
+- **模板素材**：模板有 `asset_manifest` 且 `assets/generated/manifest.json` 不存在时，自动跑 `scripts/material/gen_assets.py --use-model`（本地生图不可用走程序化兜底）。
+- **garden 工程编译**：`garden-skills` 且缺 `package/garden/index.html` 时，自动跑 `scripts/design/compile_garden.py`，把 `storyboard.json` 编译成 `render(t)` 工程（已手写工程则跳过）。
+- **变量注入**：对 `package/` 与 `project/` 自动跑 `scripts/design/inject_vars.py`，有未解析的 `{{...}}` 直接失败。
+- **qc 保真门禁**：项目提供参考片（`meta.reference_video` 或 `wd/reference*.mp4`）时，`scripts/design/fidelity_gate.py` 用 popost 本地测量对比成片与参考片（节奏/镜头时长/运动量/色板），低于阈值（默认 0.55）失败；无参考片则跳过。
+
 ## 从中间进来
 
 | 手里有什么 | 从哪开始 |
@@ -91,8 +98,10 @@ python scripts/pipeline.py init --title "标题" --copy copy.txt --brand kivi
 python scripts/pipeline.py script --workdir <wd> --approve "用户确认原话"
 python scripts/pipeline.py brand  --workdir <wd>
 python scripts/pipeline.py design --workdir <wd>
-python scripts/pipeline.py pack   --workdir <wd> --engine remotion-sticker
+python scripts/pipeline.py pack   --workdir <wd>                      # 默认引擎 garden-skills
+python scripts/pipeline.py pack   --workdir <wd> --engine popost     # 指定引擎（popost / fframes / remotion-sticker 等）
 python scripts/pipeline.py qc     --workdir <wd>
+python scripts/pipeline.py batch  --manifest jobs.json               # 批量：对多个已备好分镜的项目依次 pack/render + qc
 python scripts/pipeline.py all    --workdir <wd>
 python scripts/status.py --workdir <wd>
 ```

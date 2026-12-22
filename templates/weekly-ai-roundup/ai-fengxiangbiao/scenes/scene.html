@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>{{content.title}}</title>
+<style>
+  :root {
+    --bg: {{style.bg}};
+    --surface: {{style.surface}};
+    --ink: {{style.ink}};
+    --accent: {{style.accent}};
+    --accent2: {{style.accent2}};
+    --font-title: {{brand.fonts.title}};
+    --font-body: {{brand.fonts.body}};
+    --caption-h: {{style.captionHeight}};
+  }
+  html, body { margin: 0; width: 100%; height: 100%; background: var(--bg); overflow: hidden;
+    font-family: var(--font-body), sans-serif; }
+  #stage { position: relative; width: 100%; height: 100%; }
+  #brand-logo { position: absolute; left: 4%; top: 4%; height: 4%; }
+  #brand-watermark { position: absolute; right: 4%; bottom: 3%; opacity: 0.55; color: var(--ink);
+    font-size: 1.4vw; }
+  #window { position: absolute; left: 5.5%; top: 5%; width: 89%; height: 70%;
+    background: var(--surface); border-radius: 1.2vw; overflow: hidden; }
+  #window-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    will-change: transform; }
+  #window-tag { position: absolute; left: 2%; top: 2%; padding: 0.4vw 0.8vw; border-radius: 0.6vw;
+    background: var(--accent); color: var(--surface); font-weight: 700; }
+  #window-sticker { position: absolute; right: 4%; bottom: 12%; width: 14%; display: none; }
+  #caption { position: absolute; left: 6%; right: 6%; bottom: 1.5%; height: 8%; display: flex;
+    align-items: center; justify-content: center; background: var(--ink); color: var(--surface);
+    border-radius: 0.5vw; font-size: 1.8vw; }
+  #title { position: absolute; left: 6%; right: 6%; bottom: 8%; color: var(--surface);
+    font-family: var(--font-title), sans-serif; font-size: 3.4vw; font-weight: 900; line-height: 1.15; }
+  #subtitle { position: absolute; left: 6%; right: 6%; bottom: 3%; color: var(--accent2);
+    font-size: 1.8vw; }
+  [data-beat] { opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <img id="brand-logo" src="{{brand.logo_light}}" alt="{{brand.name}}">
+  <div id="brand-watermark">{{brand.channel}}</div>
+  <div id="window">
+    <img id="window-media" src="{{asset.background}}" alt="">
+    <div id="window-tag" data-beat="pop">{{content.title}}</div>
+    <img id="window-sticker" src="{{asset.chibi}}" alt="">
+    <div id="caption" data-beat="pop">{{content.hook}}</div>
+  </div>
+  <div id="title" data-beat="slam">{{content.title}}</div>
+  <div id="subtitle" data-beat="slide-in">{{content.cta}}</div>
+</div>
+<script>
+  // 节拍由设计阶段按 motion-kit 原语填充：data-beat 取值 slam/pop/slide-in/kenburns 等
+  window.applyBeats = function (beats) {
+    beats.forEach(function (b) {
+      var el = document.querySelector(b.target);
+      if (!el) return;
+      el.style.opacity = 1;
+      if (b.primitive === 'kenburns' && el.animate) {
+        el.animate([{transform: 'scale(1)'}, {transform: 'scale(1.1)'}],
+          {duration: (b.duration || 3) * 1000, easing: 'ease-out', fill: 'forwards'});
+      } else if (el.animate) {
+        el.animate([{opacity: 0, transform: 'translateY(24px) scale(0.94)'}, {opacity: 1, transform: 'none'}],
+          {duration: (b.duration || 0.3) * 1000, easing: 'cubic-bezier(.2,1.4,.4,1)', fill: 'forwards'});
+      }
+    });
+  };
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 """环境检查与一键安装（除引擎外默认装好；引擎按需下载）。
 
   python scripts/setup_env.py --stage all                 # 只检查
-  python scripts/setup_env.py --install                   # 装 Python 依赖 + 默认配置 + 默认引擎(remotion-sticker)
+  python scripts/setup_env.py --install                   # 装 Python 依赖 + 默认配置 + 默认引擎(garden-skills)
   python scripts/setup_env.py --install --engines fframes,web-video-presentation
   python scripts/setup_env.py --install --source E:/path/to/repos   # 从本地仓库目录装引擎
 """

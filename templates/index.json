@@ -1,7 +1,263 @@
 {
   "schema": 3,
-  "updated_at": "2026-12-21T14:35:33",
+  "updated_at": "2026-12-21T21:46:39",
   "types": [
+    {
+      "id": "ai-biography",
+      "name": "AI 人物传记动画",
+      "authors": [
+        {
+          "id": "yanyuan-zaza",
+          "name": "研究员ZaZa",
+          "templates": [
+            {
+              "id": "ai-biography/yanyuan-zaza",
+              "version": "v1",
+              "latest": true,
+              "summary": "AI 人物传记式动画解说：深蓝墨绿暗场里，用扁平/像素复古插画情景、超大年份与数字卡、米色论文引语纸卡、真实照片/论文截图证据、图表与人物关系图，按时间线讲清一位技术人物的关键转折；8–16 次/分切点、中位镜头 2.9–5.1 秒，靠插画内部运动、大字弹入、荧光笔/下划线、数字滚动与纸张翻页推进。",
+              "aspect": "16:9",
+              "duration_s": 931.7,
+              "tags": [
+                "横屏",
+                "人物传记",
+                "科技史",
+                "暗场",
+                "扁平插画",
+                "像素复古",
+                "大数字年份",
+                "论文纸卡",
+                "证据截图",
+                "时间线叙事",
+                "中快节奏"
+              ],
+              "motion": "暗场里把人物生平拆成「超大年份/数字卡 + 扁平插画情景 + 米色论文纸卡 + 真实证据」四类画面交替推进，靠年份与数字的弹入/滚动建立时间感",
+              "schema": 3,
+              "path": "templates\\ai-biography\\yanyuan-zaza\\v1.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-tech-explainer",
+      "name": "AI 科技深度讲解",
+      "authors": [
+        {
+          "id": "linyi",
+          "name": "林亦LYi",
+          "templates": [
+            {
+              "id": "ai-tech-explainer/linyi",
+              "version": "v1",
+              "latest": true,
+              "summary": "林亦LYi 的 AI 科技深度讲解：固定书桌口播 + 绿色方格纸贴纸风信息图 + 「AI 生成」情景短剧 + 官方文件截图证据；慢节奏（6.1 次/分切点、中位镜头 4.53 秒），大量白纸便签/贴纸插画/荧光笔标注，AI 拟人动漫画风。",
+              "aspect": "16:9",
+              "duration_s": 759.2,
+              "tags": [
+                "横屏",
+                "AI科普",
+                "AI生成短剧",
+                "绿色方格纸",
+                "贴纸信息图",
+                "书桌口播",
+                "文件截图",
+                "慢节奏",
+                "长镜头",
+                "拟人动漫"
+              ],
+              "motion": "绿色方格纸上的贴纸信息图 + 荧光笔高亮 + 红笔下划线，把概念演成一张手账式幻灯片",
+              "schema": 3,
+              "path": "templates\\ai-tech-explainer\\linyi\\v1.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-tool-podcast",
+      "name": "AI 工具播客式教程",
+      "authors": [
+        {
+          "id": "ai-laox",
+          "name": "AI-老X",
+          "templates": [
+            {
+              "id": "ai-tool-podcast/ai-laox",
+              "version": "v2",
+              "latest": true,
+              "summary": "AI 工具教程播客：全屏真人口播开场 + 暖白点阵画布上的贴纸信息图/界面 mockup 演示 + 右侧 LIVE 真人小窗常驻 + 底部 9 章进度条与黑底荧光绿关键词字幕；中速（约 4.7 次/分转场、中位镜头 4.6s），靠标签弹出、卡片滑入、数字滚动与窗口逐层搭建推进信息。",
+              "aspect": "16:9",
+              "duration_s": 253.6,
+              "tags": [
+                "横屏",
+                "播客式教程",
+                "真人小窗",
+                "LIVE画中画",
+                "章节进度条",
+                "点阵纸画布",
+                "贴纸信息图",
+                "界面mockup",
+                "荧光绿高亮",
+                "黑底胶囊字幕",
+                "中速"
+              ],
+              "motion": "暖白点阵画布上逐层搭建的贴纸信息图 + 黑底荧光绿关键词胶囊字幕 + 右侧 LIVE 真人小窗 + 底部编号章节进度条",
+              "schema": 3,
+              "path": "templates\\ai-tool-podcast\\ai-laox\\v2.json"
+            },
+            {
+              "id": "ai-tool-podcast/ai-laox",
+              "version": "v1",
+              "latest": false,
+              "summary": "AI 工具教程播客：全屏真人口播开场 + 暖白点阵画布上的贴纸信息图/界面 mockup 演示 + 右侧 LIVE 真人小窗常驻 + 底部 9 章进度条与黑底荧光绿关键词字幕；中速（约 4.7 次/分转场、中位镜头 4.6s），靠标签弹出、卡片滑入、数字滚动与窗口逐层搭建推进信息。",
+              "aspect": "16:9",
+              "duration_s": 253.6,
+              "tags": [
+                "横屏",
+                "播客式教程",
+                "真人小窗",
+                "LIVE画中画",
+                "章节进度条",
+                "点阵纸画布",
+                "贴纸信息图",
+                "界面mockup",
+                "荧光绿高亮",
+                "黑底胶囊字幕",
+                "中速"
+              ],
+              "motion": "暖白点阵画布上逐层搭建的贴纸信息图 + 黑底荧光绿关键词胶囊字幕 + 右侧 LIVE 真人小窗 + 底部编号章节进度条",
+              "schema": 3,
+              "path": "templates\\ai-tool-podcast\\ai-laox\\v1.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finance-deep-dive",
+      "name": "财经/时事深度讲解",
+      "authors": [
+        {
+          "id": "xiaolin",
+          "name": "小Lin说",
+          "templates": [
+            {
+              "id": "finance-deep-dive/xiaolin",
+              "version": "v1",
+              "latest": true,
+              "summary": "财经/时事深度讲解：全屏实拍素材与图表证据高频硬切（中位镜头 1.5 秒），穿插演播室全屏口播（6–12 秒）与右下圆形口播小窗；底部居中白色粗体描边字幕、左下深色中英双语章节标签、右上角水印；大字中英金句卡与手绘信息图板作节奏点，约 128 BPM 轻快鼓点铺底。",
+              "aspect": "16:9",
+              "duration_s": 1328.3,
+              "tags": [
+                "横屏",
+                "财经时事",
+                "深度讲解",
+                "全屏素材",
+                "快切",
+                "演播室口播",
+                "圆形口播小窗",
+                "中英章节标签",
+                "描边字幕",
+                "大字金句卡",
+                "信息图板",
+                "Q版贴纸",
+                "128BPM"
+              ],
+              "motion": "证据画面 1–3 秒快切 + 右下圆形口播小窗陪伴 + 左下中英双语章节标签 + 底部白字描边字幕，形成「讲—证—再讲」的讲解节奏",
+              "schema": 3,
+              "path": "templates\\finance-deep-dive\\xiaolin\\v1.json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "product-launch-promo",
+      "name": "产品发布宣传片",
+      "authors": [
+        {
+          "id": "apple",
+          "name": "apple",
+          "templates": [
+            {
+              "id": "product-launch-promo/apple",
+              "version": "v1",
+              "latest": true,
+              "summary": "黑场高奢产品宣传片：近黑舞台 + 单色辉光描边，用微距特写、发光弧线扫过产品轮廓、胶囊形「岛」变形与手机屏幕 UI 演示串联功能点，中段极简居中字幕，最后产品揭幕与发光标志落版；124 BPM 电子配乐驱动，无口播。",
+              "aspect": "16:9",
+              "duration_s": 53.5,
+              "tags": [
+                "横屏",
+                "产品发布",
+                "暗场",
+                "辉光描边",
+                "微距特写",
+                "胶囊岛",
+                "手机UI",
+                "极简字幕",
+                "电子配乐",
+                "高奢质感"
+              ],
+              "motion": "纯黑舞台上的品牌色辉光弧线沿产品/标志轮廓扫过，把主体从黑暗中「描」出来；随后胶囊岛拉伸变形演示功能，最后发光标志落版",
+              "schema": 3,
+              "path": "templates\\product-launch-promo\\apple\\v1.json"
+            }
+          ]
+        },
+        {
+          "id": "creative-animation",
+          "name": "创意者动画制作公司",
+          "templates": [
+            {
+              "id": "product-launch-promo/creative-animation",
+              "version": "v2",
+              "latest": true,
+              "summary": "高饱和色彩与黑白舞台交替的科技产品功能宣传片：无口播、强节拍音乐；用发光渐变、流体色环、圆角胶囊 UI、玻璃拟态芯片、设备样机与图标快闪，把功能点演成连续变形的产品镜头，最后以品牌标志落版。",
+              "aspect": "16:9",
+              "duration_s": 50.03,
+              "tags": [
+                "横屏",
+                "科技产品宣传",
+                "UI动效",
+                "无口播",
+                "强节拍",
+                "发光渐变",
+                "玻璃拟态",
+                "设备样机",
+                "图标快闪",
+                "高饱和"
+              ],
+              "motion": "单色舞台上的巨型 3D 渐变主体 + 圆角胶囊 UI 连续变形：一个控件放大、变色、变形为下一个控件，配色块擦除/闪白切场",
+              "schema": 3,
+              "path": "templates\\product-launch-promo\\creative-animation\\v2.json"
+            },
+            {
+              "id": "product-launch-promo/creative-animation",
+              "version": "v1",
+              "latest": false,
+              "summary": "高饱和色彩与黑白舞台交替的科技产品功能宣传片：无口播、强节拍音乐；用发光渐变、流体色环、圆角胶囊 UI、玻璃拟态芯片、设备样机与图标快闪，把功能点演成连续变形的产品镜头，最后以品牌标志落版。",
+              "aspect": "16:9",
+              "duration_s": 50.03,
+              "tags": [
+                "横屏",
+                "科技产品宣传",
+                "UI动效",
+                "无口播",
+                "强节拍",
+                "发光渐变",
+                "玻璃拟态",
+                "设备样机",
+                "图标快闪",
+                "高饱和"
+              ],
+              "motion": "单色舞台上的巨型 3D 渐变主体 + 圆角胶囊 UI 连续变形：一个控件放大、变色、变形为下一个控件，配色块擦除/闪白切场",
+              "schema": 3,
+              "path": "templates\\product-launch-promo\\creative-animation\\v1.json"
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "weekly-ai-roundup",
       "name": "一周AI大事盘点",
@@ -29,7 +285,7 @@
                 "划重点标签",
                 "贴纸特效"
               ],
-              "motion": "居中固定浏览器窗口内高频切换素材，每次切换配素材编号/来源标记与划重点文字 tag 弹入，用箭头红圈和 Q 版猫贴纸做叙事强调；不靠扫描条和半屏阴影",
+              "motion": "居中固定浏览器窗口内高频切换素材，每次切换配素材编号/来源标记与划重点文字 tag 弹入，用箭头红圈和 {{brand.chibi}}做叙事强调；不靠扫描条和半屏阴影",
               "schema": 3,
               "path": "templates\\weekly-ai-roundup\\ai-fengxiangbiao\\v2.json"
             },
@@ -52,7 +308,7 @@
                 "划重点标签",
                 "贴纸特效"
               ],
-              "motion": "居中固定浏览器窗口内高频切换素材，每次切换配素材编号/来源标记与划重点文字 tag 弹入，用箭头红圈和 Q 版猫贴纸做叙事强调；不靠扫描条和半屏阴影",
+              "motion": "居中固定浏览器窗口内高频切换素材，每次切换配素材编号/来源标记与划重点文字 tag 弹入，用箭头红圈和 {{brand.chibi}}做叙事强调；不靠扫描条和半屏阴影",
               "schema": 3,
               "path": "templates\\weekly-ai-roundup\\ai-fengxiangbiao\\v1.json"
             }

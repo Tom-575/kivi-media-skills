@@ -1,5 +1,6 @@
 """成片运动门禁：抽 2fps 灰度帧做帧差，统计每秒是否有画面变化，阻断“静态成片”。
 
+只查两件事：画面在动的秒数占比、最长连续静止秒数。不做像素平坦块之类的风格代理判断。
   python scripts/design/motion_gate.py --video final.mp4 [--min-ratio 0.5] [--max-static 3.0]
 """
 import argparse
@@ -48,14 +49,6 @@ def analyze_video(path, fps=2, threshold=0.35):
         vals = [diffs[i - 1] for i in range(1, len(frames))
                 if s <= (i / fps) < s + 1]
         per_sec.append(max(vals) if vals else 0.0)
-    def flat_ratio(frame):
-        buckets = {}
-        for v in frame:
-            b = v >> 4
-            buckets[b] = buckets.get(b, 0) + 1
-        return max(buckets.values()) / len(frame) if buckets else 0.0
-    flat_ratios = [flat_ratio(f) for f in frames]
-    flat_max = max(flat_ratios) if flat_ratios else 0.0
     moving = [v >= threshold for v in per_sec]
     streak = best = 0
     for m in moving:
@@ -73,9 +66,6 @@ def analyze_video(path, fps=2, threshold=0.35):
         "static_seconds": sum(1 for x in moving if not x),
         "threshold": threshold,
         "per_second": [round(v, 3) for v in per_sec],
-        "max_flat_ratio": round(flat_max, 3),
-        "visual_warnings": (["检测到疑似大面积纯色/半透明卡块或持续遮罩：最大平坦色块占比 %.0f%%" % (flat_max * 100)]
-                            if flat_max >= 0.55 else []),
     }
 
 
@@ -85,25 +75,21 @@ def main():
     ap.add_argument("--min-ratio", type=float, default=0.5)
     ap.add_argument("--max-static", type=float, default=3.0)
     ap.add_argument("--threshold", type=float, default=0.35)
-    ap.add_argument("--max-flat-ratio", type=float, default=0.72)
     a = ap.parse_args()
     p = Path(a.video)
     if not p.is_file():
         _cli.fail(_cli.ERROR, "找不到成片：%s" % p)
     res = analyze_video(p, threshold=a.threshold)
-    ok = (res["moving_ratio"] >= a.min_ratio and res["max_static_streak"] <= a.max_static
-          and res.get("max_flat_ratio", 0) <= a.max_flat_ratio)
-    res.update({"video": str(p), "min_ratio": a.min_ratio, "max_static": a.max_static,
-                "max_flat_ratio_limit": a.max_flat_ratio, "passed": ok,
-                "next": "运动量与视觉规则达标，可交付" if ok else ("检测到大面积卡块/遮罩或运动不足：检查平铺色块/遮罩，给场景补入场/强调/贴纸动画，禁止静帧超过 %.1fs" % a.max_static)})
+    ok = res["moving_ratio"] >= a.min_ratio and res["max_static_streak"] <= a.max_static
+    res.update({"video": str(p), "min_ratio": a.min_ratio, "max_static": a.max_static, "passed": ok,
+                "next": "运动量达标，可交付" if ok else ("运动不足：给场景补入场/强调/贴纸动画，禁止静帧超过 %.1fs" % a.max_static)})
     _cli.report(**res)
-    print("运动门禁：%s（moving %.0f%%，最长静帧 %.1fs，最大平坦块 %.0f%%，阈值 %.0f%% / %.1fs / %.0f%%）" % (
+    print("运动门禁：%s（moving %.0f%%，最长静帧 %.1fs，阈值 %.0f%% / %.1fs）" % (
         "通过" if ok else "未通过", res["moving_ratio"] * 100, res["max_static_streak"],
-        res.get("max_flat_ratio", 0) * 100, a.min_ratio * 100, a.max_static, a.max_flat_ratio * 100))
+        a.min_ratio * 100, a.max_static))
     if not ok:
-        _cli.fail(_cli.ERROR, "运动/视觉门禁未通过：moving %.0f%%（阈值 %.0f%%）、最长静帧 %.1fs（阈值 %.1fs）、最大平坦块 %.0f%%（阈值 %.0f%%）" % (
-            res["moving_ratio"] * 100, a.min_ratio * 100, res["max_static_streak"], a.max_static,
-            res.get("max_flat_ratio", 0) * 100, a.max_flat_ratio * 100))
+        _cli.fail(_cli.ERROR, "运动门禁未通过：moving %.0f%%（阈值 %.0f%%）、最长静帧 %.1fs（阈值 %.1fs）" % (
+            res["moving_ratio"] * 100, a.min_ratio * 100, res["max_static_streak"], a.max_static))
 
 
 if __name__ == "__main__":

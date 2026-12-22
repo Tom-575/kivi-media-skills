@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "cute-mascot",
+  "name": "萌系角色预告",
+  "summary": "粉彩渐变 + 圆润贴纸风，动漫角色配丝带与爱心装饰，适合萌系、二次元、虚拟主播、生活向内容。",
+  "status": "ready",
+  "tags": ["萌系", "二次元", "角色", "贴纸风", "粉彩", "预告"],
+  "aspects": {
+    "default": "16:9",
+    "supported": ["16:9", "9:16", "3:4"],
+    "resolutions": {
+      "16:9": "1280x720",
+      "9:16": "720x1280",
+      "3:4": "960x1280"
+    }
+  },
+  "text_mode": "model",
+  "layout": {
+    "zones": [
+      {"zone": "角色区", "content": "动漫角色半身或全身，表情可爱，占画面主要区域"},
+      {"zone": "标题区", "content": "圆润粗体大标题，彩色描边与描白边，配丝带或气泡框"},
+      {"zone": "装饰区", "content": "爱心、星星、蝴蝶结、小贴纸点缀四周"},
+      {"zone": "品牌位", "content": "右下角小字栏目名"}
+    ],
+    "subject": "动漫风格角色，服装与姿态符合主题",
+    "whitespace": "角色与标题分区清楚，装饰不压文字",
+    "readability": "标题粗描边高对比，缩略图尺寸下清晰可读"
+  },
+  "typography": {
+    "title_style": "圆润粗体中文，彩色填充 + 白色粗描边 + 柔和投影，可叠丝带底框",
+    "subtitle_style": "小号圆体，放在气泡框或丝带里",
+    "max_title_chars": {"16:9": 14, "9:16": 10, "3:4": 12},
+    "highlight": "主标题中 1 个关键词用对比色高亮"
+  },
+  "palette": {
+    "roles": "粉彩渐变背景 + 糖果色点缀 + 白色描边 + 角色自身配色",
+    "mood": "可爱、轻快、治愈",
+    "texture": "柔光渐变、闪点、小爱心与星星贴纸装饰"
+  },
+  "prompt": {
+    "positive": "一张可爱的中文萌系视频封面，{{aspect}} 画幅。{{aspect_note}} 主视觉：{{content.subject}}，动漫插画风格，线条干净，表情生动。画面主标题为圆润粗体中文，逐字照写：「{{content.title}}」，彩色填充配白色粗描边和柔和投影，标题周围有丝带或气泡框装饰，关键词用对比色高亮。背景是粉彩渐变，点缀爱心、星星、蝴蝶结等小贴纸装饰。整体像真实二次元或虚拟主播预告封面：标题清晰醒目，角色与标题互不遮挡，可爱轻快，缩略图尺寸下标题清晰可读。",
+    "aspect_notes": {
+      "16:9": "角色位于画面右侧二分之一，左侧为标题区，标题分两行。",
+      "9:16": "角色位于画面上半部居中，下半部为两行超大标题。",
+      "3:4": "角色位于画面上半部居中，下半部为两行超大标题。"
+    },
+    "optional_blocks": [
+      {"var": "content.subtitle", "text": "主标题下方气泡框内加一行小号副标题，逐字照写：「{{content.subtitle}}」。"},
+      {"var": "content.bullets", "text": "画面底部加简短要点，逐字照写：{{content.bullets}}，每条一行、不超过三条。"},
+      {"var": "content.tags", "text": "画面角落加小贴纸标签，逐字照写：{{content.tags}}。"},
+      {"var": "brand.name", "text": "画面右下角加一行小字栏目名，逐字照写：「{{brand.name}}」。"}
+    ],
+    "negative": "纯文字封面，纯色背景，标题遮挡角色面部，错别字，乱码，多余英文，水印，logo，低对比度，模糊，恐怖表情，杂乱背景，多余手指",
+    "text_guard": "画面中所有中文文字必须笔画准确、逐字照写，不得增删改字，不出现乱码、错别字、无意义英文或额外水印。"
+  },
+  "variables": {
+    "required": ["content.title", "content.subject"],
+    "optional": ["content.subtitle", "content.bullets", "content.tags", "brand.name"],
+    "descriptions": {
+      "content.title": "封面主标题，短而有趣",
+      "content.subject": "角色主视觉描述，如「棕色双丸子头的动漫女孩，穿粉色和服，微笑挥手」",
+      "content.subtitle": "副标题，一句话补充",
+      "content.bullets": "2-3 条短要点，用顿号或竖线分隔",
+      "content.tags": "贴纸短词，如「直播」「新人友好」",
+      "brand.name": "栏目名或账号名"
+    }
+  },
+  "brand_slots": {
+    "name": "右下角小字栏目名",
+    "logo": "左上角（后期叠加）",
+    "watermark": "无"
+  },
+  "source": {"kind": "builtin"},
+  "do_not_copy": [
+    "纯文字封面",
+    "纯色底封面",
+    "参考封面的具体角色形象与服装",
+    "参考封面的原文字、账号名与标识",
+    "参考封面的具体配色 hex 与字体文件"
+  ]
+}

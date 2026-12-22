@@ -1,4 +1,4 @@
-# 引擎：remotion-sticker（内置默认）
+# 引擎：remotion-sticker（内置，可选引擎）
 
 贴纸 MG 风格的口播包装引擎，基于 oldx-oneshot 的 Remotion 模板扩展，支持人物层（全屏 / 右下 PIP）、字幕胶囊、分段时间轴、贴纸卡、Q 版互动、模拟界面、BGM 与音效。
 
