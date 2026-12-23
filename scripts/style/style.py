@@ -51,7 +51,7 @@ SHEET_ROWS = 4
 
 
 def template_files():
-    files = [p for p in TEMPLATES.glob("*/*/v*.json") if p.is_file() and p.relative_to(TEMPLATES).parts[0] != "covers"]
+    files = [p for p in TEMPLATES.glob("*/*/v*.json") if p.is_file() and p.relative_to(TEMPLATES).parts[0] not in ("covers", "drafts")]
     return sorted(files)
 
 

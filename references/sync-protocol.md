@@ -11,6 +11,26 @@
 
 产品仓库通过 git submodule 引用本仓库，固定在某个 tag 上。
 
+## 资产归属矩阵
+
+每个资产只有一个 owner，另一方只消费不改写。
+
+| 资产 | Owner | 另一方怎么用 |
+|---|---|---|
+| `scripts/` 流水线与门禁 | 内核 | 产品只通过 CLI 调用 |
+| `skills/` | 内核 | 打包时白名单拷贝 |
+| `packs/` | 内核 | 打包拷贝 |
+| `templates/`（含 `drafts/`、`covers/`） | 内核 | 产品只读快照，打包只取 `product_ready` 模板 |
+| `references/` | 内核 | 产品不依赖 |
+| `engines/` 适配器与 `registry.json` | 内核 | 打包拷贝适配器，上游按需安装 |
+| `authoring/` 复刻与采集 | 内核 | 产品不打包 |
+| `job.json`、事件流 JSONL、`storyboard.json`、模板 schema | 内核定义 | 产品按 schema 消费，改 schema 走内核发版 |
+| 用户数据 `~/.kivi-media` | 内核 `config.py` 定义格式 | 产品通过 CLI 读写，不直接改文件 |
+| 桌面壳、前端、Job Engine、AgentAdapter、安装器、打包脚本 | 产品 | 内核不感知 |
+| `tests/` | 各自 | 产品另加 contract 测试校验 pinned 内核 |
+
+红线：产品仓库不出现 `SKILL.md` 或 `kivi-*`；内核仓库不出现界面、进程管理、安装器代码。
+
 ## 唯一接口面
 
 产品只能依赖下列入口，其余路径视为内部实现，可随时调整：
@@ -20,7 +40,7 @@
 - `scripts/design/*_gate.py` 退出码与 `error` / `next` 字段
 - 模板 schema（`templates/_schema.md`）与 `product_ready` 标记
 - 任务单 `job.json` 与事件流 JSONL 结构
-- `templates/product/` 下通过门禁的模板
+- 带 `product_ready: true` 且通过 `template doctor` 的模板
 
 新增接口先写进本节再实现。
 
@@ -63,10 +83,12 @@
 产品打包脚本从 pinned core 只拷贝：
 
 ```
-scripts/  skills/  engines/  packs/  templates/product/  references/
+scripts/  skills/  engines/  packs/  templates/  references/
 ```
 
-不打包：`authoring/`、`repos/`、`backup/`、`exports/`、`tests/`、`test-artifacts/`、`vendor/`。
+`templates/` 打包时只保留 `product_ready: true` 且通过 `template doctor` 的模板，`drafts/` 不进包。
+
+不打包：`authoring/`、`repos/`、`tests/`、`vendor/`、`_trash/`、`ffmpeg.exe`、`.popost/`。
 
 ## 禁止事项
 
