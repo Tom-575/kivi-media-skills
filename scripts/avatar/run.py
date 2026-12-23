@@ -51,8 +51,13 @@ def check_prereqs(wd, backend_id):
             _cli.fail(_cli.ERROR, "配音指纹不一致：配音被改过，重跑 voice 阶段")
     image = wd / "avatar" / "image.png"
     if not image.is_file():
-        brand_dir = project.resolve_brand(project.load_meta(wd).get("brand"), wd)
-        image = brand_dir / "presenter.png" if brand_dir else None
+        from core import brand as brand_assets
+        meta = project.load_meta(wd)
+        brand_dir = project.resolve_brand(meta.get("brand"), wd)
+        try:
+            image = brand_assets.resolve_character(brand_dir, meta.get("character"))["presenter"] if brand_dir else None
+        except ValueError as e:
+            _cli.fail(_cli.USAGE, str(e))
     if not (image and image.is_file()):
         _cli.fail(_cli.NEED_USER, "缺口播图：品牌包 presenter.png 或 avatar/image.png")
     if not backend_id:

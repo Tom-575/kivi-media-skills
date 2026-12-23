@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-21T21:35:34",
+  "updated_at": "2026-12-22T15:51:43",
   "templates": [
     {
       "id": "comparison-demo-host",
@@ -101,6 +101,33 @@
         "要点清单"
       ],
       "path": "templates\\covers\\knowledge-contrast\\v1.json"
+    },
+    {
+      "id": "paper-editorial-serif",
+      "version": "v1",
+      "latest": true,
+      "name": "白底杂志体大字",
+      "summary": "米白纸底 + 顶部作者/阅读时长小字信息条 + 中部手绘表情包插画配问号 + 底部超大黑色宋体三行标题与署名，极简杂志编辑风，适合科技评论、深度解读、公众号文章封面。",
+      "status": "ready",
+      "aspects": {
+        "default": "9:16",
+        "supported": [
+          "9:16",
+          "3:4",
+          "16:9"
+        ]
+      },
+      "tags": [
+        "极简",
+        "白底",
+        "杂志体",
+        "宋体大字",
+        "表情包插画",
+        "编辑排版",
+        "文章封面",
+        "竖屏"
+      ],
+      "path": "templates\\covers\\paper-editorial-serif\\v1.json"
     },
     {
       "id": "product-launch",

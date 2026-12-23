@@ -37,14 +37,16 @@
 | `remotion-sticker` | render | 是 | 口播、教程、吐槽、产品介绍，自由度最高 | 默认安装 |
 | `doudou-whiteboard` | component | — | Remotion 手绘组件库，嵌入内置引擎或白板引擎 | — |
 | `whiteboard-teacher` | render | 否 | 知识讲解、科普、图解、项目介绍 | — |
-| `whiteboard-teacher-motion` | render | 否 | 白板 + SVG/GIF 微动效素材 | — |
-| `fframes` | render | 否（可叠视频层） | 长片、数据密集动画、追求渲染速度 | 已安装 |
+| `whiteboard-teacher-motion` | render | 否 | 白板 + 原生 SVG 逐笔生长与 GIF 微动效素材 | — |
+| `popost` | render | 否 | HTML/CSS 场景复刻与强排版（便签/贴纸信息图/方格纸科普/大字标题）；CLI `describe` 也用于参考片本地拆解 | — |
+| `fframes` | render | 否（可叠视频层） | 长片、数据密集动画、追求渲染速度、精确逐帧控制 | 已安装 |
 | `web-video-presentation` | delivery | — | 网页演示交付（非默认 MP4） | 内置 |
 
 ## 选择规则
 
 1. 用户点名引擎 → 用它（未安装则提示安装，不自动换）。
-2. 用户点名风格 → 按上表匹配；例如“手绘白板讲解”选 `whiteboard-teacher`，“动效宣传片”选 `garden-skills` 里的 `motion-showreel`。
+2. 用户点名风格 → 按上表匹配；例如“手绘白板讲解”选 `whiteboard-teacher`（要逐笔 SVG/GIF 微动效选 `whiteboard-teacher-motion`），“动效宣传片”选 `garden-skills` 里的 `motion-showreel`，实拍/截图/强排版编辑风格优先 `popost` + 真实采集素材，长片/数据密集选 `fframes`。
+   注意区分 popost 两个身份：CLI `popost video describe` 用于参考片拆解分析；`popost` 引擎用于 HTML/CSS 成片渲染。
 3. 内容不需要人物层（纯科普/图解/宣传）→ 优先不需要人物层的引擎，跳过 avatar。
 4. 有数字人、要贴纸 MG 包装 → `remotion-sticker`。
 5. 没有可用引擎 / 未指定引擎 → 默认 `garden-skills`（`motion-showreel` 代码动效，`registry.default`）；缺依赖时先 `python scripts/engines.py check garden-skills`，再回退 `remotion-sticker`。

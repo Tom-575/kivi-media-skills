@@ -32,6 +32,44 @@ def load_motion_kit():
         return json.load(f)
 
 
+def _research_index(wd):
+    """读取 assets/research/*/manifest.json，返回已登记素材路径 -> {url, source, batch}。"""
+    idx = {}
+    rdir = Path(wd) / "assets" / "research"
+    if not rdir.is_dir():
+        return idx
+    for mf in sorted(rdir.glob("*/manifest.json")):
+        try:
+            d = json.loads(mf.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        for it in (d.get("items") or []):
+            if not isinstance(it, dict):
+                continue
+            meta = {
+                "url": it.get("original_url") or it.get("aihot_url") or it.get("page_url") or "",
+                "source": it.get("source_name") or it.get("provider") or "",
+                "batch": mf.parent.name,
+            }
+            for k in ("images", "videos", "screenshots"):
+                for x in (it.get(k) or []):
+                    p = x.get("path") if isinstance(x, dict) else x
+                    if not p:
+                        continue
+                    idx[str(p).replace("\\", "/").lstrip("./")] = meta
+    return idx
+
+
+def _find_research(idx, raw):
+    p = str(raw or "").replace("\\", "/").lstrip("./")
+    if p in idx:
+        return idx[p]
+    for k, v in idx.items():
+        if p.endswith(k) or k.endswith(p):
+            return v
+    return None
+
+
 def _resolve_media(wd, raw):
     p = Path(str(raw))
     if wd is not None and not p.is_absolute():
@@ -329,6 +367,28 @@ def validate(data, engine_id=None, copy_path=None, workdir=None):
                                 sc.get("id"), j, prim, engine_id, cap.get("impl", "")))
             except Exception as exc:
                 warnings.append("读取引擎能力表失败：%s" % exc)
+    # collected_* 素材必须来自 assets/research/ 且已在批次 manifest.json 登记并带来源
+    if version >= 3 and wd is not None:
+        research = _research_index(wd)
+        for sc in scenes:
+            for m in (sc.get("media") or []):
+                if not isinstance(m, dict):
+                    continue
+                kind = str(m.get("kind") or "")
+                if not kind.startswith("collected_"):
+                    continue
+                raw = str(m.get("path") or "").replace("\\", "/")
+                if not raw.startswith("assets/research/"):
+                    errors.append("场景 %s 的 %s 素材必须放在 assets/research/ 下：%s" % (sc.get("id"), kind, raw))
+                    continue
+                if not research:
+                    errors.append("场景 %s 使用 %s 素材，但缺少 assets/research/*/manifest.json（先按 kivi-material 采集并归档）" % (sc.get("id"), kind))
+                    continue
+                meta = _find_research(research, raw)
+                if not meta:
+                    errors.append("场景 %s 的 %s 素材未在 assets/research/*/manifest.json 登记：%s" % (sc.get("id"), kind, raw))
+                elif not meta.get("url") and not meta.get("source"):
+                    errors.append("场景 %s 的 %s 素材缺来源（original_url/source_name）：%s" % (sc.get("id"), kind, raw))
     # 模板 asset_manifest：必填素材必须落进 storyboard media[].kind，贴纸必须有叠加层与弹出节拍
     if version >= 3 and wd is not None:
         st_path = wd / "design" / "style-template.json"

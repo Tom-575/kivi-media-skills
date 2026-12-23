@@ -14,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import _cli  # noqa: E402
 from _util import read_json, read_text  # noqa: E402
+from core import brand as brand_assets  # noqa: E402
 
 SKILL_ROOT = Path(__file__).resolve().parents[2]
 PLACEHOLDER_RE = re.compile(r"\{\{\s*([A-Za-z0-9_][A-Za-z0-9_.\-]*)\s*\}\}")
@@ -31,17 +32,27 @@ def _flatten(prefix, value, out):
         out[prefix] = value
 
 
-def brand_context(brand_dir):
+def _brand_rel(brand_dir, path):
+    try:
+        return Path(path).resolve().relative_to(brand_dir).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def brand_context(brand_dir, workdir=None):
     brand_dir = Path(brand_dir).expanduser().resolve()
     bj = read_json(brand_dir / "brand.json", {}) or {}
     theme = read_json(brand_dir / "theme.json", {}) or {}
-    voice = read_json(brand_dir / "voice.json", {}) or {}
+    meta = read_json(Path(workdir) / "meta.json", {}) if workdir else {}
+    char = brand_assets.resolve_character(brand_dir, (meta or {}).get("character"))
+    chibi_sel = brand_assets.resolve_chibi(brand_dir, (meta or {}).get("chibi"))
+    voice = brand_assets.resolve_voice_cfg(brand_dir, (meta or {}).get("character")) or {}
     name = bj.get("name") or brand_dir.name
     logos = [n for n in ("logo_on_light.png", "logo_on_dark.png") if (brand_dir / n).is_file()]
     if not logos:
         logos = sorted(p.name for p in brand_dir.glob("logo*.png") if p.is_file())
-    presenter = "presenter.png" if (brand_dir / "presenter.png").is_file() else ""
-    chibi = sorted(p.name for p in (brand_dir / "chibi").glob("*.png")) if (brand_dir / "chibi").is_dir() else []
+    presenter = _brand_rel(brand_dir, char["presenter"]) if char["presenter"].is_file() else ""
+    chibi = [_brand_rel(brand_dir, p) for p in chibi_sel["files"]]
     raw = {
         "id": bj.get("id") or brand_dir.name,
         "name": name,
@@ -57,6 +68,9 @@ def brand_context(brand_dir):
         "layout": theme.get("layout", {}),
         "presenter": presenter,
         "chibi": chibi,
+        "character": char["id"],
+        "character_name": char["name"],
+        "chibi_variant": chibi_sel["id"],
         "voice": voice,
         "dir": str(brand_dir),
     }
@@ -122,7 +136,7 @@ def asset_context(workdir):
 def build_context(workdir=None, brand_dir=None):
     ctx = {}
     if brand_dir and Path(brand_dir).is_dir():
-        ctx.update(brand_context(brand_dir))
+        ctx.update(brand_context(brand_dir, workdir))
     if workdir and Path(workdir).is_dir():
         ctx.update(content_context(workdir))
         ctx.update(asset_context(workdir))

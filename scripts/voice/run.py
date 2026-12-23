@@ -238,15 +238,13 @@ def main():
     wd = Path(a.workdir).expanduser().resolve()
     meta = project.load_meta(wd)
     brand_dir = project.resolve_brand(meta.get("brand"), wd)
-    voice_cfg_path = brand_dir / "voice.json" if brand_dir else None
-    if not (voice_cfg_path and voice_cfg_path.is_file()):
+    from core import brand as brand_assets
+    try:
+        voice_cfg = brand_assets.resolve_voice_cfg(brand_dir, meta.get("character")) if brand_dir else None
+    except ValueError as e:
+        _cli.fail(_cli.USAGE, str(e))
+    if not voice_cfg:
         _cli.fail(_cli.NEED_USER, "缺少品牌包 voice.json：按 skills/kivi-brand 建包")
-    voice_cfg = json.loads(voice_cfg_path.read_text(encoding="utf-8"))
-    if voice_cfg.get("ref"):
-        ref = Path(voice_cfg["ref"]).expanduser()
-        if not ref.is_absolute():
-            ref = brand_dir / ref
-        voice_cfg["ref"] = str(ref.resolve())
     backend_id = find_backend(wd, meta, voice_cfg, a.backend)
     check_prereqs(wd, backend_id, voice_cfg)
     merged = wd / "out" / "merged.wav"

@@ -9,6 +9,9 @@ test-artifacts/
 # project-local agent-reach runtime (contains login state)
 vendor/agent-reach/
 
+# vendored last30days skill (upstream clone, not committed)
+vendor/last30days/
+
 # local binaries / runtime caches
 ffmpeg.exe
 .popost/

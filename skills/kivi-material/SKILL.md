@@ -30,7 +30,7 @@ description: 素材层：给主题、信息源或 URL 时，主动找原文、�
 
 ## 流程
 
-1. **选发现层**：`skills/aihot/SKILL.md`（`--provider aihot` 或传链接）；项目内 Agent-Reach `python scripts/agent_reach.py`（关键词默认 `--provider agent_reach`，跨抖音/微博/小红书/B站/X/Reddit/YouTube/Web，直链写 `media_urls`）；外部种子 `--provider seeds`；只有链接直接传 URL；新源加 `scripts/material/providers/`（契约 `references/providers.md`）。
+1. **选发现层**：`skills/aihot/SKILL.md`（`--provider aihot` 或传链接）；项目内 Agent-Reach `python scripts/agent_reach.py`（关键词默认 `--provider agent_reach`，跨抖音/微博/小红书/B站/X/Reddit/YouTube/Web，直链写 `media_urls`）；`--provider last30days`（近 30 天社交/社区讨论，vendored 引擎，约 2–3 分钟）；外部种子 `--provider seeds`；只有链接直接传 URL；新源加 `scripts/material/providers/`（契约 `references/providers.md`）。
 2. **采集**（完成：批次 `manifest.json` 与条目 `meta.json` 落盘）：
    ```bash
    python scripts/material/material.py collect <来源链接|关键词|原文URL> --workdir <wd> --style <模板id> --out assets/research
@@ -50,7 +50,9 @@ description: 素材层：给主题、信息源或 URL 时，主动找原文、�
 ## 覆盖与边界
 
 - `--backfill` 默认开启：无素材条目用 Agent-Reach 按标题补搜（最多 3 条）；空条目失败；`--strict-coverage` 要求至少一半条目有图/视频；社交截图优先项目内 Agent-Reach Profile，失败退回无登录 headless。
+- `--stock-fallback` 默认开启：真实回填后仍无图/视频/截图的条目用 Pexels/Pixabay/Coverr 图库补空镜 b-roll（单独 `stock/`，标 `source_type=stock`，不计入证据覆盖，`gaps` 记缺真实素材）；未配密钥自动跳过，中文标题用 `--stock-query` 指定英文词。见 `references/providers.md`。
 - 抓公开页面；登录墙/403/验证码退回截图或标失败。社交链接用 Agent-Reach 的图/视频直链与截图归档；X/Twitter 单条与官网嵌入优先 `yt-dlp`，需登录/地区限制时在缺口标明并提示 cookies 或 Agent-Reach 登录态；各源范围见 `references/providers.md`。
+- **采集失败降级（禁止直接跳生成）**：单 URL 返回 0 条/403/验证码/空正文时，必须换 `agent_reach` 多源搜索、官方站点与官方社媒、同主题权威报道继续采集，并优先归档页面截图/官方配图/图表；仍缺的写入 `coverage.gaps` 与 `notes.md`。模板 `asset_manifest` 要求 `collected_*` 时，不得用生成图顶替；`pipeline.py design/pack` 与 `gen_assets.py` 会拦截缺失的真实素材。
 - 素材记 `author/platform/license_note`：仅作创作参考与评论引用，保留来源链，不移除原作者水印；只交付证据包。
 - `manifest.json` 每条记 `id/path/type/width/height/duration/page_url/captured_at`；`storyboard.json` 的 `media[].path` 指向已落盘文件（`validate_storyboard` 检查），缺素材回 `collect`；动态素材优先整段/裁片段，静图用 `beats` 的 `kenburns`/`pan`/`punch-in`。
 

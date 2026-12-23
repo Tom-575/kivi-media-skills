@@ -1,6 +1,6 @@
 ---
 name: kivi-cover-gen
-description: 图片生成式封面：按封面模板（知识科普高对比、科技快讯霓虹、产品发布棚拍、萌系角色预告，或参考封面拆解入库的模板）拼装 prompt，调本地生图服务出含标题文字的封面图，支持 16:9/9:16/3:4 与品牌变量注入。用户要 AI 生成封面/缩略图、套封面模板、把参考封面拆成模板、批量出封面时使用；复刻真实素材封面用 kivi-cover-reuse，视频风格模板用 kivi-video-style-reuse。
+description: 图片生成式封面：按封面模板（知识科普高对比、科技快讯霓虹、产品发布棚拍、萌系角色预告、白底杂志体大字，或参考封面拆解入库的模板）拼装 prompt，调本地生图服务出含标题文字的封面图，支持 16:9/9:16/3:4 与品牌变量注入。用户要 AI 生成封面/缩略图、套封面模板、把参考封面拆成模板、批量出封面时使用；复刻真实素材封面用 kivi-cover-reuse，视频风格模板用 kivi-video-style-reuse。
 ---
 
 # Kivi Cover Gen：图片生成式封面
@@ -18,7 +18,7 @@ description: 图片生成式封面：按封面模板（知识科普高对比、�
 
 ## 流程一：套模板出封面
 
-1. **选模板**：`python scripts/cover/cover.py list`，按内容题材选（知识科普 → `knowledge-contrast`，AI/科技资讯 → `tech-news-flash`，新品/开箱 → `product-launch`，萌系/虚拟主播 → `cute-mascot`），不确定给 2-3 个候选让用户挑。完成：模板 id 与画幅确定。
+1. **选模板**：`python scripts/cover/cover.py list`，按内容题材选（知识科普 → `knowledge-contrast`，AI/科技资讯 → `tech-news-flash`，新品/开箱 → `product-launch`，萌系/虚拟主播 → `cute-mascot`，科技评论/深度文章/公众号封面 → `paper-editorial-serif`），不确定给 2-3 个候选让用户挑。完成：模板 id 与画幅确定。
 2. **一次问齐**：主标题（必填，不超模板 `max_title_chars`）、主视觉主体（必填）、副标题/要点/角标（可选）、品牌名（可选）、画幅（默认模板 `aspects.default`）。完成：必填项齐全。
 3. **预览 prompt**：`python scripts/cover/cover.py generate --template <id> --title "..." --subject "..." [--subtitle ...] [--tags ...] [--brand ...] [--workdir <wd>]`，不加 `--yes` 只写 `cover/prompt.md` 与 `cover/cover.json`。完成：检查 prompt 里标题逐字、主体清晰、无残留占位符。
 4. **生图**：确认后加 `--yes` 执行；产物 `cover/<id>-<画幅>.png`，`cover/cover.json` 记录模型/种子/prompt/图片路径。完成：命令退出 0，图片文件存在。

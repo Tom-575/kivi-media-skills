@@ -13,7 +13,7 @@
 | 字段 | 写什么 |
 |---|---|
 | `narrative` | `structure` 结构、`hook` 开场钩子、`item_pattern` 单条结构、`ending` 收束、`presence` 出镜形态 |
-| `material_strategy` | `types` 素材类型与优先级、`moving_ratio` 会动的素材占比、`static_to_motion` 静图如何动、`material_to_voice` 素材与口播关系、`crop_mode` 铺满/窗口/分屏 |
+| `material_strategy` | `types` 素材类型与优先级、`evidence_ratio` 参考片素材构成（真实实拍/截图/图表与图形/口播/生成的占比或角色，如「实拍与截图约 80%，口播 15%，图形 5%」）、`moving_ratio` 会动的素材占比、`static_to_motion` 静图如何动、`material_to_voice` 素材与口播关系、`crop_mode` 铺满/窗口/分屏 |
 | `motion_grammar` | `camera` 镜头运动、`text_motion` 文字动效、`graphic_motion` 图形动效、`transitions` 转场、`sync` 触发点、`density` 动效密度、`signature_move` 记忆点 |
 | `editing_rhythm` | `measured` 实测数字（切点、镜头时长、响度等）、`item_length` 单条时长、`voice_pace` 语速与停顿 |
 | `composition` | `skeleton` 全屏/窗口/分屏/画中画、`hierarchy` 视觉层级、`zones` 区域角色（`role`/`content`/`relative_area`/`behavior`）、`fixed_vs_variable` 固定与可变 |
@@ -36,13 +36,14 @@
 
 - **先取证**：跑 `style.py analyze`，看 `opening_16s`、`cuts_representative`、`timeline_XX`、`cover` 与 **`segments/` 连续段（开头/结尾/切点/运动峰值的帧序列、sheet 与 clip）**；本机有 `popost` 时自动产出 `popost/`（`REFERENCE.md`、`timeline.md`、`shots/NN.md`、`shots/NN-frames.jpg`、`transitions/NN.jpg`、`measure.json`），逐镜头帧表与逐转场连续帧优先作为证据，`style.py extract` 会把切点/转场类型/相机/元素事件映射进 `transitions`、`beat_sheet`、`narrative_animation.text_beats`、`effects`；**动效必须看连续片段**，只看抽帧判不了的标“待核验”并进 `gaps`。
 - **最新版必须有可执行动画字段**：`narrative_animation`、`effects` 不能省；签名素材（贴纸/信息图/短剧/截图）写进 `asset_manifest`，每条含 `id/kind/required/spec`，可选 `count/items/use`。`kivi-material` 按清单产出，`validate_storyboard` 检查清单必填项在分镜里落地。
+- **真实素材优先（硬规则）**：`material_strategy.evidence_ratio` 必填。参考片以实拍/新闻/截图/图表/录屏等真实素材为主时，`asset_manifest` 必须包含 `collected_screenshot`、`collected_image`、`collected_video` 至少一项且 `required: true`；`material_brief.sources[0]` 必须是真实来源（原始出处/官网/官方社媒/同主题报道/公开数据），不得把生成服务排第一；`generation_policy.limits` 必须写明生成素材占比上限或「仅兜底」。`generated_*` 只能在 `generation_policy.allowed` 允许时作为兜底，不得替代 `collected_*` 必填项。
 - **实测与推断分开**：数字抄 `analysis.json` 与 `shots.json`；推断标“推断：”。
 - **动作契约（schema 3 可选增补，建议填）**：
   - `motion_metrics`：`median_motion`、`still_ratio_max`、`cuts_per_min`（抄 `shots.json` 的 `aggregate`/`cuts`）；
   - `media_policy`：`full_bleed`（是否全屏通栏）、`min_media_per_scene`、`static_to_motion`（静图必须叠加的素材运动原语）；
   - `shot_types[]`：`{name, skeleton, media_fill, overlay_layers, typical_duration_s, asset_kind}`；`asset_kind` 取 `generated_infographic/generated_sticker/generated_video/collected_screenshot/collected_image/brand_presenter`；
   - `beat_sheet[]`：`{trigger, layer, primitive, target, ease, duration_s}`，`primitive` 只能取 `packs/motion-kit.json` 的 id；
-  - `asset_manifest[]`：签名素材清单 `{id, kind, required, count, spec, items?, use?}`，`kind` 与 `shot_types.asset_kind` 对齐。
+  - `asset_manifest[]`：签名素材清单 `{id, kind, required, count, spec, items?, use?}`，`kind` 与 `shot_types.asset_kind` 对齐。`collected_*` 必须来自 `assets/research/` 且 `spec` 写明来源链/署名；`generated_*` 仅 `generation_policy.allowed` 允许时使用，且不能顶替 `collected_*` 必填项。
   这些字段由 `style.py apply` 原样写入 `design/style-template.json`，再由 `kivi-design` 复制成 `storyboard.json` 的 `media[]`/`beats[]`（`media[].kind` 对齐 `asset_manifest.kind`）。
 - **只写改变观感的元素**：构图写骨架、层级、区域角色与相对占比；不写精确像素坐标、具体 hex、圆点数量、字体文件名。
 - **素材策略必填**：写清素材是会动的视频/动图/录屏，还是静图配叙事动画；静图如何动必须写。
@@ -79,7 +80,7 @@
   "tags": [],
   "fit_scenarios": [],
   "narrative": { "structure": "", "hook": "", "item_pattern": "", "ending": "", "presence": "" },
-  "material_strategy": { "types": [], "moving_ratio": "", "static_to_motion": "", "material_to_voice": "", "crop_mode": "" },
+  "material_strategy": { "types": [], "evidence_ratio": "", "moving_ratio": "", "static_to_motion": "", "material_to_voice": "", "crop_mode": "" },
   "motion_grammar": { "camera": "", "text_motion": "", "graphic_motion": "", "transitions": "", "sync": "", "density": "", "signature_move": "" },
   "editing_rhythm": { "measured": {}, "item_length": "", "voice_pace": "" },
   "composition": {

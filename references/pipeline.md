@@ -77,6 +77,7 @@ workdir/
 ## pack 前自动准备
 
 - **模板素材**：模板有 `asset_manifest` 且 `assets/generated/manifest.json` 不存在时，自动跑 `scripts/material/gen_assets.py --use-model`（本地生图不可用走程序化兜底）。
+- **真实素材门禁**：模板 `asset_manifest` 含必填 `collected_*` 时，`design`/`pack` 先检查 `assets/research/*/manifest.json` 与对应截图/图片/视频是否归档，缺失直接失败并给出 `material.py collect` 命令；`gen_assets.py` 不会用生成图顶替 `collected_*`，并校验 `generation_policy.limits` 的生成占比上限（调试可用 `--skip-material` 显式跳过）。
 - **garden 工程编译**：`garden-skills` 且缺 `package/garden/index.html` 时，自动跑 `scripts/design/compile_garden.py`，把 `storyboard.json` 编译成 `render(t)` 工程（已手写工程则跳过）。
 - **变量注入**：对 `package/` 与 `project/` 自动跑 `scripts/design/inject_vars.py`，有未解析的 `{{...}}` 直接失败。
 - **qc 保真门禁**：项目提供参考片（`meta.reference_video` 或 `wd/reference*.mp4`）时，`scripts/design/fidelity_gate.py` 用 popost 本地测量对比成片与参考片（节奏/镜头时长/运动量/色板），低于阈值（默认 0.55）失败；无参考片则跳过。

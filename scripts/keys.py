@@ -24,6 +24,9 @@ BACKENDS = {
     "image": {"env": "KIVI_IMAGE_API_KEY", "note": "图像生成 gpt-image-2 / ComfyUI 之外的云端后端"},
     "video": {"env": "KIVI_VIDEO_API_KEY", "note": "云端视频生成（文生视频类后端）"},
     "search": {"env": "KIVI_SEARCH_API_KEY", "note": "素材采集外部搜索 API（aihot 匿名不需要）"},
+    "pexels": {"env": "PEXELS_API_KEY", "note": "Pexels 图库（官方已暂停发放新 key，仅存量 key 可用）"},
+    "pixabay": {"env": "PIXABAY_API_KEY", "note": "Pixabay 免费图库（空条目降级 b-roll）"},
+    "coverr": {"env": "COVERR_API_KEY", "note": "Coverr 免费视频图库（空条目降级 b-roll）"},
 }
 
 

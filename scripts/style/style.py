@@ -128,12 +128,63 @@ def validate_asset_manifest(t):
         elif aid in seen:
             errs.append("asset_manifest id 重复：%s" % aid)
         seen.add(aid)
-        if not _non_empty_str(item.get("kind")):
+        kind = item.get("kind")
+        if not _non_empty_str(kind):
             errs.append("asset_manifest[%d] 缺 kind" % i)
-        if not _non_empty_str(item.get("spec")):
+        spec = item.get("spec")
+        if not _non_empty_str(spec):
             errs.append("asset_manifest[%d] 缺 spec（生成/采集规格）" % i)
+        elif str(kind or "").startswith("collected_") and not any(
+                k in str(spec) for k in ("来源", "出处", "署名", "链接", "标注")):
+            errs.append("asset_manifest[%d] 为 %s，spec 必须写明来源链/署名/出处标注要求" % (i, kind))
         if "required" in item and not isinstance(item.get("required"), bool):
             errs.append("asset_manifest[%d].required 必须是 true/false" % i)
+    return errs
+
+
+COLLECTED_KINDS = ("collected_screenshot", "collected_image", "collected_video")
+GENERATED_WORDS = ("生成", "生图", "comfyui", "local image", "模型", "zimage", "gpt-image")
+GEN_LIMIT_WORDS = ("%", "占比", "不超过", "仅作", "仅用", "仅用于", "只用于", "兜底", "不替代", "上限")
+
+
+def _is_real_material_dominant(ratio):
+    """根据 material_strategy.evidence_ratio 判断参考片是否以真实素材（实拍/截图/图表/录屏）为主。"""
+    s = str(ratio or "")
+    if not s:
+        return False
+    if any(k in s for k in ("真实素材为主", "实拍为主", "截图为主", "录屏为主", "新闻画面为主", "真实证据为主")):
+        return True
+    for m in re.finditer(r"(实拍|截图|录屏|新闻画面|历史影像|图表|证据)[^%\d]{0,16}(\d{1,3})\s*%", s):
+        if int(m.group(2)) >= 40:
+            return True
+    for k in ("实拍", "截图", "录屏", "新闻画面", "历史影像", "证据"):
+        idx = s.find(k)
+        if idx >= 0 and any(w in s[idx:idx + 12] for w in ("为主", "主体", "主导")):
+            return True
+    return False
+
+
+def validate_real_material_policy(t, ratio):
+    """真实素材为主的模板：必须要求 collected_*、真实来源排第一、生成占比有上限。"""
+    errs = []
+    if not _is_real_material_dominant(ratio):
+        return errs
+    manifest = t.get("asset_manifest") or []
+    required_collected = [x for x in manifest if isinstance(x, dict)
+                          and x.get("kind") in COLLECTED_KINDS and x.get("required") is True]
+    if not required_collected:
+        errs.append("参考片真实素材为主（evidence_ratio=%s），asset_manifest 必须包含 required=true 的 collected_screenshot / collected_image / collected_video（生成素材只能兜底）" % ratio)
+    sources = ((t.get("material_brief") or {}).get("sources") or [])
+    first = str(sources[0]) if sources else ""
+    if first and any(w in first.lower() for w in GENERATED_WORDS):
+        errs.append("真实素材为主的模板 material_brief.sources[0] 不能是生成服务（当前：%s）；真实来源（原始出处/官网/官方社媒/同主题报道/公开数据）必须排前" % first)
+    gp = t.get("generation_policy") or {}
+    allowed = gp.get("allowed") or []
+    uses_generated = any(any(w in str(x).lower() for w in ("生成", "generated", "生图")) for x in allowed)
+    if uses_generated:
+        limits = str(gp.get("limits") or "")
+        if not any(w in limits for w in GEN_LIMIT_WORDS):
+            errs.append("真实素材为主的模板允许生成素材时，generation_policy.limits 必须写明占比上限或「仅作兜底」（当前：%s）" % (limits or "空"))
     return errs
 
 
@@ -374,6 +425,11 @@ def validate_template(t, strict=False):
                 errs.append("最新版模板缺 effects（贴纸弹出/高亮/划线等特效必须显式声明）")
             if not _non_empty_str(eh):
                 errs.append("最新版模板缺 engine_hint（必须写明推荐渲染引擎，避免默认套成别的风格）")
+            ratio = str(ms.get("evidence_ratio") or "").strip()
+            if not ratio:
+                errs.append("最新版模板缺 material_strategy.evidence_ratio（写明参考片真实实拍/截图/图表/口播/生成的占比或角色）")
+            else:
+                errs.extend(validate_real_material_policy(t, ratio))
         return errs
 
     style = t.get("style") or {}
@@ -1869,6 +1925,13 @@ def cmd_extract(args):
     # material_strategy.types 是数组字段，单独放，避免上面占位串覆盖
     draft["material_strategy"] = {k: "（待填）" for k in S3_STR_FIELDS["material_strategy"]}
     draft["material_strategy"]["types"] = ["（待填：素材类型与优先级）"]
+    draft["material_strategy"]["evidence_ratio"] = "（待填：如「实拍/新闻画面/截图/图表约 80%，口播约 20%，生成仅兜底」）"
+    draft["asset_manifest"] = [
+        {"id": "evidence", "kind": "collected_screenshot", "required": True, "count": "2-4 张",
+         "spec": "官方/权威报道页面截图，16:9 或可裁切，短边 ≥720px，带来源标注与出处", "use": "证据镜头"},
+        {"id": "graphics", "kind": "generated_infographic", "required": False, "count": "按需",
+         "spec": "无公开素材时的图表/信息图兜底，不替代真实截图", "use": "兜底信息图"},
+    ]
     if not draft.get("effects"):
         draft.pop("effects", None)
     if not draft.get("narrative_animation"):

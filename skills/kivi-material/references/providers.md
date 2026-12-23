@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | `aihot` | 日报链接、事件链接 `/story/<id>`、条目链接 `/items/<id>`、热点页、关键词 | 种子列表，含 `original_url`、`aihot_url`、事件 `reports` 与 `related` |
 | `agent_reach` | 关键词（默认查询抖音/微博/小红书/B站/X/Reddit/YouTube/Web） | 种子列表；结果里的图片/视频直链放 `media_urls`，由采集层直接下载 |
+| `last30days` | 主题/关键词（近 30 天，vendored 引擎 `vendor/last30days`，JSON 模式） | 种子列表；每条含 `original_url`、`channel`、`engagement`、`relevance_score` |
 | `seeds` | `--seeds <file.json>` | 直接读取外部 provider 写出的种子文件 |
 | `direct` | 任意 `http(s)` 链接 | 单条种子，直接抓这个页面 |
 
@@ -58,9 +59,25 @@ def seeds(source, limit=0):
 
 ## 外部 provider 的接入方式
 
-- **last30days**：用它的多平台检索拿近 30 天讨论，把每条讨论的原文链接映射为 `original_url`，社交平台链接会走截图兜底。
+- **last30days（已内置 `last30days` provider）**：用 vendored 引擎（`vendor/last30days/skills/last30days/scripts/last30days.py --emit=json --json-profile=agent`）拿近 30 天讨论，把每条结果链接映射为 `original_url`，社交平台链接会走截图兜底。零配置可用 Reddit/HN/GitHub 等；X/YouTube 完整能力需 key 或 cookies，国内源需显式开启。可用 `LAST30DAYS_HOME`、`LAST30DAYS_DAYS`（默认 30）、`LAST30DAYS_ARGS`（追加引擎参数）覆盖；单次运行约 2–3 分钟。
 - **agent-reach（已内置 `agent_reach` provider）**：用项目内 `scripts/agent_reach.py` 搜索社交平台与网页，把结果映射成种子；图片/视频直链放 `media_urls`，采集层直接下载并抽视频帧。可用 `AGENT_REACH_CHANNELS=douyin,weibo,xiaohongshu,bilibili,twitter,reddit,youtube,web` 覆盖默认渠道。
 - **deep-research / 行业研究插件**：产出研究报告后，把报告里引用的原文链接整理成种子文件，再用 `--provider seeds` 采集。
+
+## 降级素材源（图库 b-roll）
+
+真实采集与 `agent_reach` 回填后仍无图/视频/截图的条目，可用免费图库兜底空镜铺底（`--stock-fallback` 默认开，`--no-stock-fallback` 关闭）：
+
+| 图库 | 密钥（keys.json 后端 / 环境变量） | 类型 |
+| --- | --- | --- |
+| Pexels | `pexels` / `PEXELS_API_KEY` | 图 + 视频（官方已暂停发放新 key，仅存量 key 可用） |
+| Pixabay | `pixabay` / `PIXABAY_API_KEY` | 图 + 视频（需注册登录后取 key） |
+| Coverr | `coverr` / `COVERR_API_KEY` | 视频（需注册登录后取 key） |
+
+- 实现在 `scripts/material/stock.py`；未配密钥的图库自动跳过，全部未配时只打印跳过提示。
+- 查询词默认从标题/摘要抽英文词，中文标题抽不到时用 `--stock-query "<english>"` 指定。
+- 产物单独存 `<条目>/stock/`，`meta.json` 的 `stock.items[]` 标 `source_type=stock`、`provider`、`license`、`query`、`page_url`；**不计入** `coverage` 的图片/视频与证据判定，`coverage.gaps` 追加“仅图库 b-roll 兜底，缺真实原文素材”，`coverage_report.stock_only_items` 列出这些条目。
+- 模板 `asset_manifest` 要求的 `collected_*` 真实素材仍由 `pipeline.py design/pack` 与 `gen_assets.py` 拦截，图库 b-roll 不能顶替证据镜头。
+- 各图库许可均为免费可商用、无需署名、不得原样转售；交付时保留来源与许可记录。
 
 ## 权限与边界
 

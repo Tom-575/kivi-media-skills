@@ -868,18 +868,91 @@ def run_collect(args):
                         (bseed.get("title") or "")[:30], len(meta.get("images") or []),
                         len(meta.get("videos") or []), len(meta.get("screenshots") or [])))
             write_json(manifest_path, manifest)
+    # 图库降级：真实回填后仍无图/视频/截图的条目，用图库 b-roll 兜底（单独 stock/，不计入证据覆盖）
+    if getattr(args, "stock_fallback", True):
+        items = list(manifest["items"])
+
+        def _no_visual(it):
+            return not (it.get("images") or it.get("videos") or it.get("screenshots"))
+
+        missing = [it for it in items if _no_visual(it)]
+        if missing:
+            import stock
+            avail = stock.configured()
+            if avail:
+                for it in missing[:5]:
+                    q = (getattr(args, "stock_query", "") or "").strip() or stock.query_from_text(
+                        (it.get("title") or "") + " " + (it.get("summary") or ""))
+                    if not q:
+                        print("      [图库降级] %s 无英文查询词，跳过（可用 --stock-query 指定）" % (it.get("id") or ""))
+                        continue
+                    cands, errs = stock.search(q, orientation=brief.get("orientation") or "landscape",
+                                               limit=getattr(args, "stock_limit", 4))
+                    if not cands:
+                        if errs:
+                            print("      [图库降级] %s 失败：%s" % (it.get("id") or "", "；".join(errs)[:160]))
+                        continue
+                    item_dir = out_root / (it.get("id") or "item")
+                    base = out_root.parents[2]
+
+                    def _rel(p):
+                        try:
+                            return str(Path(p).relative_to(base))
+                        except Exception:
+                            return str(p)
+
+                    saved = []
+                    for c in cands:
+                        kind = c.get("kind") or "image"
+                        if kind == "video":
+                            a = save_asset(c["url"], item_dir / "stock" / "videos", "video",
+                                           max_bytes=40 * 1024 * 1024, deadline=40)
+                        else:
+                            a = save_asset(c["url"], item_dir / "stock" / "images", "image",
+                                           max_bytes=12 * 1024 * 1024, min_side=0)
+                        if not a:
+                            continue
+                        a.update({"source_type": "stock", "provider": c.get("provider") or "",
+                                  "license": c.get("license") or "", "query": q,
+                                  "title": c.get("title") or "", "author": c.get("author") or "",
+                                  "page_url": c.get("page_url") or "", "url": c.get("url") or ""})
+                        if kind == "video":
+                            a.update(_video_info(a["path"]))
+                        a["path"] = _rel(a["path"])
+                        saved.append(a)
+                        if len(saved) >= getattr(args, "stock_limit", 4):
+                            break
+                    if not saved:
+                        continue
+                    it["stock"] = {"query": q, "items": saved}
+                    cov = it.setdefault("coverage", {})
+                    cov["stock_only"] = True
+                    gaps = cov.setdefault("gaps", [])
+                    msg = "仅图库 b-roll 兜底（%s，%d 项），缺真实原文素材：需人工补源或换来源" % (
+                        "、".join(sorted({s["provider"] for s in saved if s.get("provider")})), len(saved))
+                    if msg not in gaps:
+                        gaps.append(msg)
+                    write_json(item_dir / "meta.json", it)
+                    print("      [图库降级] %s → %d 项 b-roll（query=%s）" % (it.get("id") or "", len(saved), q[:40]))
+            elif missing:
+                print("      [图库降级] 未配置 PEXELS/PIXABAY/COVERR 密钥，跳过 %d 条空条目" % len(missing))
     # 覆盖门禁：空条目直接失败；严格模式要求有图/视频的条目过半
     items = manifest["items"]
-    empty = [it.get("id") for it in items if _empty(it)]
+    empty = [it.get("id") for it in items if _empty(it) and not (it.get("stock") or {}).get("items")]
+    stock_only = [it.get("id") for it in items
+                  if not (it.get("images") or it.get("videos") or it.get("screenshots"))
+                  and (it.get("stock") or {}).get("items")]
     no_visual = [it.get("id") for it in items if not (it.get("images") or it.get("videos"))]
     coverage_report = {
-        "items": len(items), "empty_items": empty, "items_without_image_or_video": no_visual,
+        "items": len(items), "empty_items": empty, "stock_only_items": stock_only,
+        "items_without_image_or_video": no_visual,
         "with_visual_ratio": round(1 - len(no_visual) / max(1, len(items)), 3),
         "strict": bool(getattr(args, "strict_coverage", False)),
     }
     manifest["coverage_report"] = coverage_report
     write_json(manifest_path, manifest)
-    print("完成：%s（空条目 %d，无图/视频条目 %d/%d）" % (manifest_path, len(empty), len(no_visual), len(items)))
+    print("完成：%s（空条目 %d，图库兜底 %d，无图/视频条目 %d/%d）" % (
+        manifest_path, len(empty), len(stock_only), len(no_visual), len(items)))
     _cli.report(batch=batch, provider=provider_name, items=len(items), manifest=str(manifest_path),
                 brief=brief, coverage=coverage_report)
     if empty:
@@ -941,6 +1014,10 @@ def build_parser():
     sp.add_argument("--search-query", default="", help="补搜视频时使用的关键词，默认取条目标题 + demo video")
     sp.add_argument("--strict-coverage", action="store_true", help="要求至少一半条目有图片/视频，否则失败")
     sp.add_argument("--no-backfill", dest="backfill", action="store_false", default=True)
+    sp.add_argument("--stock-fallback", action="store_true", default=True, help="真实回填后仍零素材的条目用图库 b-roll 兜底")
+    sp.add_argument("--no-stock-fallback", dest="stock_fallback", action="store_false")
+    sp.add_argument("--stock-query", default="", help="图库降级查询词（英文）；默认从标题/摘要抽英文词")
+    sp.add_argument("--stock-limit", type=int, default=4, help="每条空条目图库 b-roll 数量上限")
     sp.set_defaults(func=run_collect)
     sp = sub.add_parser("providers")
     sp.set_defaults(func=cmd_providers)

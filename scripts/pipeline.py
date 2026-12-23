@@ -199,6 +199,38 @@ def _design_stale(wd):
     return False
 
 
+def _material_gate(wd):
+    """模板 asset_manifest 要求 collected_* 时，设计前必须有已归档的真实素材。"""
+    st_path = wd / "design" / "style-template.json"
+    if not st_path.is_file():
+        return
+    try:
+        st = json.loads(st_path.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    required = [x for x in (st.get("asset_manifest") or [])
+                if isinstance(x, dict) and str(x.get("kind") or "").startswith("collected_")
+                and x.get("required") is True]
+    if not required:
+        return
+    res = wd / "assets" / "research"
+    manifests = sorted(res.glob("*/manifest.json")) if res.is_dir() else []
+    img_exts = (".jpg", ".jpeg", ".png", ".webp")
+    vid_exts = (".mp4", ".webm", ".mov", ".m4v")
+    files = [p for p in res.rglob("*") if p.is_file()] if res.is_dir() else []
+    gaps = []
+    for item in required:
+        kind = item.get("kind")
+        pool = [p for p in files if p.suffix.lower() in (vid_exts if kind == "collected_video" else img_exts)]
+        if not pool:
+            gaps.append("%s(%s)" % (item.get("id") or kind, kind))
+    if not manifests or gaps:
+        tid = st.get("template_id") or st.get("id") or "<template-id>"
+        _cli.fail(_cli.NEED_USER,
+                  "模板要求真实素材但缺少归档：%s；先运行 python scripts/material/material.py collect <来源/关键词> --workdir %s --style %s --out assets/research（采集失败按 kivi-material 换源/截图补齐）" % (
+                      "、".join(gaps) or "assets/research/*/manifest.json", wd, tid))
+
+
 def stage_design(args):
     wd = resolve_wd(args)
     gen = ""
@@ -216,6 +248,8 @@ def stage_design(args):
         _cli.fail(_cli.NEED_USER, "设计脚本比 storyboard 新，先重跑：python scripts/pipeline.py design --workdir %s --generate %s" % (wd, _design_gen(wd)))
     if not (wd / "design" / "storyboard.json").is_file():
         _cli.fail(_cli.NEED_USER, "缺少 design/storyboard.json：按 skills/kivi-design/SKILL.md 写分镜与 STYLE.md")
+    if not getattr(args, "skip_material", False):
+        _material_gate(wd)
     meta = project.load_meta(wd)
     st_path = wd / "design" / "style-template.json"
     engine_id = meta.get("engine") or ""
@@ -324,6 +358,8 @@ def _prepare_engine_project(wd, engine_id):
 
 def stage_pack(args):
     wd = resolve_wd(args)
+    if not getattr(args, "skip_material", False):
+        _material_gate(wd)
     meta = project.load_meta(wd)
     if _design_stale(wd):
         _cli.fail(_cli.NEED_USER, "设计脚本比 storyboard 新，先重跑：python scripts/pipeline.py design --workdir %s --generate %s" % (wd, _design_gen(wd)))
@@ -508,6 +544,7 @@ def main():
     ap.add_argument("--mode", choices=["auto", "manual"])
     ap.add_argument("--action", choices=["plan", "build", "preview", "render", "qc"], default="plan")
     ap.add_argument("--generate", help="设计生成器脚本路径（design 阶段先执行再校验）")
+    ap.add_argument("--skip-material", action="store_true", help="跳过真实素材门禁（仅调试用；模板要求 collected_* 时需显式确认）")
     ap.add_argument("--manifest", help="batch 清单 JSON：[{workdir, stages?, engine?, action?}]")
     ap.add_argument("--yes", action="store_true")
     a = ap.parse_args()

@@ -1,0 +1,8 @@
+{
+  "backend": "qwen3tts",
+  "mode": "x_vector_only",
+  "ref": "assets/voice/wj_ref.wav",
+  "ref_text": "",
+  "seed": 77,
+  "desc": "WJ 固定音色：Qwen3-TTS Base 克隆，参考音频来自用户 WJ.zip；profile 文件作为附加资产保存。"
+}

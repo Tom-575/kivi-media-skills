@@ -9,6 +9,7 @@ import argparse
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -412,6 +413,7 @@ def main():
     sb = read_json(sb_path, {}) or {}
     scenes = sb.get("scenes") or []
     generated = []
+    missing = []
 
     for item in manifest:
         kind = item.get("kind")
@@ -496,9 +498,11 @@ def main():
                                   "width": 1920, "height": 1080, "duration_s": 3.2,
                                   "source": "local_model_keyframe+procedural_motion" if model_ok else "procedural_fallback"})
         elif kind == "brand_presenter":
+            from core import brand as brand_assets
             brand = tpl.get("brand") or {}
             bdir = Path(brand.get("dir") or "")
-            src = bdir / "presenter.png"
+            meta = read_json(wd / "meta.json", {}) or {}
+            src = brand_assets.resolve_character(bdir, meta.get("character"))["presenter"] if bdir.is_dir() else bdir / "presenter.png"
             if src.is_file():
                 pdir = out_root / "presenter"
                 pdir.mkdir(parents=True, exist_ok=True)
@@ -507,14 +511,41 @@ def main():
                     shutil.copyfile(src, p)
                 generated.append({"kind": kind, "id": "presenter", "path": str(p.relative_to(wd)).replace("\\", "/"),
                                   "source": "brand"})
-        elif kind in ("collected_screenshot", "collected_image"):
+        elif kind in ("collected_screenshot", "collected_image", "collected_video"):
+            # 真实素材由 kivi-material 采集归档；这里只登记已有 research 文件，绝不生成顶替
             res = wd / "assets" / "research"
+            exts = (".mp4", ".webm", ".mov", ".m4v") if kind == "collected_video" else (".jpg", ".jpeg", ".png", ".webp")
             found = []
             if res.is_dir():
-                found = [p for p in res.rglob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")]
-            for i, p in enumerate(found[:3]):
+                found = [p for p in sorted(res.rglob("*")) if p.suffix.lower() in exts]
+            for p in found[:6]:
                 generated.append({"kind": kind, "id": p.stem, "path": str(p.relative_to(wd)).replace("\\", "/"),
                                   "source": "collected"})
+            if not found and item.get("required") is not False:
+                missing.append({"id": item.get("id"), "kind": kind})
+
+    # 真实素材必填项缺失：不静默生成兜底，交回 kivi-material 采集
+    if missing:
+        desc = ", ".join("%s(%s)" % (x.get("id"), x.get("kind")) for x in missing)
+        _cli.fail(_cli.NEED_USER,
+                  "缺少必填真实素材：%s；按 skills/kivi-material 采集并归档到 assets/research/<批次>/ 后重跑（gen_assets 不会用生成图顶替 collected_*）" % desc)
+
+    # 生成素材占比上限（若 generation_policy.limits 写了 ≤N% / 不超过 N%）
+    limits = str((tpl.get("generation_policy") or {}).get("limits") or "")
+    m = re.search(r"(?:≤|<=|不超过|上限)\s*(\d{1,3})\s*%", limits)
+    if m and scenes:
+        total_media = 0
+        gen_media = 0
+        for sc in scenes:
+            for md in (sc.get("media") or []):
+                if isinstance(md, dict):
+                    total_media += 1
+                    if str(md.get("kind") or "").startswith("generated_"):
+                        gen_media += 1
+        if total_media and gen_media / total_media > int(m.group(1)) / 100.0:
+            _cli.fail(_cli.NEED_USER,
+                      "生成素材占比 %d/%d=%.0f%% 超过模板上限 %s%%；按 material_brief 补采真实截图/图片或减少生成镜头" % (
+                          gen_media, total_media, 100.0 * gen_media / total_media, m.group(1)))
 
     manifest_out = {"generated_at": now_iso(), "template_id": tpl.get("template_id") or tpl.get("id") or "",
                     "assets": generated}

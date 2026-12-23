@@ -5,7 +5,7 @@ import shutil
 from pathlib import Path
 
 from _util import now_iso, read_json, read_text, sha256_file, write_json
-from core import config, registry
+from core import brand as brand_assets, config, registry
 
 STAGES = ["script", "brand", "voice", "avatar", "design", "pack", "qc"]
 
@@ -178,7 +178,10 @@ def brand_ready(brand_dir):
     if not brand_dir:
         return False
     b = Path(brand_dir)
-    return all((b / f).is_file() for f in ("brand.json", "presenter.png", "theme.json", "voice.json"))
+    if not all((b / f).is_file() for f in ("brand.json", "theme.json")):
+        return False
+    char = brand_assets.resolve_character(b)
+    return char["presenter"].is_file() and char["voice"].is_file()
 
 
 def stage_status(wd):
