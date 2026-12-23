@@ -15,3 +15,6 @@ vendor/last30days/
 # local binaries / runtime caches
 ffmpeg.exe
 .popost/
+
+# 统一垃圾目录：备份、导出、中间产物、一次性分析，随时可整目录删除
+_trash/
